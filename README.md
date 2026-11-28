@@ -753,6 +753,18 @@ sock.ev.on("messages.update", async (chatUpdate) => {
 1. When you connect first time, `connection.update` will be fired requesting you to restart sock
 2. Then, history messages will be received in `messaging.history-set`
 
+To explicitly request a bounded set of recent conversations after connecting:
+
+```js
+await sock.requestRecentConversationsOnDemand({
+  conversationCount: 10,
+  messagesPerConversation: 20
+})
+```
+
+The request is sent only when this method is called; the returned history is
+delivered through the history-sync event path.
+
 ### Auto-Reply System
 
 Keyword/pattern-based automatic response handler with built-in **typing simulation** — shows a "typing..." indicator before sending each reply to feel more human.
@@ -1102,6 +1114,54 @@ sock.ev.on('messages.update', (updates) => {
 
     sock.sendMessage(jid, content, options)
     ```
+
+### Experimental protocol messages
+
+These helpers relay experimental WhatsApp message envelopes. They do not
+perform a payment, subscribe to a channel, or guarantee that WhatsApp will
+accept or display the payload.
+
+```ts
+await sock.sendInstantImage(jid, imageBuffer, { caption: 'Instant image' })
+await sock.sendInstantVideo(jid, videoBuffer, { caption: 'Instant video' })
+await sock.sendVpcRequest(jid, { requestId: 'request-1', payloadSchemaVersion: 2 })
+await sock.sendPaymentDetails(jid, {
+    transactionId: 'transaction-1',
+    serviceType: 1,
+    status: 1
+})
+await sock.sendGroupRootKeyRequest(groupJid, { keyId: 'root-key-1' })
+```
+
+`sendPaymentDetails()` only serializes payment metadata; it does not initiate
+or settle a payment. Experimental payloads may be ignored or rejected by the
+recipient or server.
+
+### Scheduled messages
+
+Call `scheduleMessage()` explicitly to ask WhatsApp to reveal one text, image,
+or video message later. Times must be 10 minutes to 14 days in the future;
+this is a server-side schedule, not a local timer.
+
+```ts
+await sock.scheduleMessage(jid, { text: 'Reminder' }, new Date(Date.now() + 3600000))
+```
+
+### Optional channel annotations on media
+
+Channel metadata is never added automatically. To attach it to an image or
+video, explicitly pass an annotation built with your own channel JID and
+message ID. This does not follow or subscribe to that channel.
+
+```ts
+const annotations = getMediaChannelAnnotations({
+    newsletterJid,
+    serverMessageId,
+    newsletterName,
+    polygonVertices: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }]
+})
+await sock.sendMessage(jid, { image: imageBuffer, annotations })
+```
 
 ### Non-Media Messages
 
@@ -3414,8 +3474,22 @@ await sock.sendMessage(jid, {
 ## 📥 Manipulating Media Messages
 
 ### Thumbnail in Media Messages
-- For media messages, the thumbnail can be generated automatically for images & stickers provided you add `jimp` or `sharp` as a dependency in your project using `yarn add jimp` or `yarn add sharp`.
+- Thumbnail generation for images and stickers needs the optional `jimp` or `sharp` package: `yarn add jimp` or `yarn add sharp`.
 - Thumbnails for videos can also be generated automatically, though, you need to have `ffmpeg` installed on your system.
+
+Baileys keeps several feature-specific packages optional so they are not installed unless your application needs them:
+
+| Package | Feature |
+| --- | --- |
+| `sharp` or `jimp` | Media thumbnails and LaTeX image rendering (`sharp` required for LaTeX PNG output) |
+| `mathjax-full` | LaTeX rendering |
+| `fflate` | Creating sticker-pack archives |
+| `cache-manager` | `makeCacheManagerAuthState` |
+| `audio-decode` | Generating PTT audio waveforms |
+| `link-preview-js` | Automatic link previews |
+| `qrcode-terminal` | Printing login QR codes in the terminal |
+
+Install only the optional packages required by your application, for example: `yarn add mathjax-full sharp`.
 
 ### Downloading Media Messages
 
@@ -3586,6 +3660,32 @@ readReceipts.setConfig({
 
 
 ## 📁 Modifying Chats
+
+### Group and direct-chat wallpaper
+
+Custom wallpaper helpers upload the image to WhatsApp and send a `CHAT_THEME_SETTING`
+message. A resolved promise only confirms the stanza was written to the socket;
+WhatsApp may reject it or clients may not apply it. These calls affect the
+conversation, not just the local UI.
+
+```js
+await sock.setGroupWallpaper('120363000000000000@g.us', './wallpaper.jpg')
+await sock.resetGroupWallpaper('120363000000000000@g.us')
+
+await sock.setDirectChatWallpaper('212600000000@s.whatsapp.net', './wallpaper.jpg')
+await sock.resetDirectChatWallpaper('212600000000@s.whatsapp.net')
+```
+
+`scope: 'me'` is rejected because there is no verified client-only operation.
+Color-scheme-only updates require explicit acknowledgement that preserving the
+current wallpaper has not been verified:
+
+```js
+await sock.setGroupColorScheme('120363000000000000@g.us', 'example@Tonal', {
+  scope: 'everyone',
+  allowUnverifiedPartialUpdate: true
+})
+```
 
 WA uses an encrypted form of communication to send chat/app updates. This has been implemented mostly and you can send the following updates:
 
@@ -3899,33 +3999,6 @@ await sock.updateProfileName('My name')
 await sock.updateProfilePicture(jid, { url: './new-profile-picture.jpeg' })
 ```
 
-### Panoramic (Wide) Profile Picture
-Set a full-width banner/panorama profile picture **without square cropping**. WhatsApp shows the full wide image for users with updated clients.
-
-Two images are automatically generated from the same source:
-- A **square crop** (640×640) for the circle avatar / thumbnail
-- A **full-width panorama** (up to `maxWidth` px, aspect-ratio preserved) for the wide banner slot
-
-```ts
-// Basic usage — no cropping, displayed as a wide banner
-await sock.updatePanoramaProfilePicture(myJid, { url: './panorama.jpg' })
-
-// With custom options
-await sock.updatePanoramaProfilePicture(myJid, { url: './wide-photo.jpg' }, {
-    maxWidth: 1080,   // Maximum width in pixels (default: 720)
-    quality: 90       // JPEG quality 1-100 (default: 80)
-})
-
-// Using a Buffer (e.g. downloaded or generated in memory)
-await sock.updatePanoramaProfilePicture(myJid, fs.readFileSync('./banner.jpg'))
-
-// Set a wide group profile banner
-await sock.updatePanoramaProfilePicture(groupJid, { url: './group-banner.jpg' })
-
-// Regular square profile picture still works unchanged
-await sock.updateProfilePicture(myJid, { url: './square-photo.jpg' })
-```
-
 ### Remove display picture (groups too)
 ```ts
 await sock.removeProfilePicture(jid)
@@ -3934,6 +4007,31 @@ await sock.removeProfilePicture(jid)
 ## Groups
 
 - To change group properties you need to be admin
+
+### Group history sharing (experimental)
+
+`CFC` packages only the messages you explicitly add, then sends the encrypted
+history bundle to the selected group member. Sharing history can disclose
+private conversation content; use it only when you are authorized to share
+those messages.
+
+```ts
+import { CFC } from 'baileys'
+
+const history = new CFC(sock).builder()
+history.addText('Earlier group message', {
+  participant: '212600000000@s.whatsapp.net',
+  timestamp: Math.floor(Date.now() / 1000) - 3600
+})
+await history.send(groupJid, '212611111111@s.whatsapp.net')
+
+// true: all members may share history; false: admins only
+await sock.toggleGroupHistory(groupJid, false)
+```
+
+The group-history protocol is experimental and may not be accepted for every
+group or member. `CFC.send()` uploads and sends only when called; it does not
+read or export the local message store automatically.
 
 ### Create a Group
 ```ts
@@ -4475,7 +4573,50 @@ const sock = makeWASocket({
 
 ---
 
+## Experimental messaging helpers
+
+The following experimental APIs are opt-in. They send only when you call
+`send()` or the corresponding socket method; they do not subscribe to channels
+or send messages in the background.
+
+```ts
+import { A2UI, AIRich, Button, Carousel, sendA2UIWidget } from 'baileys'
+
+const button = new Button(sock)
+  .setTitle('Details')
+  .setBody('Choose an action')
+  .addReply('Open', 'open_details')
+await button.send(jid)
+
+const carousel = new Carousel(sock)
+  .setBody('Available items')
+  .addCard({
+    image: { url: './item.jpg' },
+    caption: 'Item one',
+    nativeFlow: [{ text: 'Select', id: 'item_one' }]
+  })
+await carousel.send(jid)
+
+const rich = new AIRich(sock).addHeading('Summary').addText('Example response')
+await rich.send(jid)
+
+const widget = new A2UI()
+const label = widget.text('Continue')
+widget.only(label)
+await sendA2UIWidget(sock, jid, { a2ui: widget, fallback: 'Continue' })
+```
+
+An acknowledgement with error `463` additionally emits
+`sock.ev.on('account.restricted', payload)` for diagnostics. This event does
+not retry or send anything.
+
 ## 🙏 Acknowledgements
+
+Selected wallpaper, history-sync, native-flow, rich-message, and related
+additions in this version are based on **@crysnovax/baileys by Crysnovax** and
+are retained under the Crysnovax Source License for personal/non-commercial
+use. See
+[CRYSNOVAX-LICENSE.txt](./CRYSNOVAX-LICENSE.txt).
 
 - [Original Baileys](https://github.com/WhiskeySockets/baileys)
 - [Special thanks to](https://github.com/Itsukichann/Baileys)

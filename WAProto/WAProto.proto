@@ -1,7 +1,19 @@
+/**
+ * @crysnpvax
+ *
+ * File: WAProto/WAProto.proto
+ * About: WAProto module for the Plogme WhatsApp protocol client.
+ * Important exports: Protocol message and enum declarations.
+ * Directions: Generated schema source; update through the repository protobuf workflow.
+ *
+ * Copyright and attribution notice.
+ * Do not copy, reproduce, redistribute, modify, or create derivative works
+ * from this source without explicit written permission.
+ */
 syntax = "proto3";
 package proto;
 
-/// WhatsApp Version: 2.3000.1049983640
+/// WhatsApp Version: 2.3000.1056332094
 
 message ACP2Setting {
     optional bool enabled = 1;
@@ -72,7 +84,7 @@ message AIHomeState {
             OPEN_GREETING_CARD = 5;
         }
     }
-    
+
 }
 
 message AIMediaCollectionMessage {
@@ -98,7 +110,7 @@ message AIProvenance {
         optional bool createdWithGenAi = 1;
         optional bool editedWithGenAi = 2;
     }
-    
+
 }
 
 message AIQueryFanout {
@@ -119,7 +131,7 @@ message AIRichResponseCodeMetadata {
         optional AIRichResponseCodeMetadata.AIRichResponseCodeHighlightType highlightType = 1;
         optional string codeContent = 2;
     }
-    
+
     enum AIRichResponseCodeHighlightType {
         AI_RICH_RESPONSE_CODE_HIGHLIGHT_DEFAULT = 0;
         AI_RICH_RESPONSE_CODE_HIGHLIGHT_KEYWORD = 1;
@@ -138,14 +150,14 @@ message AIRichResponseContentItemsMetadata {
             AIRichResponseContentItemsMetadata.AIRichResponseReelItem reelItem = 1;
         }
     }
-    
+
     message AIRichResponseReelItem {
         optional string title = 1;
         optional string profileIconUrl = 2;
         optional string thumbnailUrl = 3;
         optional string videoUrl = 4;
     }
-    
+
     enum ContentType {
         DEFAULT = 0;
         CAROUSEL = 1;
@@ -201,7 +213,7 @@ message AIRichResponseLatexMetadata {
         optional double imageBottomPadding = 8;
         optional double imageTrailingPadding = 9;
     }
-    
+
 }
 
 message AIRichResponseMapMetadata {
@@ -218,7 +230,7 @@ message AIRichResponseMapMetadata {
         optional string title = 4;
         optional string body = 5;
     }
-    
+
 }
 
 message AIRichResponseMessage {
@@ -265,11 +277,13 @@ message AIRichResponseTableMetadata {
         repeated string items = 1;
         optional bool isHeading = 2;
     }
-    
+
 }
 
 message AIRichResponseUnifiedResponse {
     optional bytes data = 1;
+
+    optional bytes gzipData = 2;
 }
 
 enum AISubscriptionRequestType {
@@ -296,11 +310,11 @@ message AIThreadInfo {
             PRIVATE_SEARCH_CHAT = 4;
         }
     }
-    
+
     message AIThreadServerInfo {
         optional string title = 1;
     }
-    
+
 }
 
 message Account {
@@ -308,6 +322,13 @@ message Account {
     optional string username = 2;
     optional string countryCode = 3;
     optional bool isUsernameDeleted = 4;
+
+    optional PnLearnState pnLearnState = 6;
+enum PnLearnState {
+        UNSET = 0;
+        SHARED = 1;
+        HIDDEN = 2;
+    }
 }
 
 message AccountLinkingOpaqueData {
@@ -352,13 +373,13 @@ message BizAIMetadataSync {
         message AgentOnboardingStarted {
             optional int64 composerBlockDurationSecs = 1;
         }
-        
+
         enum ProtocolEvent {
             UNSPECIFIED = 0;
             AGENT_CHAT_READY = 1;
         }
     }
-    
+
 }
 
 message BizAccountLinkInfo {
@@ -374,6 +395,8 @@ message BizAccountLinkInfo {
         ON_PREMISE = 0;
         FACEBOOK = 1;
     }
+
+    optional string whatsappAcctEmail = 6;
 }
 
 message BizAccountPayload {
@@ -509,6 +532,21 @@ message BotCapabilityMetadata {
         HATCH_ARTIFACT_CARD_ENABLED = 79;
         AI_STUDY_CENTER_ENABLED = 80;
         AI_MUSE_JARVIS_SCHEMA_ENABLED = 81;
+        AI_STUDY_QUIZ_ENABLED = 82;
+        HATCH_CVM_ENABLED = 83;
+        RICH_RESPONSE_SOCIAL_ENTITY_PREFETCH_SCHEDULER_ENABLED = 84;
+        AI_MUSE_JARVIS_EXTENDED_CARDS_ENABLED = 85;
+        AI_INTERJECTIONS_ENABLED = 86;
+        AI_RICH_RESPONSE_READ_ALOUD_ENABLED = 87;
+        AI_RICH_RESPONSE_ITEM_LISTS_ENABLED = 88;
+        RICH_RESPONSE_SIDE_BY_SIDE_BUFFER_BOTH = 89;
+        AI_MUSE_JARVIS_ENVELOPE_GZIP_ENABLED = 90;
+        AI_RICH_RESPONSE_INLINE_MEDIA_LIGHTBOX_ENABLED = 91;
+        HATCH_DEVICE_NODE_HOST = 92;
+        AI_MUSE_JARVIS_PAYLOAD_GZIP_ENABLED = 93;
+        AI_RICH_RESPONSE_A2UI_CARDS_ENABLED = 94;
+        AI_RICH_RESPONSE_READ_ALOUD_LENGTH_APPROXIMATION_ENABLED = 95;
+        AI_RICH_RESPONSE_READ_ALOUD_ACTION_TRAY_ENABLED = 96;
     }
 }
 
@@ -584,7 +622,7 @@ message BotFeedbackMessage {
             optional string tessaSessionFbid = 2;
             optional string simonSessionFbid = 3;
         }
-        
+
         message SidebySideSurveyMetaAiAnalyticsData {
             optional uint32 surveyId = 1;
             optional string primaryResponseId = 2;
@@ -598,28 +636,28 @@ message BotFeedbackMessage {
             message SideBySideSurveyAbandonEventData {
                 optional string abandonDwellTimeMsString = 1;
             }
-            
+
             message SideBySideSurveyCTAClickEventData {
                 optional bool isSurveyExpired = 1;
                 optional string clickDwellTimeMsString = 2;
             }
-            
+
             message SideBySideSurveyCTAImpressionEventData {
                 optional bool isSurveyExpired = 1;
             }
-            
+
             message SideBySideSurveyCardImpressionEventData {
             }
-            
+
             message SideBySideSurveyResponseEventData {
                 optional string responseDwellTimeMsString = 1;
                 optional string selectedResponseId = 2;
             }
-            
+
         }
-        
+
     }
-    
+
 }
 
 message BotGroupMetadata {
@@ -704,6 +742,8 @@ message BotMessageOrigin {
     enum BotMessageOriginType {
         BOT_MESSAGE_ORIGIN_TYPE_AI_INITIATED = 0;
     }
+
+    optional string proactiveMessageCampaignId = 2;
 }
 
 message BotMessageOriginMetadata {
@@ -760,6 +800,8 @@ message BotMetadata {
     optional BotHistoryShareMetadata botHistoryShareMetadata = 43;
     optional bool responseStoppedByUser = 44;
     optional bytes internalMetadata = 999;
+
+    optional BotInterjectionMetadata interjectionMetadata = 45;
 }
 
 enum BotMetricsEntryPoint {
@@ -896,7 +938,7 @@ message BotProgressIndicatorMetadata {
             optional string sourceUrl = 3;
             optional string favIconUrl = 4;
         }
-        
+
         message BotPlanningSearchSourcesMetadata {
             optional string sourceTitle = 1;
             optional BotPlanningSearchSourceProvider provider = 2;
@@ -908,13 +950,13 @@ message BotProgressIndicatorMetadata {
                 BING = 3;
             }
         }
-        
+
         message BotPlanningStepSectionMetadata {
             optional string sectionTitle = 1;
             optional string sectionBody = 2;
             repeated BotProgressIndicatorMetadata.BotPlanningStepMetadata.BotPlanningSearchSourceMetadata sourcesMetadata = 3;
         }
-        
+
         enum BotSearchSourceProvider {
             UNKNOWN_PROVIDER = 0;
             OTHER = 1;
@@ -928,7 +970,7 @@ message BotProgressIndicatorMetadata {
             FINISHED = 3;
         }
     }
-    
+
 }
 
 message BotPromotionMessageMetadata {
@@ -965,7 +1007,7 @@ message BotQuotaMetadata {
             REASONING_FEATURE = 1;
         }
     }
-    
+
 }
 
 message BotReminderMetadata {
@@ -1000,7 +1042,7 @@ message BotRenderingMetadata {
         optional string value = 1;
         repeated string associatedPrompts = 2;
     }
-    
+
 }
 
 message BotResolvedToolCallMetadata {
@@ -1045,7 +1087,7 @@ message BotSignatureVerificationUseCaseProof {
         optional BotSignatureVerificationUseCaseProof.BotSignatureUseCase useCase = 1;
         optional bytes ski = 2;
     }
-    
+
 }
 
 message BotSourcesMetadata {
@@ -1066,7 +1108,7 @@ message BotSourcesMetadata {
             OTHER = 4;
         }
     }
-    
+
 }
 
 message BotSuggestedPromptMetadata {
@@ -1084,12 +1126,12 @@ message BotUnifiedResponseMutation {
         optional BotMediaMetadata highResMedia = 2;
         optional BotMediaMetadata previewMedia = 3;
     }
-    
+
     message SideBySideMetadata {
         optional string primaryResponseId = 1;
         optional bool surveyCtaHasRendered = 2;
     }
-    
+
 }
 
 enum COMMAND_COMMAND_TYPE {
@@ -1152,13 +1194,13 @@ message CallLogRecord {
     message GuestInfo {
         optional string pushName = 1;
     }
-    
+
     message ParticipantInfo {
         optional string userJid = 1;
         optional CallLogRecord.CallResult callResult = 2;
         optional CallLogRecord.GuestInfo guestInfo = 3;
     }
-    
+
     enum SilenceReason {
         NONE = 0;
         SCHEDULED = 1;
@@ -1180,9 +1222,9 @@ message CertChain {
             optional uint64 notBefore = 4;
             optional uint64 notAfter = 5;
         }
-        
+
     }
-    
+
 }
 
 message ChatLockSettings {
@@ -1217,16 +1259,16 @@ message ChatRowOpaqueData {
                 VIDEO = 2;
             }
         }
-        
+
         message CtwaContextLinkData {
             optional string context = 1;
             optional string sourceUrl = 2;
             optional string icebreaker = 3;
             optional string phone = 4;
         }
-        
+
     }
-    
+
 }
 
 message Citation {
@@ -1243,6 +1285,10 @@ message ClientPairingProps {
     optional bool isHsThumbnailSyncEnabled = 4;
     optional bytes subscriptionSyncPayload = 5;
     optional bool isBotJidDbMigrated = 6;
+
+    optional bytes companionAddPeerPayload = 7;
+    optional bool isCompanionRegistrationFgsEnabled = 8;
+    optional bool isCompanionPairingProgressUiEnabled = 10;
 }
 
 message ClientPayload {
@@ -1327,7 +1373,7 @@ message ClientPayload {
             SOCKS_PROXY = 7;
         }
     }
-    
+
     message DevicePairingRegistrationData {
         optional bytes eRegid = 1;
         optional bytes eKeytype = 2;
@@ -1338,7 +1384,7 @@ message ClientPayload {
         optional bytes buildHash = 7;
         optional bytes deviceProps = 8;
     }
-    
+
     enum IOSAppExtension {
         SHARE_EXTENSION = 0;
         SERVICE_EXTENSION = 1;
@@ -1349,7 +1395,7 @@ message ClientPayload {
         optional bytes token = 2;
         optional bool enableReadReceipts = 3;
     }
-    
+
     enum Product {
         WHATSAPP = 0;
         MESSENGER = 1;
@@ -1386,7 +1432,7 @@ message ClientPayload {
             optional uint32 quaternary = 4;
             optional uint32 quinary = 5;
         }
-        
+
         enum DeviceType {
             PHONE = 0;
             TABLET = 1;
@@ -1450,7 +1496,7 @@ message ClientPayload {
             DEBUG = 3;
         }
     }
-    
+
     message WebInfo {
         optional string refToken = 1;
         optional string version = 2;
@@ -1479,9 +1525,16 @@ message ClientPayload {
             optional string documentTypes = 10;
             optional bytes features = 11;
         }
-        
+
     }
-    
+
+
+    optional IntegrationAttestation integrationAttestation = 50;
+message IntegrationAttestation {
+        optional string staticUnbound = 1;
+        optional string onlineSigned = 3;
+
+    }
 }
 
 message CoexStateSync {
@@ -1490,14 +1543,14 @@ message CoexStateSync {
         optional string collection = 1;
         repeated CoexStateSync.Mutation mutations = 2;
     }
-    
+
     message Mutation {
         optional SyncdIndex index = 1;
         optional SyncdValue value = 2;
         optional uint64 dirtyVersion = 3;
         optional SyncdMutation.SyncdOperation operation = 4;
     }
-    
+
 }
 
 enum CollectionName {
@@ -1549,21 +1602,21 @@ message ConsumerApplication {
             ConsumerApplication.RevokeMessage revoke = 1;
         }
     }
-    
+
     message AudioMessage {
         optional SubProtocol audio = 1;
         optional bool ptt = 2;
     }
-    
+
     message ContactMessage {
         optional SubProtocol contact = 1;
     }
-    
+
     message ContactsArrayMessage {
         optional string displayName = 1;
         repeated ConsumerApplication.ContactMessage contacts = 2;
     }
-    
+
     message Content {
         oneof content {
             MessageText messageText = 1;
@@ -1586,18 +1639,18 @@ message ConsumerApplication {
             ConsumerApplication.EditMessage editMessage = 19;
         }
     }
-    
+
     message DocumentMessage {
         optional SubProtocol document = 1;
         optional string fileName = 2;
     }
-    
+
     message EditMessage {
         optional MessageKey key = 1;
         optional MessageText message = 2;
         optional int64 timestampMs = 3;
     }
-    
+
     message ExtendedTextMessage {
         optional MessageText text = 1;
         optional string matchedText = 2;
@@ -1607,7 +1660,7 @@ message ConsumerApplication {
         optional SubProtocol thumbnail = 6;
         optional CONSUMER_APPLICATION_EXTENDED_TEXT_MESSAGE_PREVIEW_TYPE previewType = 7;
     }
-    
+
     message GroupInviteMessage {
         optional string groupJid = 1;
         optional string inviteCode = 2;
@@ -1616,19 +1669,19 @@ message ConsumerApplication {
         optional bytes jpegThumbnail = 5;
         optional MessageText caption = 6;
     }
-    
+
     message ImageMessage {
         optional SubProtocol image = 1;
         optional MessageText caption = 2;
     }
-    
+
     message InteractiveAnnotation {
         repeated ConsumerApplication.Point polygonVertices = 1;
         oneof action {
             ConsumerApplication.Location location = 2;
         }
     }
-    
+
     message LiveLocationMessage {
         optional ConsumerApplication.Location location = 1;
         optional uint32 accuracyInMeters = 2;
@@ -1638,30 +1691,30 @@ message ConsumerApplication {
         optional int64 sequenceNumber = 6;
         optional uint32 timeOffset = 7;
     }
-    
+
     message Location {
         optional double degreesLatitude = 1;
         optional double degreesLongitude = 2;
         optional string name = 3;
     }
-    
+
     message LocationMessage {
         optional ConsumerApplication.Location location = 1;
         optional string address = 2;
     }
-    
+
     message MediaPayload {
         optional SubProtocol protocol = 1;
     }
-    
+
     message Metadata {
         optional CONSUMER_APPLICATION_METADATA_SPECIAL_TEXT_SIZE specialTextSize = 1;
     }
-    
+
     message Option {
         optional string optionName = 1;
     }
-    
+
     message Payload {
         oneof payload {
             ConsumerApplication.Content content = 1;
@@ -1670,39 +1723,39 @@ message ConsumerApplication {
             ConsumerApplication.SubProtocolPayload subProtocol = 4;
         }
     }
-    
+
     message Point {
         optional double x = 1;
         optional double y = 2;
     }
-    
+
     message PollAddOptionMessage {
         repeated ConsumerApplication.Option pollOption = 1;
     }
-    
+
     message PollCreationMessage {
         optional bytes encKey = 1;
         optional string name = 2;
         repeated ConsumerApplication.Option options = 3;
         optional uint32 selectableOptionsCount = 4;
     }
-    
+
     message PollEncValue {
         optional bytes encPayload = 1;
         optional bytes encIv = 2;
     }
-    
+
     message PollUpdateMessage {
         optional MessageKey pollCreationMessageKey = 1;
         optional ConsumerApplication.PollEncValue vote = 2;
         optional ConsumerApplication.PollEncValue addOption = 3;
     }
-    
+
     message PollVoteMessage {
         repeated bytes selectedOptions = 1;
         optional int64 senderTimestampMs = 2;
     }
-    
+
     message ReactionMessage {
         optional MessageKey key = 1;
         optional string text = 2;
@@ -1711,41 +1764,41 @@ message ConsumerApplication {
         optional string reactionMetadataDataclassData = 5;
         optional int32 style = 6;
     }
-    
+
     message RevokeMessage {
         optional MessageKey key = 1;
     }
-    
+
     message Signal {
     }
-    
+
     message StatusTextMesage {
         optional ConsumerApplication.ExtendedTextMessage text = 1;
         optional fixed32 textArgb = 6;
         optional fixed32 backgroundArgb = 7;
         optional CONSUMER_APPLICATION_STATUS_TEXT_MESAGE_FONT_TYPE font = 8;
     }
-    
+
     message StickerMessage {
         optional SubProtocol sticker = 1;
     }
-    
+
     message SubProtocolPayload {
         optional FUTURE_PROOF_BEHAVIOR futureProof = 1;
     }
-    
+
     message VideoMessage {
         optional SubProtocol video = 1;
         optional MessageText caption = 2;
     }
-    
+
     message ViewOnceMessage {
         oneof viewOnceContent {
             ConsumerApplication.ImageMessage imageMessage = 1;
             ConsumerApplication.VideoMessage videoMessage = 2;
         }
     }
-    
+
 }
 
 message ContextInfo {
@@ -1826,7 +1879,7 @@ message ContextInfo {
             VIDEO = 2;
         }
     }
-    
+
     message BusinessInteractionPills {
         optional string businessJid = 1;
         repeated Pill pills = 2;
@@ -1846,7 +1899,7 @@ message ContextInfo {
             optional ContextInfo.BusinessInteractionPills.PillType pillType = 1;
             optional string actionUrl = 2;
         }
-        
+
         enum PillType {
             UNKNOWN = 0;
             VIEW_BUSINESS = 1;
@@ -1866,20 +1919,20 @@ message ContextInfo {
             optional string verifiedName = 1;
             repeated ContextInfo.BusinessInteractionPills.Pill pills = 2;
         }
-        
+
         message UnauthenticatedBusinessMetadata {
             optional string businessName = 1;
             optional string businessCategory = 2;
             optional bool businessIsOpen = 3;
             optional int64 businessIsOpenSnapshotMs = 4;
         }
-        
+
     }
-    
+
     message BusinessMessageForwardInfo {
         optional string businessOwnerJid = 1;
     }
-    
+
     enum CrossAppSource {
         CROSS_APP_SOURCE_UNKNOWN = 0;
         CROSS_APP_SOURCE_INSTAGRAM = 1;
@@ -1901,9 +1954,9 @@ message ContextInfo {
             optional float floatData = 4;
             optional ContextInfo.DataSharingContext.Parameters contents = 5;
         }
-        
+
     }
-    
+
     message ExternalAdReplyInfo {
         optional string title = 1;
         optional string body = 2;
@@ -1956,7 +2009,7 @@ message ContextInfo {
             VIDEO = 2;
         }
     }
-    
+
     message FeatureEligibilities {
         optional bool cannotBeReactedTo = 1;
         optional bool cannotBeRanked = 2;
@@ -1964,7 +2017,7 @@ message ContextInfo {
         optional bool canBeReshared = 4;
         optional bool canReceiveMultiReact = 5;
     }
-    
+
     enum ForwardOrigin {
         UNKNOWN = 0;
         CHAT = 1;
@@ -1986,11 +2039,11 @@ message ContextInfo {
             LINK_CARD = 3;
         }
     }
-    
+
     message InstagramThreadLink {
         optional string url = 1;
     }
-    
+
     enum PairedMediaType {
         NOT_PAIRED_MEDIA = 0;
         SD_VIDEO_PARENT = 1;
@@ -2005,17 +2058,19 @@ message ContextInfo {
         AV1_VIDEO_CHILD = 10;
         STREAMED_VIDEO_PARENT = 11;
         STREAMED_VIDEO_CHILD = 12;
+        ORIGINAL_VIDEO_CHILD = 13;
+        ORIGINAL_IMAGE_CHILD = 14;
     }
     message PartiallySelectedContent {
         optional string text = 1;
     }
-    
+
     message QuestionReplyQuotedMessage {
         optional int32 serverQuestionId = 1;
         optional Message quotedQuestion = 2;
         optional Message quotedResponse = 3;
     }
-    
+
     enum QuotedType {
         EXPLICIT = 0;
         AUTO = 1;
@@ -2035,8 +2090,10 @@ message ContextInfo {
             UNKNOWN = 0;
             CLOSE_FRIENDS = 1;
         }
-    }
-    
+
+    optional string orgId = 4;
+}
+
     enum StatusSourceType {
         IMAGE = 0;
         VIDEO = 1;
@@ -2049,7 +2106,12 @@ message ContextInfo {
         optional string utmSource = 1;
         optional string utmCampaign = 2;
     }
-    
+
+
+    optional uint32 sourceExperienceId = 84;
+    repeated uint32 sourceExperienceIds = 85;
+    optional bytes foaMutualsSignature = 86;
+    optional fixed32 forwardReachScore = 87;
 }
 
 message Conversation {
@@ -2130,6 +2192,13 @@ message Conversation {
         APPEAL_APPROVED = 2;
         APPEAL_REJECTED = 3;
     }
+
+    repeated GroupRootKey groupRootKeys = 66;
+    optional bool isWorkGroup = 67;
+    optional int32 nonE2EeType = 68;
+    optional NonE2EEAttestation.AccountType contactAccountEncryptionAttestationType = 69;
+    optional uint32 unreadReplyToMyMessageCount = 70;
+    optional ConversationDraft draft = 71;
 }
 
 message CreateBackupInput {
@@ -2159,7 +2228,7 @@ message DecryptMekForDistributionFromTransportSenderInput {
         optional bytes signature = 4;
         optional bytes recipientEpochHead = 5;
     }
-    
+
 }
 
 message DecryptMekForDistributionFromTransportSenderResult {
@@ -2333,7 +2402,7 @@ message DeviceCapabilities {
         optional uint64 chatDbMigrationTimestamp = 1;
         optional uint32 supportVersion = 2;
     }
-    
+
     message AiThread {
         optional SupportLevel supportLevel = 1;
         enum SupportLevel {
@@ -2342,11 +2411,11 @@ message DeviceCapabilities {
             FULL = 2;
         }
     }
-    
+
     message BizAiSettingsSync {
         optional bool handoffRemovalTimingEnabled = 1;
     }
-    
+
     message BusinessBroadcast {
         optional bool importListEnabled = 1;
         optional bool companionSupportEnabled = 2;
@@ -2355,7 +2424,7 @@ message DeviceCapabilities {
         optional int32 recipientLimit = 5;
         optional bool proCompanionSupportEnabled = 6;
     }
-    
+
     enum ChatLockSupportLevel {
         NONE = 0;
         MINIMAL = 1;
@@ -2364,11 +2433,11 @@ message DeviceCapabilities {
     message ContactRefresh {
         optional bool refreshSupported = 1;
     }
-    
+
     message LIDMigration {
         optional uint64 chatDbMigrationTimestamp = 1;
     }
-    
+
     enum MemberNameTagPrimarySupport {
         DISABLED = 0;
         RECEIVER_ENABLED = 1;
@@ -2379,7 +2448,7 @@ message DeviceCapabilities {
         optional int64 countdownEndsAt = 2;
         optional bool rolledBack = 3;
     }
-    
+
     message ReverseHistorySync {
         repeated Product enabledProducts = 1;
         enum Product {
@@ -2387,11 +2456,41 @@ message DeviceCapabilities {
             HATCH = 1;
         }
     }
-    
+
     message UserHasAvatar {
         optional bool userHasAvatar = 1;
     }
-    
+
+
+    optional HostWriteMutationSupport hostWriteMutationSupport = 12;
+    optional BizAiWebOnboarding bizAiWebOnboarding = 13;
+    optional PhoneNumberSharing phoneNumberSharing = 14;
+    optional RecentConversationsOnDemand recentConversationsOnDemand = 15;
+    optional AiMuseJarvisGzip aiMuseJarvisGzip = 16;
+    optional DraftSync draftSync = 17;
+message AiMuseJarvisGzip {
+        optional uint32 supportVersion = 1;
+
+    }
+message BizAiWebOnboarding {
+        optional uint32 version = 1;
+
+    }
+message DraftSync {
+        optional uint32 version = 1;
+    }
+message HostWriteMutationSupport {
+        repeated string mutationNames = 1;
+
+    }
+message PhoneNumberSharing {
+        optional bool phoneSharingSupported = 1;
+
+    }
+message RecentConversationsOnDemand {
+        optional bool supported = 1;
+
+    }
 }
 
 message DeviceConsistencyCodeMessage {
@@ -2436,7 +2535,7 @@ message DeviceProps {
         optional uint32 quaternary = 4;
         optional uint32 quinary = 5;
     }
-    
+
     message HistorySyncConfig {
         optional uint32 fullSyncDaysLimit = 1;
         optional uint32 fullSyncSizeMbLimit = 2;
@@ -2465,8 +2564,11 @@ message DeviceProps {
         optional bool supportNewsletter = 25;
         optional bool supportUniversalReachChat = 26;
         optional bool supportOmittedConversationIndex = 27;
-    }
-    
+
+    optional bool supportOmittedConversationMetadata = 28;
+    optional bool supportDraftSync = 29;
+}
+
     enum PlatformType {
         UNKNOWN = 0;
         CHROME = 1;
@@ -2499,6 +2601,8 @@ message DeviceProps {
         WAIL_WAI = 28;
         WAIL_ALEXA = 29;
     }
+
+    optional string deviceName = 6;
 }
 
 message DisappearingMode {
@@ -2675,7 +2779,7 @@ message EncryptMekForDistributionInput {
         optional bytes sk = 1;
         optional bytes pk = 2;
     }
-    
+
 }
 
 message EncryptMekForDistributionResult {
@@ -2693,7 +2797,7 @@ message EncryptMeksForDistributionFromTransportSenderInput {
         optional bytes sk = 1;
         optional bytes pk = 2;
     }
-    
+
 }
 
 message EncryptMeksForDistributionFromTransportSenderResult {
@@ -2778,6 +2882,25 @@ message EventAdditionalMetadata {
 
 message EventInviteAdditionalMetadata {
     optional bool isUpdated = 1;
+
+    optional AccessStatus selfAccessStatus = 2;
+    optional RsvpStatus selfRsvpStatus = 3;
+    optional uint32 selfAdditionalGuestCount = 4;
+    optional int64 selfInviteeLastUpdatedTsUsec = 5;
+enum AccessStatus {
+        ACCESS_STATUS_UNKNOWN = 0;
+        HAS_ACCESS = 1;
+        LEFT_EVENT = 2;
+        REMOVED_FROM_INVITE_LIST = 3;
+        UNAVAILABLE = 4;
+    }
+enum RsvpStatus {
+        RSVP_STATUS_UNKNOWN = 0;
+        GOING = 1;
+        NOT_GOING = 2;
+        MAYBE = 3;
+        NO_RESPONSE = 4;
+    }
 }
 
 message EventResponse {
@@ -2830,7 +2953,7 @@ message ExtendedContentMessage {
         optional string ctaType = 5;
         optional string actionContentBlob = 6;
     }
-    
+
 }
 
 message ExternalBlobReference {
@@ -2981,7 +3104,7 @@ message HandshakeMessage {
         optional bytes paddedBytes = 4;
         optional bool simulateXxkemFs = 5;
     }
-    
+
     message ClientHello {
         optional bytes ephemeral = 1;
         optional bytes static = 2;
@@ -2994,7 +3117,7 @@ message HandshakeMessage {
         optional HandshakeMessage.HandshakePqMode pqMode = 9;
         optional bytes extendedEphemeral = 10;
     }
-    
+
     enum HandshakePqMode {
         HANDSHAKE_PQ_MODE_UNKNOWN = 0;
         XXKEM = 1;
@@ -3015,7 +3138,7 @@ message HandshakeMessage {
         optional bytes paddingBytes = 5;
         optional bytes extendedCiphertext = 6;
     }
-    
+
 }
 
 message HatchMetadataSync {
@@ -3060,7 +3183,11 @@ message HistorySync {
         PUSH_NAME = 4;
         NON_BLOCKING_DATA = 5;
         ON_DEMAND = 6;
+        RECENT_CONVERSATIONS_ON_DEMAND = 9;
     }
+
+    optional OmittedConversationMetadata omittedConversationMetadata = 25;
+    optional string omittedConversationMetadataSnapshotId = 26;
 }
 
 message HistorySyncMsg {
@@ -3083,12 +3210,12 @@ message HydratedTemplateButton {
         optional string displayText = 1;
         optional string phoneNumber = 2;
     }
-    
+
     message HydratedQuickReplyButton {
         optional string displayText = 1;
         optional string id = 2;
     }
-    
+
     message HydratedURLButton {
         optional string displayText = 1;
         optional string url = 2;
@@ -3100,7 +3227,7 @@ message HydratedTemplateButton {
             COMPACT = 3;
         }
     }
-    
+
 }
 
 message IdentityKeyPairStructure {
@@ -3137,18 +3264,18 @@ message InThreadSurveyMetadata {
         optional uint32 numericValue = 2;
         optional string textTranslated = 3;
     }
-    
+
     message InThreadSurveyPrivacyStatementPart {
         optional string text = 1;
         optional string url = 2;
     }
-    
+
     message InThreadSurveyQuestion {
         optional string questionText = 1;
         optional string questionId = 2;
         repeated InThreadSurveyMetadata.InThreadSurveyOption questionOptions = 3;
     }
-    
+
 }
 
 message InlineContact {
@@ -3272,16 +3399,16 @@ message MandrakeDecryptMekInput {
     message EpochSenderPublicData {
         optional EpochPublicData epochPublicData = 1;
     }
-    
+
     message MmkSenderPublicData {
         optional MessagingMailboxPublicData mmkPublicData = 1;
     }
-    
+
     message PrecomputedEpochSenderPublicData {
         optional bytes authPk = 1;
         optional bytes epochHead = 2;
     }
-    
+
 }
 
 message MandrakeDecryptMekResult {
@@ -3309,19 +3436,19 @@ message MandrakeEncryptMekInput {
         optional bytes authSk = 2;
         optional bytes authPk = 3;
     }
-    
+
     message EpochSender {
         optional EpochPublicData epochPublicData = 1;
         optional bytes authSk = 2;
         optional bytes authPk = 3;
     }
-    
+
     message MmkSender {
         optional MessagingMailboxPublicData mmkPublicData = 1;
         optional bytes authSk = 2;
         optional bytes authPk = 3;
     }
-    
+
 }
 
 message MandrakeEncryptMekResult {
@@ -3340,7 +3467,7 @@ message MandrakeEncryptMekSuccess {
         optional MessagingMailboxPublicData toMmk = 2;
         optional MerkleMembershipProof recipientMembershipProof = 3;
     }
-    
+
 }
 
 message MandrakeMekBundle {
@@ -3465,12 +3592,12 @@ message MediaEntry {
         optional int64 mediaKeyTimestamp = 5;
         optional string objectId = 6;
     }
-    
+
     message ProgressiveJpegDetails {
         repeated uint32 scanLengths = 1;
         optional bytes sidecar = 2;
     }
-    
+
 }
 
 enum MediaKeyDomain {
@@ -3511,6 +3638,8 @@ message MekBundle {
 message MemberLabel {
     optional string label = 1;
     optional int64 labelTimestamp = 2;
+
+    optional bool showAdminBadge = 3;
 }
 
 message Mention {
@@ -3645,46 +3774,47 @@ message Message {
     optional RequestLocationMessage requestLocationMessage = 136;
     optional FutureProofMessage botGroupParticipantMessage = 137;
     optional RequestLocationUpdateMessage requestLocationUpdateMessage = 138;
+    optional VideoMessage instantVideoMessage = 140;
     message AlbumMessage {
         optional uint32 expectedImageCount = 2;
         optional uint32 expectedVideoCount = 3;
         optional ContextInfo contextInfo = 17;
     }
-    
+
     message AppStateFatalExceptionNotification {
         repeated string collectionNames = 1;
         optional int64 timestamp = 2;
     }
-    
+
     message AppStateSyncKey {
         optional Message.AppStateSyncKeyId keyId = 1;
         optional Message.AppStateSyncKeyData keyData = 2;
     }
-    
+
     message AppStateSyncKeyData {
         optional bytes keyData = 1;
         optional Message.AppStateSyncKeyFingerprint fingerprint = 2;
         optional int64 timestamp = 3;
     }
-    
+
     message AppStateSyncKeyFingerprint {
         optional uint32 rawId = 1;
         optional uint32 currentIndex = 2;
         repeated uint32 deviceIndexes = 3 [packed=true];
     }
-    
+
     message AppStateSyncKeyId {
         optional bytes keyId = 1;
     }
-    
+
     message AppStateSyncKeyRequest {
         repeated Message.AppStateSyncKeyId keyIds = 1;
     }
-    
+
     message AppStateSyncKeyShare {
         repeated Message.AppStateSyncKey keys = 1;
     }
-    
+
     message AudioMessage {
         optional string url = 1;
         optional string mimetype = 2;
@@ -3703,7 +3833,7 @@ message Message {
         optional bool viewOnce = 21;
         optional string accessibilityLabel = 22;
     }
-    
+
     message BCallMessage {
         optional string sessionId = 1;
         optional MediaType mediaType = 2;
@@ -3715,13 +3845,13 @@ message Message {
             VIDEO = 2;
         }
     }
-    
+
     message BotHistoryShareSyncMetadata {
         optional string botJid = 1;
         optional int64 historyShareCutoffTimestamp = 2;
         repeated Message.HistoryShareMessageEntry historyShareMessages = 3;
     }
-    
+
     message ButtonsMessage {
         optional string contentText = 6;
         optional string footerText = 7;
@@ -3743,19 +3873,19 @@ message Message {
             message ButtonText {
                 optional string displayText = 1;
             }
-            
+
             message NativeFlowInfo {
                 optional string name = 1;
                 optional string paramsJson = 2;
             }
-            
+
             enum Type {
                 UNKNOWN = 0;
                 RESPONSE = 1;
                 NATIVE_FLOW = 2;
             }
         }
-        
+
         enum HeaderType {
             UNKNOWN = 0;
             EMPTY = 1;
@@ -3766,7 +3896,7 @@ message Message {
             LOCATION = 6;
         }
     }
-    
+
     message ButtonsResponseMessage {
         optional string selectedButtonId = 1;
         optional ContextInfo contextInfo = 3;
@@ -3779,7 +3909,7 @@ message Message {
             DISPLAY_TEXT = 1;
         }
     }
-    
+
     message Call {
         optional bytes callKey = 1;
         optional string conversionSource = 2;
@@ -3794,7 +3924,7 @@ message Message {
         optional uint32 callEntryPoint = 11;
         optional string callReason = 12;
     }
-    
+
     message CallLogMessage {
         optional bool isVideo = 1;
         optional CallOutcome callOutcome = 2;
@@ -3815,28 +3945,28 @@ message Message {
             optional string jid = 1;
             optional Message.CallLogMessage.CallOutcome callOutcome = 2;
         }
-        
+
         enum CallType {
             REGULAR = 0;
             SCHEDULED_CALL = 1;
             VOICE_CHAT = 2;
         }
     }
-    
+
     message CancelPaymentRequestMessage {
         optional MessageKey key = 1;
     }
-    
+
     message Chat {
         optional string displayName = 1;
         optional string id = 2;
     }
-    
+
     message ChatAnimatedWallpaper {
         optional string animatedWallpaperId = 1;
         optional float dimLevel = 2;
     }
-    
+
     message ChatCustomImageWallpaper {
         optional string directPath = 1;
         optional bytes mediaKey = 2;
@@ -3844,11 +3974,11 @@ message Message {
         optional bytes fileSha256 = 4;
         optional float dimLevel = 5;
     }
-    
+
     message ChatDefaultWallpaper {
         optional bool isDoodleEnabled = 1;
     }
-    
+
     message ChatSolidColorWallpaper {
         optional fixed32 backgroundLightArgb = 1;
         optional fixed32 backgroundDarkArgb = 2;
@@ -3856,12 +3986,12 @@ message Message {
         optional fixed32 doodleLightArgb = 4;
         optional fixed32 doodleDarkArgb = 5;
     }
-    
+
     message ChatStockImageWallpaper {
         optional string stockImageId = 1;
         optional float dimLevel = 2;
     }
-    
+
     message ChatThemeSetting {
         optional int64 settingTimestampMs = 1;
         optional bool clearTheme = 2;
@@ -3874,7 +4004,7 @@ message Message {
             Message.ChatAnimatedWallpaper animatedWallpaper = 14;
         }
     }
-    
+
     message CloudAPIThreadControlNotification {
         optional CloudAPIThreadControl status = 1;
         optional int64 senderNotificationTimestampMs = 2;
@@ -3892,19 +4022,19 @@ message Message {
             optional string handoffNotificationText = 1;
             optional string extraJson = 2;
         }
-        
+
     }
-    
+
     message CoexConnectionDescriptor {
         optional int64 providerId = 1;
         optional string product = 2;
     }
-    
+
     message CommentMessage {
         optional Message message = 1;
         optional MessageKey targetMessageKey = 2;
     }
-    
+
     message ConditionalRevealMessage {
         optional bytes encPayload = 1;
         optional bytes encIv = 2;
@@ -3915,30 +4045,30 @@ message Message {
             SCHEDULED_MESSAGE = 1;
         }
     }
-    
+
     message ContactMessage {
         optional string displayName = 1;
         optional string vcard = 16;
         optional ContextInfo contextInfo = 17;
         optional bool isSelfContact = 18;
     }
-    
+
     message ContactsArrayMessage {
         optional string displayName = 1;
         repeated Message.ContactMessage contacts = 2;
         optional ContextInfo contextInfo = 17;
     }
-    
+
     message DeclinePaymentRequestMessage {
         optional MessageKey key = 1;
     }
-    
+
     message DeviceSentMessage {
         optional string destinationJid = 1;
         optional Message message = 2;
         optional string phash = 3;
     }
-    
+
     message DocumentMessage {
         optional string url = 1;
         optional string mimetype = 2;
@@ -3961,26 +4091,28 @@ message Message {
         optional uint32 thumbnailWidth = 19;
         optional string caption = 20;
         optional string accessibilityLabel = 21;
-    }
-    
+
+    optional string qrUrl = 23;
+}
+
     message EncCommentMessage {
         optional MessageKey targetMessageKey = 1;
         optional bytes encPayload = 2;
         optional bytes encIv = 3;
     }
-    
+
     message EncEventResponseMessage {
         optional MessageKey eventCreationMessageKey = 1;
         optional bytes encPayload = 2;
         optional bytes encIv = 3;
     }
-    
+
     message EncReactionMessage {
         optional MessageKey targetMessageKey = 1;
         optional bytes encPayload = 2;
         optional bytes encIv = 3;
     }
-    
+
     message EventInviteMessage {
         optional ContextInfo contextInfo = 1;
         optional string eventId = 2;
@@ -4005,7 +4137,7 @@ message Message {
             REMOVED_FROM_INVITE_LIST = 6;
         }
     }
-    
+
     message EventMessage {
         optional ContextInfo contextInfo = 1;
         optional bool isCanceled = 2;
@@ -4020,7 +4152,7 @@ message Message {
         optional bool hasReminder = 11;
         optional int64 reminderOffsetSec = 12;
     }
-    
+
     message EventResponseMessage {
         optional EventResponseType response = 1;
         optional int64 timestampMs = 2;
@@ -4032,7 +4164,7 @@ message Message {
             MAYBE = 3;
         }
     }
-    
+
     message ExtendedTextMessage {
         optional string text = 1;
         optional string matchedText = 2;
@@ -4091,23 +4223,23 @@ message Message {
             PROFILE = 7;
         }
     }
-    
+
     message FullHistorySyncOnDemandConfig {
         optional uint64 historyFromTimestamp = 1;
         optional uint32 historyDurationDays = 2;
     }
-    
+
     message FullHistorySyncOnDemandRequestMetadata {
         optional string requestId = 1;
         optional string businessProduct = 2;
         optional bytes opaqueClientData = 3;
         optional Message.CoexConnectionDescriptor connection = 4;
     }
-    
+
     message FutureProofMessage {
         optional Message message = 1;
     }
-    
+
     message GroupInviteMessage {
         optional string groupJid = 1;
         optional string inviteCode = 2;
@@ -4122,7 +4254,7 @@ message Message {
             PARENT = 1;
         }
     }
-    
+
     message HighlyStructuredMessage {
         optional string namespace = 1;
         optional string elementName = 2;
@@ -4143,7 +4275,7 @@ message Message {
                 optional string currencyCode = 1;
                 optional int64 amount1000 = 2;
             }
-            
+
             message HSMDateTime {
                 oneof datetimeOneof {
                     Message.HighlyStructuredMessage.HSMLocalizableParameter.HSMDateTime.HSMDateTimeComponent component = 1;
@@ -4171,26 +4303,26 @@ message Message {
                         SUNDAY = 7;
                     }
                 }
-                
+
                 message HSMDateTimeUnixEpoch {
                     optional int64 timestamp = 1;
                 }
-                
+
             }
-            
+
         }
-        
+
     }
-    
+
     message HistoryShareMessageEntry {
         optional string stanzaId = 1;
         optional bytes messageSecretProof = 2;
     }
-    
+
     message HistorySyncMessageAccessStatus {
         optional bool completeAccessGranted = 1;
     }
-    
+
     message HistorySyncNotification {
         optional bytes fileSha256 = 1;
         optional uint64 fileLength = 2;
@@ -4208,7 +4340,7 @@ message Message {
         optional string encHandle = 14;
         optional Message.HistorySyncMessageAccessStatus messageAccessStatus = 15;
     }
-    
+
     enum HistorySyncType {
         INITIAL_BOOTSTRAP = 0;
         INITIAL_STATUS_V3 = 1;
@@ -4219,6 +4351,7 @@ message Message {
         ON_DEMAND = 6;
         NO_HISTORY = 7;
         MESSAGE_ACCESS_STATUS = 8;
+        RECENT_CONVERSATIONS_ON_DEMAND = 9;
     }
     message ImageMessage {
         optional string url = 1;
@@ -4258,11 +4391,13 @@ message Message {
             RASTERIZED_TEXT_STATUS = 3;
         }
     }
-    
+
     message InitialSecurityNotificationSettingSync {
         optional bool securityNotificationEnabled = 1;
-    }
-    
+
+    optional int32 initialAppTheme = 2;
+}
+
     enum InsightDeliveryState {
         SENT = 0;
         DELIVERED = 1;
@@ -4289,11 +4424,11 @@ message Message {
             optional string type = 3;
             optional string fallback = 4;
         }
-        
+
         message Body {
             optional string text = 1;
         }
-        
+
         message CarouselMessage {
             repeated Message.InteractiveMessage cards = 1;
             optional int32 messageVersion = 2;
@@ -4304,13 +4439,13 @@ message Message {
                 ALBUM_IMAGE = 2;
             }
         }
-        
+
         message CollectionMessage {
             optional string bizJid = 1;
             optional string id = 2;
             optional int32 messageVersion = 3;
         }
-        
+
         message Footer {
             optional string text = 1;
             optional bool hasMediaAttachment = 3;
@@ -4318,7 +4453,7 @@ message Message {
                 Message.AudioMessage audioMessage = 2;
             }
         }
-        
+
         message Header {
             optional string title = 1;
             optional string subtitle = 2;
@@ -4333,7 +4468,7 @@ message Message {
                 Message.ProductMessage productMessage = 9;
             }
         }
-        
+
         message NativeFlowMessage {
             repeated NativeFlowButton buttons = 1;
             optional string messageParamsJson = 2;
@@ -4342,9 +4477,9 @@ message Message {
                 optional string name = 1;
                 optional string buttonParamsJson = 2;
             }
-            
+
         }
-        
+
         message ShopMessage {
             optional string id = 1;
             optional Surface surface = 2;
@@ -4356,9 +4491,9 @@ message Message {
                 WA = 3;
             }
         }
-        
+
     }
-    
+
     message InteractiveResponseMessage {
         optional Body body = 1;
         optional ContextInfo contextInfo = 15;
@@ -4373,15 +4508,15 @@ message Message {
                 EXTENSIONS_1 = 1;
             }
         }
-        
+
         message NativeFlowResponseMessage {
             optional string name = 1;
             optional string paramsJson = 2;
             optional int32 version = 3;
         }
-        
+
     }
-    
+
     message InvoiceMessage {
         optional string note = 1;
         optional string token = 2;
@@ -4398,13 +4533,13 @@ message Message {
             PDF = 1;
         }
     }
-    
+
     message KeepInChatMessage {
         optional MessageKey key = 1;
         optional KeepType keepType = 2;
         optional int64 timestampMs = 3;
     }
-    
+
     message LinkPreviewMetadata {
         optional Message.PaymentLinkMetadata paymentLinkMetadata = 1;
         optional Message.URLMetadata urlMetadata = 2;
@@ -4423,8 +4558,10 @@ message Message {
             SINGLE_IMAGE = 4;
             CAROUSEL = 5;
         }
-    }
-    
+
+    optional string videoId = 10;
+}
+
     message ListMessage {
         optional string title = 1;
         optional string description = 2;
@@ -4442,36 +4579,36 @@ message Message {
         message Product {
             optional string productId = 1;
         }
-        
+
         message ProductListHeaderImage {
             optional string productId = 1;
             optional bytes jpegThumbnail = 2;
         }
-        
+
         message ProductListInfo {
             repeated Message.ListMessage.ProductSection productSections = 1;
             optional Message.ListMessage.ProductListHeaderImage headerImage = 2;
             optional string businessOwnerJid = 3;
         }
-        
+
         message ProductSection {
             optional string title = 1;
             repeated Message.ListMessage.Product products = 2;
         }
-        
+
         message Row {
             optional string title = 1;
             optional string description = 2;
             optional string rowId = 3;
         }
-        
+
         message Section {
             optional string title = 1;
             repeated Message.ListMessage.Row rows = 2;
         }
-        
+
     }
-    
+
     message ListResponseMessage {
         optional string title = 1;
         optional ListType listType = 2;
@@ -4485,9 +4622,9 @@ message Message {
         message SingleSelectReply {
             optional string selectedRowId = 1;
         }
-        
+
     }
-    
+
     message LiveLocationMessage {
         optional double degreesLatitude = 1;
         optional double degreesLongitude = 2;
@@ -4500,7 +4637,7 @@ message Message {
         optional bytes jpegThumbnail = 16;
         optional ContextInfo contextInfo = 17;
     }
-    
+
     message LocationMessage {
         optional double degreesLatitude = 1;
         optional double degreesLongitude = 2;
@@ -4515,7 +4652,7 @@ message Message {
         optional bytes jpegThumbnail = 16;
         optional ContextInfo contextInfo = 17;
     }
-    
+
     message MMSThumbnailMetadata {
         optional string thumbnailDirectPath = 1;
         optional bytes thumbnailSha256 = 2;
@@ -4525,14 +4662,14 @@ message Message {
         optional uint32 thumbnailHeight = 6;
         optional uint32 thumbnailWidth = 7;
     }
-    
+
     message MarkAsVerifiedAction {
         optional string userJidString = 1;
         optional bool verified = 2;
         optional bytes verifiedIdentityKey = 3;
         optional uint64 actionSeq = 4;
     }
-    
+
     message MessageHistoryBundle {
         optional string mimetype = 1;
         optional bytes fileSha256 = 2;
@@ -4543,7 +4680,7 @@ message Message {
         optional ContextInfo contextInfo = 7;
         optional Message.MessageHistoryMetadata messageHistoryMetadata = 8;
     }
-    
+
     message MessageHistoryMetadata {
         repeated string historyReceivers = 1;
         optional int64 oldestMessageTimestampInWindow = 2;
@@ -4552,13 +4689,13 @@ message Message {
         optional int64 oldestMessageTimestampInBundle = 5;
         optional bool includesChatTheme = 6;
     }
-    
+
     message MessageHistoryNotice {
         optional ContextInfo contextInfo = 1;
         optional Message.MessageHistoryMetadata messageHistoryMetadata = 2;
         optional Message.BotHistoryShareSyncMetadata botHistoryShareSyncMetadata = 3;
     }
-    
+
     message MusicMessage {
         optional EmbeddedMusic embeddedMusic = 1;
         optional string songUri = 2;
@@ -4568,9 +4705,31 @@ message Message {
         enum MusicMessageStyle {
             UNKNOWN = 0;
             VINYL = 1;
+            MESSAGE_BUBBLE = 2;
+            LYRICS = 3;
         }
-    }
-    
+
+    optional Lyrics lyrics = 6;
+message Lyrics {
+            repeated Line lines = 1;
+            message Line {
+                optional int64 startTimeInMs = 1;
+                optional int64 endTimeInMs = 2;
+                optional string text = 3;
+                repeated WordOffset wordOffsets = 4;
+                message WordOffset {
+                    optional int32 startIndex = 1;
+                    optional int32 endIndex = 2;
+                    optional int64 startOffsetMs = 3;
+                    optional int64 endOffsetMs = 4;
+
+                }
+
+            }
+
+        }
+}
+
     message NewsletterAdminInviteMessage {
         optional string newsletterJid = 1;
         optional string newsletterName = 2;
@@ -4579,7 +4738,7 @@ message Message {
         optional int64 inviteExpiration = 5;
         optional ContextInfo contextInfo = 6;
     }
-    
+
     message NewsletterFollowerInviteMessage {
         optional string newsletterJid = 1;
         optional string newsletterName = 2;
@@ -4587,7 +4746,7 @@ message Message {
         optional string caption = 4;
         optional ContextInfo contextInfo = 5;
     }
-    
+
     message OrderMessage {
         optional string orderId = 1;
         optional bytes thumbnail = 2;
@@ -4613,13 +4772,13 @@ message Message {
             CATALOG = 1;
         }
     }
-    
+
     message PaymentExtendedMetadata {
         optional uint32 type = 1;
         optional string platform = 2;
         optional string messageParamsJson = 3;
     }
-    
+
     message PaymentInviteMessage {
         optional ServiceType serviceType = 1;
         optional int64 expiryTimestamp = 2;
@@ -4638,7 +4797,7 @@ message Message {
             PIX = 4;
         }
     }
-    
+
     message PaymentLinkMetadata {
         optional PaymentLinkButton button = 1;
         optional PaymentLinkHeader header = 2;
@@ -4646,7 +4805,7 @@ message Message {
         message PaymentLinkButton {
             optional string displayText = 1;
         }
-        
+
         message PaymentLinkHeader {
             optional PaymentLinkHeaderType headerType = 1;
             enum PaymentLinkHeaderType {
@@ -4654,13 +4813,13 @@ message Message {
                 ORDER = 1;
             }
         }
-        
+
         message PaymentLinkProvider {
             optional string paramsJson = 1;
         }
-        
+
     }
-    
+
     message PaymentReminderMessage {
         optional string reminderId = 1;
         optional string instanceId = 2;
@@ -4687,7 +4846,7 @@ message Message {
             PAID = 5;
         }
     }
-    
+
     message PeerDataOperationRequestMessage {
         optional Message.PeerDataOperationRequestType peerDataOperationRequestType = 1;
         repeated RequestStickerReupload requestStickerReupload = 2;
@@ -4704,21 +4863,21 @@ message Message {
         message BizBroadcastInsightsContactListRequest {
             optional string campaignId = 1;
         }
-        
+
         message BizBroadcastInsightsRefreshRequest {
             optional string campaignId = 1;
         }
-        
+
         message CompanionCanonicalUserNonceFetchRequest {
             optional string registrationTraceId = 1;
         }
-        
+
         message FullHistorySyncOnDemandRequest {
             optional Message.FullHistorySyncOnDemandRequestMetadata requestMetadata = 1;
             optional DeviceProps.HistorySyncConfig historySyncConfig = 2;
             optional Message.FullHistorySyncOnDemandConfig fullHistorySyncOnDemandConfig = 3;
         }
-        
+
         message GalaxyFlowAction {
             optional GalaxyFlowActionType type = 1;
             optional string flowId = 2;
@@ -4730,14 +4889,14 @@ message Message {
                 DOWNLOAD_RESPONSES = 2;
             }
         }
-        
+
         message HistorySyncChunkRetryRequest {
             optional Message.HistorySyncType syncType = 1;
             optional uint32 chunkOrder = 2;
             optional string chunkNotificationId = 3;
             optional bool regenerateChunk = 4;
         }
-        
+
         message HistorySyncOnDemandRequest {
             optional string chatJid = 1;
             optional string oldestMsgId = 2;
@@ -4746,28 +4905,41 @@ message Message {
             optional int64 oldestMsgTimestampMs = 5;
             optional string accountLid = 6;
             optional bool supportInlineResponse = 7;
-        }
-        
+
+    optional Mode mode = 8;
+enum Mode {
+                MODE_UNSPECIFIED = 0;
+                INITIAL_REVERSE_HISTORY = 1;
+            }
+}
+
         message PlaceholderMessageResendRequest {
             optional MessageKey messageKey = 1;
         }
-        
+
         message RequestStickerReupload {
             optional string fileSha256 = 1;
         }
-        
+
         message RequestUrlPreview {
             optional string url = 1;
             optional bool includeHqThumbnail = 2;
         }
-        
+
         message SyncDCollectionFatalRecoveryRequest {
             optional string collectionName = 1;
             optional int64 timestamp = 2;
         }
-        
-    }
-    
+
+
+    optional RecentConversationsOnDemandRequest recentConversationsOnDemandRequest = 13;
+message RecentConversationsOnDemandRequest {
+            optional uint32 conversationCount = 1;
+            optional uint32 messagesPerConversation = 2;
+
+        }
+}
+
     message PeerDataOperationRequestResponseMessage {
         optional Message.PeerDataOperationRequestType peerDataOperationRequestType = 1;
         optional string stanzaId = 2;
@@ -4791,29 +4963,29 @@ message Message {
                 optional int64 timestampMs = 2;
                 repeated Message.PeerDataOperationRequestResponseMessage.PeerDataOperationResult.BizBroadcastInsightsContactState contacts = 3;
             }
-            
+
             message BizBroadcastInsightsContactState {
                 optional string contactJid = 1;
                 optional Message.InsightDeliveryState state = 2;
             }
-            
+
             message CompanionCanonicalUserNonceFetchResponse {
                 optional string nonce = 1;
                 optional string waFbid = 2;
                 optional bool forceRefresh = 3;
             }
-            
+
             message CompanionMetaNonceFetchResponse {
                 optional string nonce = 1;
             }
-            
+
             message ContactRefreshResponse {
                 repeated string coveredRequestIds = 1;
                 optional uint64 collectionVersion = 2;
                 optional int64 primaryDurationMs = 3;
                 optional uint32 uniqueContactCount = 4;
             }
-            
+
             message FlowResponsesCsvBundle {
                 optional string flowId = 1;
                 optional string galaxyFlowDownloadRequestId = 2;
@@ -4826,12 +4998,12 @@ message Message {
                 optional int64 mediaKeyTimestamp = 9;
                 optional uint64 fileLength = 10;
             }
-            
+
             message FullHistorySyncOnDemandRequestResponse {
                 optional Message.FullHistorySyncOnDemandRequestMetadata requestMetadata = 1;
                 optional Message.PeerDataOperationRequestResponseMessage.PeerDataOperationResult.FullHistorySyncOnDemandResponseCode responseCode = 2;
             }
-            
+
             enum FullHistorySyncOnDemandResponseCode {
                 REQUEST_SUCCESS = 0;
                 REQUEST_TIME_EXPIRED = 1;
@@ -4849,7 +5021,7 @@ message Message {
                 optional Message.PeerDataOperationRequestResponseMessage.PeerDataOperationResult.HistorySyncChunkRetryResponseCode responseCode = 4;
                 optional bool canRecover = 5;
             }
-            
+
             enum HistorySyncChunkRetryResponseCode {
                 GENERATION_ERROR = 1;
                 CHUNK_CONSUMED = 2;
@@ -4876,7 +5048,7 @@ message Message {
                     optional int32 thumbWidth = 6;
                     optional int32 thumbHeight = 7;
                 }
-                
+
                 message PaymentLinkPreviewMetadata {
                     optional bool isBusinessVerified = 1;
                     optional string providerName = 2;
@@ -4884,27 +5056,27 @@ message Message {
                     optional string offset = 4;
                     optional string currency = 5;
                 }
-                
+
             }
-            
+
             message PlaceholderMessageResendResponse {
                 optional bytes webMessageInfoBytes = 1;
             }
-            
+
             message SyncDSnapshotFatalRecoveryResponse {
                 optional bytes collectionSnapshot = 1;
                 optional bool isCompressed = 2;
             }
-            
+
             message WaffleNonceFetchResponse {
                 optional string nonce = 1;
                 optional string waEntFbid = 2;
             }
-            
+
         }
-        
+
     }
-    
+
     enum PeerDataOperationRequestType {
         UPLOAD_STICKER = 0;
         SEND_RECENT_STICKER_BOOTSTRAP = 1;
@@ -4921,6 +5093,7 @@ message Message {
         BUSINESS_BROADCAST_INSIGHTS_DELIVERED_TO = 12;
         BUSINESS_BROADCAST_INSIGHTS_REFRESH = 13;
         CONTACT_REFRESH_REQUEST = 14;
+        RECENT_CONVERSATIONS_ON_DEMAND_REQUEST = 15;
     }
     message PinInChatMessage {
         optional MessageKey key = 1;
@@ -4932,20 +5105,20 @@ message Message {
             UNPIN_FOR_ALL = 2;
         }
     }
-    
+
     message PlaceholderMessage {
         optional PlaceholderType type = 1;
         enum PlaceholderType {
             MASK_LINKED_DEVICES = 0;
         }
     }
-    
+
     message PollAddOptionMessage {
         optional MessageKey pollCreationMessageKey = 1;
         optional Message.PollCreationMessage.Option addOption = 2;
         optional Message.PollUpdateMessageMetadata metadata = 3;
     }
-    
+
     enum PollContentType {
         UNKNOWN = 0;
         TEXT = 1;
@@ -4966,15 +5139,17 @@ message Message {
         message Option {
             optional string optionName = 1;
             optional string optionHash = 2;
-        }
-        
+
+    optional int64 optionDatetime = 3;
+}
+
     }
-    
+
     message PollEncValue {
         optional bytes encPayload = 1;
         optional bytes encIv = 2;
     }
-    
+
     message PollResultSnapshotMessage {
         optional string name = 1;
         repeated PollVote pollVotes = 2;
@@ -4984,9 +5159,9 @@ message Message {
             optional string optionName = 1;
             optional int64 optionVoteCount = 2;
         }
-        
+
     }
-    
+
     enum PollType {
         POLL = 0;
         QUIZ = 1;
@@ -4997,16 +5172,16 @@ message Message {
         optional Message.PollUpdateMessageMetadata metadata = 3;
         optional int64 senderTimestampMs = 4;
     }
-    
+
     message PollUpdateMessageMetadata {
         optional bytes pollNameHash = 1;
         optional string lastEditStanzaId = 2;
     }
-    
+
     message PollVoteMessage {
         repeated bytes selectedOptions = 1;
     }
-    
+
     message ProductMessage {
         optional ProductSnapshot product = 1;
         optional string businessOwnerJid = 2;
@@ -5019,7 +5194,7 @@ message Message {
             optional string title = 2;
             optional string description = 3;
         }
-        
+
         message ProductSnapshot {
             optional Message.ImageMessage productImage = 1;
             optional string productId = 2;
@@ -5034,9 +5209,9 @@ message Message {
             optional int64 salePriceAmount1000 = 12;
             optional string signedUrl = 13;
         }
-        
+
     }
-    
+
     message ProtocolMessage {
         optional MessageKey key = 1;
         optional Type type = 2;
@@ -5108,25 +5283,39 @@ message Message {
             ACP2_SETTING = 39;
             SHARED_DEVICE_CONTACT_HASH_KEY_SHARE = 40;
             SHARED_DEVICE_CONTACT_HASH_KEY_REQUEST = 41;
+            GROUP_ROOT_KEY_REQUEST = 42;
+            MEMBERSHIP_FORM_KEY_FINGERPRINT_VERIFICATION = 43;
+            GROUP_ROOT_KEY_SHARE = 44;
+            DRAFT_MESSAGE_SYNC = 45;
         }
-    }
-    
+
+    optional GroupRootKeyRequest groupRootKeyRequest = 39;
+    optional MembershipFormKeyFingerprintVerification membershipFormKeyFingerprintVerification = 40;
+    optional GroupRootKeyShare groupRootKeyShare = 41;
+    optional MessageEditDisplayType messageEditDisplayType = 42;
+    optional DraftMessageSync draftMessageSync = 43;
+enum MessageEditDisplayType {
+            DEFAULT = 0;
+            LINK_PREVIEW_ONLY = 1;
+        }
+}
+
     message QuestionResponseMessage {
         optional MessageKey key = 1;
         optional string text = 2;
     }
-    
+
     message ReactionMessage {
         optional MessageKey key = 1;
         optional string text = 2;
         optional string groupingKey = 3;
         optional int64 senderTimestampMs = 4;
     }
-    
+
     message RequestLocationMessage {
         optional ContextInfo contextInfo = 1;
     }
-    
+
     message RequestLocationUpdateMessage {
         optional MessageKey key = 1;
         optional UpdateType updateType = 2;
@@ -5136,7 +5325,7 @@ message Message {
             CANCEL = 1;
         }
     }
-    
+
     message RequestPaymentMessage {
         optional Message noteMessage = 4;
         optional string currencyCodeIso4217 = 1;
@@ -5146,11 +5335,11 @@ message Message {
         optional Money amount = 6;
         optional PaymentBackground background = 7;
     }
-    
+
     message RequestPhoneNumberMessage {
         optional ContextInfo contextInfo = 1;
     }
-    
+
     message RequestWelcomeMessageMetadata {
         optional LocalChatState localChatState = 1;
         optional WelcomeTrigger welcomeTrigger = 2;
@@ -5164,11 +5353,11 @@ message Message {
             COMPANION_PAIRING = 1;
         }
     }
-    
+
     message RootSecretDistributeMessage {
         optional string chatJid = 1;
     }
-    
+
     message ScheduledCallCreationMessage {
         optional int64 scheduledTimestampMs = 1;
         optional CallType callType = 2;
@@ -5179,7 +5368,7 @@ message Message {
             VIDEO = 2;
         }
     }
-    
+
     message ScheduledCallEditMessage {
         optional MessageKey key = 1;
         optional EditType editType = 2;
@@ -5188,7 +5377,7 @@ message Message {
             CANCEL = 1;
         }
     }
-    
+
     message SecretEncryptedMessage {
         optional MessageKey targetMessageKey = 1;
         optional bytes encPayload = 2;
@@ -5204,19 +5393,19 @@ message Message {
             POLL_ADD_OPTION = 5;
         }
     }
-    
+
     message SendPaymentMessage {
         optional Message noteMessage = 2;
         optional MessageKey requestMessageKey = 3;
         optional PaymentBackground background = 4;
         optional string transactionData = 5;
     }
-    
+
     message SenderKeyDistributionMessage {
         optional string groupId = 1;
         optional bytes axolotlSenderKeyDistributionMessage = 2;
     }
-    
+
     message SharedDeviceContactHashKey {
         optional uint32 epoch = 1;
         optional Kind kind = 2;
@@ -5227,15 +5416,15 @@ message Message {
             PHONE_NUMBER = 2;
         }
     }
-    
+
     message SharedDeviceContactHashKeyRequest {
         optional uint32 knownEpoch = 1;
     }
-    
+
     message SharedDeviceContactHashKeyShare {
         repeated Message.SharedDeviceContactHashKey keys = 1;
     }
-    
+
     message SplitPaymentMessage {
         optional string splitId = 1;
         optional Money totalAmount = 2;
@@ -5245,7 +5434,7 @@ message Message {
         optional int64 createdAtMs = 6;
         optional ContextInfo contextInfo = 17;
     }
-    
+
     message SplitPaymentParticipant {
         optional string jid = 1;
         optional Money amount = 2;
@@ -5255,12 +5444,12 @@ message Message {
             PAID = 1;
         }
     }
-    
+
     message SplitPaymentUpdateMessage {
         optional string splitId = 1;
         optional string participantJid = 2;
     }
-    
+
     message StatusLinkPreviewMetadata {
         optional Style style = 1;
         enum Style {
@@ -5270,7 +5459,7 @@ message Message {
             IMMERSIVE = 3;
         }
     }
-    
+
     message StatusNotificationMessage {
         optional MessageKey responseMessageKey = 1;
         optional MessageKey originalMessageKey = 2;
@@ -5283,12 +5472,12 @@ message Message {
             STATUS_GROUP_STATUS_REPLY = 4;
         }
     }
-    
+
     message StatusQuestionAnswerMessage {
         optional MessageKey key = 1;
         optional string text = 2;
     }
-    
+
     message StatusQuotedMessage {
         optional StatusQuotedMessageType type = 1;
         optional string text = 2;
@@ -5298,7 +5487,7 @@ message Message {
             QUESTION_ANSWER = 1;
         }
     }
-    
+
     message StatusStickerInteractionMessage {
         optional MessageKey key = 1;
         optional string stickerKey = 2;
@@ -5308,7 +5497,7 @@ message Message {
             REACTION = 1;
         }
     }
-    
+
     message StickerMessage {
         optional string url = 1;
         optional bytes fileSha256 = 2;
@@ -5336,7 +5525,7 @@ message Message {
             Message.AudioMessage audioMessage = 26;
         }
     }
-    
+
     message StickerPackMessage {
         optional string stickerPackId = 1;
         optional string name = 2;
@@ -5369,20 +5558,20 @@ message Message {
             optional string mimetype = 6;
             optional int32 premium = 7;
         }
-        
+
         enum StickerPackOrigin {
             FIRST_PARTY = 0;
             THIRD_PARTY = 1;
             USER_CREATED = 2;
         }
     }
-    
+
     message StickerSyncRMRMessage {
         repeated string filehash = 1;
         optional string rmrSource = 2;
         optional int64 requestTimestamp = 3;
     }
-    
+
     message TemplateButtonReplyMessage {
         optional string selectedId = 1;
         optional string selectedDisplayText = 2;
@@ -5390,7 +5579,7 @@ message Message {
         optional uint32 selectedIndex = 4;
         optional uint32 selectedCarouselCardIndex = 5;
     }
-    
+
     message TemplateMessage {
         optional ContextInfo contextInfo = 3;
         optional HydratedFourRowTemplate hydratedTemplate = 4;
@@ -5412,7 +5601,7 @@ message Message {
                 Message.LocationMessage locationMessage = 5;
             }
         }
-        
+
         message HydratedFourRowTemplate {
             optional string hydratedContentText = 6;
             optional string hydratedFooterText = 7;
@@ -5427,20 +5616,20 @@ message Message {
                 Message.LocationMessage locationMessage = 5;
             }
         }
-        
+
     }
-    
+
     message URLMetadata {
         optional uint32 fbExperimentId = 1;
     }
-    
+
     message VideoEndCard {
         optional string username = 1;
         optional string caption = 2;
         optional string thumbnailImageUrl = 3;
         optional string profilePictureUrl = 4;
     }
-    
+
     message VideoMessage {
         optional string url = 1;
         optional string mimetype = 2;
@@ -5485,7 +5674,44 @@ message Message {
             AI_GENERATED = 1;
         }
     }
-    
+
+
+    optional VpcRequestMessage vpcRequestMessage = 139;
+    optional PaymentDetailsMessage paymentDetailsMessage = 141;
+message PaymentDetailsMessage {
+        optional ServiceType serviceType = 1;
+        optional Money amount = 2;
+        optional string payeeName = 3;
+        optional string payerName = 4;
+        optional int64 transactionTimestampMs = 5;
+        optional string transactionId = 6;
+        optional Status status = 7;
+        optional ContextInfo contextInfo = 17;
+        enum ServiceType {
+            UNKNOWN = 0;
+            UPI = 1;
+        }
+        enum Status {
+            STATUS_UNKNOWN = 0;
+            SUCCESS = 1;
+        }
+
+    }
+message VpcRequestMessage {
+        optional uint32 payloadSchemaVersion = 1;
+        optional string requestId = 2;
+        optional ScopeHint scopeHint = 3;
+        optional bytes token = 4;
+        enum ScopeHint {
+            UNKNOWN = 0;
+            WA_ONLY = 1;
+            WAFFLE = 2;
+            WA_META_AI = 3;
+            META_AI_ONLY = 4;
+            FOA_ONLY = 5;
+        }
+
+    }
 }
 
 message MessageAddOn {
@@ -5540,6 +5766,8 @@ message MessageAssociation {
         POLL_ADD_OPTION = 20;
         AV1_VIDEO_DUAL_UPLOAD = 21;
         STREAMED_HD_VIDEO_DUAL_UPLOAD = 22;
+        ORIGINAL_VIDEO_DUAL_UPLOAD = 23;
+        ORIGINAL_IMAGE_DUAL_UPLOAD = 24;
     }
 }
 
@@ -5845,7 +6073,7 @@ message MsgOpaqueData {
         optional string url = 5;
         optional bytes jpegThumbnail = 6;
     }
-    
+
     enum PollContentType {
         UNKNOWN = 0;
         TEXT = 1;
@@ -5855,8 +6083,11 @@ message MsgOpaqueData {
         optional string name = 1;
         optional string hash = 2;
         optional string addOptionMsgKey = 3;
-    }
-    
+
+    optional uint32 localId = 4;
+    optional uint32 addOptionMsgT = 5;
+}
+
     enum PollType {
         POLL = 0;
         QUIZ = 1;
@@ -5865,11 +6096,55 @@ message MsgOpaqueData {
         optional MsgOpaqueData.PollOption option = 1;
         optional int32 optionVoteCount = 2;
     }
-    
+
     message PollVotesSnapshot {
         repeated MsgOpaqueData.PollVoteSnapshot pollVotes = 1;
     }
-    
+
+
+    optional MusicData musicData = 63;
+    optional string pollAddedOptionName = 64;
+    optional string sharableEventInviteStatus = 65;
+    optional string sharableEventInviteLocationName = 66;
+    optional string sharableEventInviteCoverImageHandle = 67;
+    optional int64 sharableEventInviteLastUpdatedTsUsec = 68;
+message MusicData {
+        optional string musicContentMediaId = 1;
+        optional string songId = 2;
+        optional string author = 3;
+        optional string title = 4;
+        optional string songUri = 5;
+        optional string artworkUri = 6;
+        optional int32 style = 7;
+        optional int32 songStartTimeMs = 8;
+        optional int32 clipDurationMs = 9;
+        optional bool isExplicit = 10;
+        optional bytes countryBlocklist = 11;
+        optional string artistAttribution = 12;
+        optional string artworkDirectPath = 13;
+        optional bytes artworkSha256 = 14;
+        optional bytes artworkEncSha256 = 15;
+        optional bytes artworkMediaKey = 16;
+        optional int64 consumptionCheckedAtS = 17;
+        optional bool isAvailableForConsumption = 18;
+        repeated LyricsLine lyrics = 19;
+        optional int64 lyricsConfirmedAtS = 20;
+        message LyricsLine {
+            optional int32 startTimeMs = 1;
+            optional int32 endTimeMs = 2;
+            optional string text = 3;
+            repeated WordOffset wordOffsets = 4;
+            message WordOffset {
+                optional int32 startIndex = 1;
+                optional int32 endIndex = 2;
+                optional int32 startOffsetMs = 3;
+                optional int32 endOffsetMs = 4;
+
+            }
+
+        }
+
+    }
 }
 
 message MsgRowOpaqueData {
@@ -5985,7 +6260,7 @@ message NoiseCertificate {
         optional string subject = 4;
         optional bytes key = 5;
     }
-    
+
 }
 
 message NonE2EEAttestation {
@@ -6090,7 +6365,7 @@ message PaymentBackground {
         optional bytes fileEncSha256 = 4;
         optional string directPath = 5;
     }
-    
+
     enum Type {
         UNKNOWN = 0;
         DEFAULT = 1;
@@ -6204,7 +6479,37 @@ message PollAdditionalMetadata {
         optional string editStanzaId = 1;
         optional bytes pollNameHash = 2;
     }
-    
+
+
+    repeated PollOptionReplayEntry pollOptionReplayEntries = 4;
+    optional PollOptionReplayBase pollOptionReplayBase = 5;
+message PollOptionReplayBase {
+        optional int64 boundaryTimestampMs = 1;
+        optional int64 editTimestampMs = 2;
+        repeated Option options = 3;
+        message Option {
+            optional bytes optionHash = 1;
+            optional int64 enteredTimestampMs = 2;
+            optional MessageKey addMessageKey = 3;
+
+        }
+
+    }
+message PollOptionReplayEntry {
+        optional Type type = 1;
+        optional MessageKey messageKey = 2;
+        optional int64 serverTimestampMs = 3;
+        optional int64 editTimestampMs = 4;
+        repeated bytes optionHashes = 5;
+        optional MessageKey revokedMessageKey = 6;
+        enum Type {
+            UNKNOWN = 0;
+            EDIT = 1;
+            ADD = 2;
+            REVOKE = 3;
+        }
+
+    }
 }
 
 message PollEncValue {
@@ -6291,13 +6596,13 @@ message QP {
         optional QP.FilterResult filterResult = 3;
         optional QP.FilterClientNotSupportedConfig clientNotSupportedConfig = 4;
     }
-    
+
     message FilterClause {
         optional QP.ClauseType clauseType = 1;
         repeated QP.FilterClause clauses = 2;
         repeated QP.Filter filters = 3;
     }
-    
+
     enum FilterClientNotSupportedConfig {
         PASS_BY_DEFAULT = 1;
         FAIL_BY_DEFAULT = 2;
@@ -6306,7 +6611,7 @@ message QP {
         optional string key = 1;
         optional string value = 2;
     }
-    
+
     enum FilterResult {
         TRUE = 1;
         FALSE = 2;
@@ -6426,21 +6731,23 @@ message SenderKeyStateStructure {
         optional uint32 iteration = 1;
         optional bytes seed = 2;
     }
-    
+
     message SenderMessageKey {
         optional uint32 iteration = 1;
         optional bytes seed = 2;
     }
-    
+
     message SenderSigningKey {
         optional bytes public = 1;
         optional bytes private = 2;
     }
-    
+
 }
 
 message ServerErrorReceipt {
     optional string stanzaId = 1;
+
+    optional bool keepMediaKey = 2;
 }
 
 message SessionStructure {
@@ -6466,16 +6773,16 @@ message SessionStructure {
             optional uint32 index = 1;
             optional bytes key = 2;
         }
-        
+
         message MessageKey {
             optional uint32 index = 1;
             optional bytes cipherKey = 2;
             optional bytes macKey = 3;
             optional bytes iv = 4;
         }
-        
+
     }
-    
+
     message PendingKeyExchange {
         optional uint32 sequence = 1;
         optional bytes localBaseKey = 2;
@@ -6485,7 +6792,7 @@ message SessionStructure {
         optional bytes localIdentityKey = 7;
         optional bytes localIdentityKeyPrivate = 8;
     }
-    
+
     message PendingPreKey {
         optional uint32 preKeyId = 1;
         optional int32 signedPreKeyId = 3;
@@ -6493,7 +6800,7 @@ message SessionStructure {
         optional uint32 kyberPreKeyId = 4;
         optional bytes kyberCiphertext = 5;
     }
-    
+
 }
 
 message SessionTransparencyMetadata {
@@ -6537,6 +6844,7 @@ message StatusAttribution {
         StatusAttribution.GroupStatus groupStatus = 6;
         StatusAttribution.RLAttribution rlAttribution = 7;
         StatusAttribution.AiCreatedAttribution aiCreatedAttribution = 8;
+        StatusAttribution.StatusTemplate statusTemplate = 9;
     }
     message AiCreatedAttribution {
         optional Source source = 1;
@@ -6545,7 +6853,7 @@ message StatusAttribution {
             STATUS_MIMICRY = 1;
         }
     }
-    
+
     message ExternalShare {
         optional string actionUrl = 1;
         optional Source source = 2;
@@ -6568,11 +6876,11 @@ message StatusAttribution {
             PICSART = 13;
         }
     }
-    
+
     message GroupStatus {
         optional string authorJid = 1;
     }
-    
+
     message Music {
         optional string authorName = 1;
         optional string songId = 2;
@@ -6581,7 +6889,7 @@ message StatusAttribution {
         optional string artistAttribution = 5;
         optional bool isExplicit = 6;
     }
-    
+
     message RLAttribution {
         optional Source source = 1;
         enum Source {
@@ -6591,7 +6899,7 @@ message StatusAttribution {
             HYPERNOVA_GLASSES = 3;
         }
     }
-    
+
     message StatusReshare {
         optional Source source = 1;
         optional Metadata metadata = 2;
@@ -6601,7 +6909,7 @@ message StatusAttribution {
             optional int32 channelMessageId = 3;
             optional bool hasMultipleReshares = 4;
         }
-        
+
         enum Source {
             UNKNOWN = 0;
             INTERNAL_RESHARE = 1;
@@ -6610,7 +6918,7 @@ message StatusAttribution {
             FORWARD = 4;
         }
     }
-    
+
     enum Type {
         UNKNOWN = 0;
         RESHARE = 1;
@@ -6625,6 +6933,14 @@ message StatusAttribution {
         STATUS_CLOSE_SHARING = 10;
         PAID_PARTNERSHIP = 11;
         USERNAME_STATUS = 12;
+        STATUS_TEMPLATES = 13;
+    }
+
+message StatusTemplate {
+        optional string templateId = 1;
+        optional string templateName = 2;
+        optional string thumbnailUrl = 3;
+
     }
 }
 
@@ -6762,24 +7078,24 @@ message SyncActionValue {
         optional int32 deviceId = 2;
         optional bool isDeleted = 3;
     }
-    
+
     message AiThreadRenameAction {
         optional string newTitle = 1;
     }
-    
+
     message AndroidUnsupportedActions {
         optional bool allowed = 1;
     }
-    
+
     message ArchiveChatAction {
         optional bool archived = 1;
         optional SyncActionValue.SyncActionMessageRange messageRange = 2;
     }
-    
+
     message AutoOrganizeBusinessChatSetting {
         optional bool autoOrganize = 1;
     }
-    
+
     message AvatarUpdatedAction {
         optional AvatarEventType eventType = 1;
         repeated SyncActionValue.StickerAction recentAvatarStickers = 2;
@@ -6789,11 +7105,11 @@ message SyncActionValue {
             DELETED = 2;
         }
     }
-    
+
     message BBProPendingCustomerBaseAction {
         optional bool pending = 1;
     }
-    
+
     message BizAISettingsNudgeAction {
         optional BizAISettingsCategory category = 1;
         optional int64 version = 2;
@@ -6808,24 +7124,24 @@ message SyncActionValue {
             HANDOFF_REMOVAL_TIMING = 6;
         }
     }
-    
+
     message BotWelcomeRequestAction {
         optional bool isSent = 1;
     }
-    
+
     message BroadcastListParticipant {
         optional string lidJid = 1;
         optional string pnJid = 2;
     }
-    
+
     message BubbleLockMessageAction {
         optional bool locked = 1;
     }
-    
+
     message BusinessBroadcastAssociationAction {
         optional bool deleted = 1;
     }
-    
+
     message BusinessBroadcastCampaignAction {
         optional int32 deviceId = 1;
         optional string adId = 2;
@@ -6839,7 +7155,7 @@ message SyncActionValue {
         optional SyncActionValue.BusinessBroadcastCampaignBBProStatus bbProStatus = 10;
         optional string customAudienceFbid = 11;
     }
-    
+
     enum BusinessBroadcastCampaignBBProStatus {
         BB_PRO_ACTIVE = 1;
         BB_PRO_COMPLETED = 2;
@@ -6866,7 +7182,7 @@ message SyncActionValue {
         optional int32 repliedCount = 4;
         optional int32 quickReplyCount = 5;
     }
-    
+
     message BusinessBroadcastListAction {
         optional bool deleted = 1;
         repeated SyncActionValue.BroadcastListParticipant participants = 2;
@@ -6875,31 +7191,31 @@ message SyncActionValue {
         optional string audienceExpression = 5;
         optional string customAudienceFbid = 6;
     }
-    
+
     message BusinessFolderActivationAction {
         optional bool activated = 1;
     }
-    
+
     message CallLogAction {
         optional CallLogRecord callLogRecord = 1;
     }
-    
+
     message ChatAssignmentAction {
         optional string deviceAgentId = 1;
     }
-    
+
     message ChatAssignmentOpenedStatusAction {
         optional bool chatOpened = 1;
     }
-    
+
     message ClearChatAction {
         optional SyncActionValue.SyncActionMessageRange messageRange = 1;
     }
-    
+
     message CoexV2VersionAction {
         optional uint64 version = 1;
     }
-    
+
     message CommunityNestingStateAction {
         optional NestingState nestingState = 1;
         enum NestingState {
@@ -6908,7 +7224,7 @@ message SyncActionValue {
             NESTING_STATE_UNNESTED = 2;
         }
     }
-    
+
     message ContactAction {
         optional string fullName = 1;
         optional string firstName = 2;
@@ -6917,36 +7233,38 @@ message SyncActionValue {
         optional string pnJid = 5;
         optional string username = 6;
         optional string birthday = 7;
-    }
-    
+
+    optional int32 nonE2EeType = 8;
+}
+
     message ContactManagerMetadataAction {
         optional bool isHidden = 1;
     }
-    
+
     message CtwaMessageReceivedAction {
         optional bool isCtwaMessageReceived = 1;
     }
-    
+
     message CtwaPerCustomerDataSharingAction {
         optional bool isCtwaPerCustomerDataSharingEnabled = 1;
     }
-    
+
     message CustomPaymentMethod {
         optional string credentialId = 1;
         optional string country = 2;
         optional string type = 3;
         repeated SyncActionValue.CustomPaymentMethodMetadata metadata = 4;
     }
-    
+
     message CustomPaymentMethodMetadata {
         optional string key = 1;
         optional string value = 2;
     }
-    
+
     message CustomPaymentMethodsAction {
         repeated SyncActionValue.CustomPaymentMethod customPaymentMethods = 1;
     }
-    
+
     message CustomerDataAction {
         optional string chatJid = 1;
         optional int32 contactType = 2;
@@ -6960,37 +7278,37 @@ message SyncActionValue {
         optional int64 createdAt = 10;
         optional int64 modifiedAt = 11;
     }
-    
+
     message DeleteChatAction {
         optional SyncActionValue.SyncActionMessageRange messageRange = 1;
     }
-    
+
     message DeleteIndividualCallLogAction {
         optional string peerJid = 1;
         optional bool isIncoming = 2;
     }
-    
+
     message DeleteMessageForMeAction {
         optional bool deleteMedia = 1;
         optional int64 messageTimestamp = 2;
     }
-    
+
     message DetectedOutcomesStatusAction {
         optional bool isEnabled = 1;
     }
-    
+
     message ExternalWebBetaAction {
         optional bool isOptIn = 1;
     }
-    
+
     message FavoritesAction {
         repeated Favorite favorites = 1;
         message Favorite {
             optional string id = 1;
         }
-        
+
     }
-    
+
     message GroupHistoryToggleAction {
         optional GroupHistoryToggleMode groupHistoryToggleMode = 1;
         enum GroupHistoryToggleMode {
@@ -6999,7 +7317,7 @@ message SyncActionValue {
             GROUP_HISTORY_TOGGLE_MODE_OFF = 2;
         }
     }
-    
+
     message InteractiveMessageAction {
         optional InteractiveMessageActionMode type = 1;
         optional string agmId = 2;
@@ -7007,16 +7325,16 @@ message SyncActionValue {
             DISABLE_CTA = 1;
         }
     }
-    
+
     message KeyExpiration {
         optional int32 expiredKeyEpoch = 1;
     }
-    
+
     message LabelAssociationAction {
         optional bool labeled = 1;
         optional string modelMetaData = 2;
     }
-    
+
     message LabelEditAction {
         optional string name = 1;
         optional int32 color = 2;
@@ -7051,30 +7369,32 @@ message SyncActionValue {
             ONE_ON_ONE = 20;
         }
     }
-    
+
     message LabelReorderingAction {
         repeated int32 sortedLabelIds = 1;
     }
-    
+
     message LabelSublistAction {
         optional int32 subListId = 1;
     }
-    
+
     message LidContactAction {
         optional string fullName = 1;
         optional string firstName = 2;
         optional string username = 3;
         optional string birthday = 4;
-    }
-    
+
+    optional int32 nonE2EeType = 5;
+}
+
     message LocaleSetting {
         optional string locale = 1;
     }
-    
+
     message LockChatAction {
         optional bool locked = 1;
     }
-    
+
     message MaibaAIFeaturesControlAction {
         optional MaibaAIFeatureStatus aiFeatureStatus = 1;
         optional MaibaAIReplyMode aiReplyMode = 2;
@@ -7089,12 +7409,12 @@ message SyncActionValue {
             SUGGESTIONS = 2;
         }
     }
-    
+
     message MarkChatAsReadAction {
         optional bool read = 1;
         optional SyncActionValue.SyncActionMessageRange messageRange = 2;
     }
-    
+
     message MarketingMessageAction {
         optional string name = 1;
         optional string message = 2;
@@ -7107,11 +7427,11 @@ message SyncActionValue {
             PERSONALIZED = 0;
         }
     }
-    
+
     message MarketingMessageBroadcastAction {
         optional int32 repliedCount = 1;
     }
-    
+
     message MerchantPaymentPartnerAction {
         optional Status status = 1;
         optional string country = 2;
@@ -7122,27 +7442,27 @@ message SyncActionValue {
             INACTIVE = 1;
         }
     }
-    
+
     message MusicUserIdAction {
         optional string musicUserId = 1;
         map<string, string> music_user_id_map = 2;
     }
-    
+
     message MuteAction {
         optional bool muted = 1;
         optional int64 muteEndTimestamp = 2;
         optional bool autoMuted = 3;
         optional int64 muteEveryoneMentionEndTimestamp = 4;
     }
-    
+
     message NctSaltSyncAction {
         optional bytes salt = 1;
     }
-    
+
     message NewsletterSavedInterestsAction {
         optional string newsletterSavedInterests = 1;
     }
-    
+
     message NoteEditAction {
         optional NoteType type = 1;
         optional string chatJid = 2;
@@ -7154,7 +7474,7 @@ message SyncActionValue {
             STRUCTURED = 2;
         }
     }
-    
+
     message NotificationActivitySettingAction {
         optional NotificationActivitySetting notificationActivitySetting = 1;
         enum NotificationActivitySetting {
@@ -7164,20 +7484,20 @@ message SyncActionValue {
             DEFAULT_HIGHLIGHTS = 3;
         }
     }
-    
+
     message NuxAction {
         optional bool acknowledged = 1;
     }
-    
+
     message OutContactAction {
         optional string fullName = 1;
         optional string firstName = 2;
     }
-    
+
     message PaymentInfoAction {
         optional string cpi = 1;
     }
-    
+
     message PaymentTosAction {
         optional PaymentNotice paymentNotice = 1;
         optional bool accepted = 2;
@@ -7185,35 +7505,35 @@ message SyncActionValue {
             BR_PAY_PRIVACY_POLICY = 0;
         }
     }
-    
+
     message PinAction {
         optional bool pinned = 1;
     }
-    
+
     message PnForLidChatAction {
         optional string pnJid = 1;
     }
-    
+
     message PrimaryFeature {
         repeated string flags = 1;
     }
-    
+
     message PrimaryVersionAction {
         optional string version = 1;
     }
-    
+
     message PrivacySettingChannelsPersonalisedRecommendationAction {
         optional bool isUserOptedOut = 1;
     }
-    
+
     message PrivacySettingDisableLinkPreviewsAction {
         optional bool isPreviewsDisabled = 1;
     }
-    
+
     message PrivacySettingRelayAllCalls {
         optional bool isEnabled = 1;
     }
-    
+
     message PrivateProcessingSettingAction {
         optional PrivateProcessingStatus privateProcessingStatus = 1;
         enum PrivateProcessingStatus {
@@ -7222,11 +7542,11 @@ message SyncActionValue {
             DISABLED = 2;
         }
     }
-    
+
     message PushNameSetting {
         optional string name = 1;
     }
-    
+
     message QuickReplyAction {
         optional string shortcut = 1;
         optional string message = 2;
@@ -7235,15 +7555,15 @@ message SyncActionValue {
         optional bool deleted = 5;
         repeated string associatedLabelIds = 6;
     }
-    
+
     message RecentEmojiWeightsAction {
         repeated RecentEmojiWeight weights = 1;
     }
-    
+
     message RemoveRecentStickerAction {
         optional int64 lastStickerSentTs = 1;
     }
-    
+
     message SettingsSyncAction {
         optional bool startAtLogin = 1;
         optional bool minimizeToTray = 2;
@@ -7334,20 +7654,28 @@ message SyncActionValue {
             WINDOWS = 3;
             MAC = 4;
         }
-    }
-    
+
+    optional MediaAutoDownloadQualitySetting mediaAutoDownloadQuality = 35;
+enum MediaAutoDownloadQualitySetting {
+            MEDIA_AUTO_DOWNLOAD_QUALITY_UNKNOWN = 0;
+            MEDIA_AUTO_DOWNLOAD_QUALITY_STANDARD = 1;
+            MEDIA_AUTO_DOWNLOAD_QUALITY_HD = 2;
+            MEDIA_AUTO_DOWNLOAD_QUALITY_AUTO = 3;
+        }
+}
+
     message SharedDeviceAllowlistAction {
         optional bool allowed = 1;
     }
-    
+
     message StarAction {
         optional bool starred = 1;
     }
-    
+
     message StatusPostOptInNotificationPreferencesAction {
         optional bool enabled = 1;
     }
-    
+
     message StatusPrivacyAction {
         optional StatusDistributionMode mode = 1;
         repeated string userJid = 2;
@@ -7362,7 +7690,7 @@ message SyncActionValue {
             optional bool isSelected = 4;
             repeated string userJid = 5;
         }
-        
+
         enum StatusDistributionMode {
             ALLOW_LIST = 0;
             DENY_LIST = 1;
@@ -7371,7 +7699,7 @@ message SyncActionValue {
             CUSTOM_LIST = 4;
         }
     }
-    
+
     message StickerAction {
         optional string url = 1;
         optional bytes fileEncSha256 = 2;
@@ -7387,13 +7715,13 @@ message SyncActionValue {
         optional string imageHash = 12;
         optional bool isAvatarSticker = 13;
     }
-    
+
     message SubscriptionAction {
         optional bool isDeactivated = 1;
         optional bool isAutoRenewing = 2;
         optional int64 expirationDate = 3;
     }
-    
+
     message SubscriptionsSyncV2Action {
         repeated SubscriptionInfo subscriptions = 1;
         repeated PaidFeature paidFeature = 2;
@@ -7403,7 +7731,7 @@ message SyncActionValue {
             optional int32 limit = 3;
             optional int64 expirationTime = 4;
         }
-        
+
         message SubscriptionInfo {
             optional string id = 1;
             optional int32 tier = 2;
@@ -7414,40 +7742,40 @@ message SyncActionValue {
             optional string source = 7;
             optional int64 creationTime = 8;
         }
-        
+
     }
-    
+
     message SyncActionMessage {
         optional MessageKey key = 1;
         optional int64 timestamp = 2;
     }
-    
+
     message SyncActionMessageRange {
         optional int64 lastMessageTimestamp = 1;
         optional int64 lastSystemMessageTimestamp = 2;
         repeated SyncActionValue.SyncActionMessage messages = 3;
     }
-    
+
     message ThreadPinAction {
         optional bool pinned = 1;
     }
-    
+
     message TimeFormatAction {
         optional bool isTwentyFourHourFormatEnabled = 1;
     }
-    
+
     message UGCBot {
         optional bytes definition = 1;
     }
-    
+
     message UnarchiveChatsSetting {
         optional bool unarchiveChats = 1;
     }
-    
+
     message UserStatusMuteAction {
         optional bool muted = 1;
     }
-    
+
     message UsernameChatStartModeAction {
         optional ChatStartMode chatStartMode = 1;
         enum ChatStartMode {
@@ -7455,7 +7783,7 @@ message SyncActionValue {
             PN = 2;
         }
     }
-    
+
     message WASARootSecretAction {
         repeated RootSecretEntry secrets = 1;
         message RootSecretEntry {
@@ -7468,9 +7796,9 @@ message SyncActionValue {
                 ACTIVE = 1;
             }
         }
-        
+
     }
-    
+
     message WaffleAccountLinkStateAction {
         optional AccountLinkState linkState = 2;
         enum AccountLinkState {
@@ -7479,11 +7807,35 @@ message SyncActionValue {
             UNLINKED = 2;
         }
     }
-    
+
     message WamoUserIdentifierAction {
         optional string identifier = 1;
     }
-    
+
+
+    optional SharedDeviceSecretAction sharedDeviceSecretAction = 100;
+    optional HatchCVMSecretAction hatchCvmSecretAction = 101;
+    optional BusinessFolderChatPreferenceAction businessFolderChatPreferenceAction = 102;
+message BusinessFolderChatPreferenceAction {
+        optional BusinessFolderChatPreference preference = 1;
+        enum BusinessFolderChatPreference {
+            BUSINESS_FOLDER_CHAT_PREFERENCE_UNKNOWN = 0;
+            BUSINESS_FOLDER_CHAT_PREFERENCE_AUTOMATIC = 1;
+            BUSINESS_FOLDER_CHAT_PREFERENCE_INBOX = 2;
+            BUSINESS_FOLDER_CHAT_PREFERENCE_BUSINESS = 3;
+        }
+
+    }
+message HatchCVMSecretAction {
+        optional bytes secret = 1;
+        optional int64 generation = 2;
+
+    }
+message SharedDeviceSecretAction {
+        optional bytes secret = 1;
+        optional int64 ttlMs = 2;
+
+    }
 }
 
 message SyncdIndex {
@@ -7565,17 +7917,17 @@ message TemplateButton {
         optional Message.HighlyStructuredMessage displayText = 1;
         optional Message.HighlyStructuredMessage phoneNumber = 2;
     }
-    
+
     message QuickReplyButton {
         optional Message.HighlyStructuredMessage displayText = 1;
         optional string id = 2;
     }
-    
+
     message URLButton {
         optional Message.HighlyStructuredMessage displayText = 1;
         optional Message.HighlyStructuredMessage url = 2;
     }
-    
+
 }
 
 message ThreadID {
@@ -7607,7 +7959,7 @@ message UrlTrackingMap {
         optional string consentedUsersUrl = 3;
         optional uint32 cardIndex = 4;
     }
-    
+
 }
 
 message UserPassword {
@@ -7633,9 +7985,9 @@ message UserPassword {
                 uint32 asUnsignedInteger = 2;
             }
         }
-        
+
     }
-    
+
 }
 
 message UserReceipt {
@@ -7658,7 +8010,7 @@ message VerifiedNameCertificate {
         repeated LocalizedName localizedNames = 8;
         optional uint64 issueTime = 10;
     }
-    
+
 }
 
 message VirtualDeviceOutput {
@@ -8080,6 +8432,8 @@ message WebMessageInfo {
         GROUP_PUSHNAME_SHARED = 270;
         BIZ_POST_SEND_OPT_OUT = 271;
     }
+
+    optional uint64 groupHistoryLastCountedMessageTimestamp = 85;
 }
 
 message WebMessageInfoWithMessageBytes {
@@ -8421,3 +8775,118 @@ message VideoSenderStats {
     optional int32 sender_bwe = 1;
 }
 // <<< wa.voip <<<
+
+message BotInterjectionMetadata {
+    optional string targetPromptMessageId = 1;
+    repeated string foldedPromptMessageIds = 2;
+
+}
+
+message GroupRootKey {
+    optional string keyId = 1;
+    optional bytes rootKey = 2;
+    optional bool isCurrent = 3;
+
+}
+
+message GroupRootKeyRequest {
+    optional string keyId = 1;
+
+}
+
+message MembershipFormKeyFingerprintVerification {
+    optional string requestId = 1;
+    optional string keyId = 2;
+    optional bytes keyFingerprint = 3;
+
+}
+
+message OmittedConversationMetadata {
+    optional string snapshotId = 1;
+    optional uint64 snapshotTimestampMs = 2;
+    optional uint32 batchIndex = 3;
+    optional uint32 batchCount = 4;
+    optional bool complete = 5;
+    repeated Conversation conversations = 6;
+
+}
+
+message StatusPixKey {
+    optional string key = 1;
+    optional KeyType keyType = 2;
+    optional string displayName = 3;
+    enum KeyType {
+        UNKNOWN = 0;
+        CPF = 1;
+        CNPJ = 2;
+        PHONE = 3;
+        EMAIL = 4;
+        EVP = 5;
+    }
+
+}
+
+message ConversationDraft {
+    optional Message content = 1;
+    optional int64 editTimestampMs = 2;
+    optional uint32 editorDeviceId = 3;
+}
+
+message DraftMessageSync {
+    optional string chatJid = 1;
+    optional string altChatJid = 2;
+    optional Action action = 3;
+    optional int64 editTimestampMs = 4;
+    optional Message draft = 5;
+    optional ClearReason clearReason = 6;
+    enum Action {
+        ACTION_UNKNOWN = 0;
+        SET = 1;
+        CLEAR = 2;
+    }
+    enum ClearReason {
+        CLEAR_REASON_UNKNOWN = 0;
+        USER_CLEARED = 1;
+        SENT = 2;
+        CHAT_LOCKED = 3;
+        REPLACED_BY_NON_TEXT = 4;
+    }
+}
+
+message EncryptedJoinRequestPayload {
+    optional bytes encryptedAnswers = 1;
+    optional bytes encIv = 2;
+    optional bytes signalIdentityPublicKey = 3;
+    optional bytes kemCiphertext = 4;
+}
+
+message GroupMembershipForm {
+    repeated GroupMembershipFormQuestion questions = 1;
+    optional string memberTagPrompt = 2;
+    optional uint32 schemaVersion = 3;
+}
+
+message GroupMembershipFormMemberTagAnswer {
+    optional string prompt = 1;
+    optional string memberTag = 2;
+}
+
+message GroupMembershipFormQuestion {
+    optional string text = 1;
+}
+
+message GroupMembershipFormQuestionAnswer {
+    optional GroupMembershipFormQuestion question = 1;
+    optional string answer = 2;
+}
+
+message GroupMembershipFormSubmission {
+    repeated GroupMembershipFormQuestionAnswer questionAnswers = 1;
+    optional GroupMembershipFormMemberTagAnswer memberTagAnswer = 2;
+    optional uint32 schemaVersion = 3;
+}
+
+message MembershipFormPublicKeys {
+    optional bytes mlKemPublicKey = 1;
+    optional bytes x25519PublicKey = 2;
+}
