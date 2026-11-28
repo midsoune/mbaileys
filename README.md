@@ -1,7 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/midsoune/Baileys/main/assets/media/logo.png" width="150" height="150" />
 
-  # INNOVATORS SOFT
   ## Baileys — WhatsApp Web API
   **TypeScript / JavaScript WhatsApp Web API — Modified by [Innovators Soft](https://midsounepk.com/)**
 </div>
@@ -15,7 +13,7 @@ This library was originally a project for **CS-2362 at Ashoka University** and i
 
 > ## **[IMPORTANT]**
 > This is the only official repository and is maintained by the community.
-> # **[Join the Discord](https://discord.gg/G3RfM6FDHS) and be a part of community**
+> # **[Join the Discord](#) and be a part of community**
 
 ---
 
@@ -1386,6 +1384,21 @@ await sock.sendMessage(
         }
     }
 )
+```
+
+Socket shortcuts:
+```ts
+await sock.react(jid, message, '💖') // message may be a WAMessage or its key
+
+const mentions = sock.parseMention('Hi @212600000000')
+// ['212600000000@s.whatsapp.net']
+
+const name = sock.getName(jid, store) // cached contact/group name, or the JID
+
+await sock.sendAlbum(jid, [
+    { image: { url: './first.jpg' }, caption: 'First photo' },
+    { video: { url: './second.mp4' }, caption: 'Second item' }
+])
 ```
 
 #### Pin Message
