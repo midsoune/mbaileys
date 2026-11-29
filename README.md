@@ -1,5 +1,7 @@
 <div align="center">
+  <img src="https://raw.githubusercontent.com/midsoune/Baileys/main/assets/media/logo.png" width="150" height="150" />
 
+  # INNOVATORS SOFT
   ## Baileys — WhatsApp Web API
   **TypeScript / JavaScript WhatsApp Web API — Modified by [Innovators Soft](https://midsounepk.com/)**
 </div>
@@ -13,7 +15,7 @@ This library was originally a project for **CS-2362 at Ashoka University** and i
 
 > ## **[IMPORTANT]**
 > This is the only official repository and is maintained by the community.
-> # **[Join the Discord](#) and be a part of community**
+> # **[Join the Discord](https://discord.gg/G3RfM6FDHS) and be a part of community**
 
 ---
 
@@ -431,7 +433,9 @@ const sock = makeWASocket({
 
 if (!sock.authState.creds.registered) {
     const number = 'XXXXXXXXXXX'
-    const code = await sock.requestPairingCode(number) // or await sock.requestPairingCode(number, 'CODEOTPS') custom your pairing code
+    const code = await sock.requestPairingCode(number) // waits for the WebSocket to open
+    // Or provide your own 8-character code:
+    // const code = await sock.requestPairingCode(number, 'CODEOTPS')
     console.log(code)
 }
 ```
@@ -3502,7 +3506,7 @@ Baileys keeps several feature-specific packages optional so they are not install
 | `link-preview-js` | Automatic link previews |
 | `qrcode-terminal` | Printing login QR codes in the terminal |
 
-Install only the optional packages required by your application, for example: `yarn add mathjax-full sharp`.
+Install only the optional packages required by your application, for example: `yarn add mathjax-full sharp qrcode-terminal`.
 
 ### Downloading Media Messages
 
