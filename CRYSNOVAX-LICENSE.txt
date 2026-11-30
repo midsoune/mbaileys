@@ -2,7 +2,7 @@ CRYSNOVAX SOURCE LICENSE
 Version 1.0
 License identifier: Crysnovax Source License v1.0
 
- — @crysnovax/baileys
+Copyright (c) 2026 Crysnovax — @crysnovax/baileys
 
 Preamble
 --------
@@ -23,7 +23,7 @@ not grant the same freedoms.
    and any user-facing material (bot menus, footers, README files,
    sticker pack metadata, etc.):
      - the original package name, or an explicit credit line reading
-       ",
+       "Based on @crysnovax/baileys by Crysnovax",
      - this license text,
      - the copyright notice above.
 

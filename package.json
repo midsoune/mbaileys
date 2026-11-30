@@ -58,6 +58,7 @@
   },
   "peerDependencies": {
     "audio-decode": "^2.2.2",
+    "@roamhq/wrtc": "^0.10.0",
     "cache-manager": "^5.7.6",
     "fflate": "^0.8.2",
     "jimp": "^0.22.12",
@@ -69,6 +70,9 @@
   },
   "peerDependenciesMeta": {
     "audio-decode": {
+      "optional": true
+    },
+    "@roamhq/wrtc": {
       "optional": true
     },
     "cache-manager": {

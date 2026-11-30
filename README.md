@@ -214,9 +214,66 @@ await sock.sendLatexImage(jid, null, 'E=mc^2')
 
 // Markdown formatted natively
 await sock.sendMarkdown(jid, '# H1\n## H2\n==Highlighted==\n_Italics_ and **Bold**!')
+
+// Compose several rich sections in order
+await sock.sendRichAIResponse(jid, {
+  sections: [
+    { type: 'text', value: 'Monthly summary' },
+    { type: 'table', value: {
+      title: 'Orders',
+      headers: ['Item', 'Count'],
+      rows: [['Tea', 3], ['Coffee', 2]]
+    } },
+    { type: 'codeBlock', value: { language: 'javascript', code: 'return orders.length' } }
+  ]
+})
+
+// Plogme-style rich response and a media carousel
+await sock.sendPlogme(jid, {
+  contentText: 'Recommended videos',
+  items: [
+    { reelItem: { title: 'First video', thumbnailUrl: 'https://example.com/cover.jpg', videoUrl: 'https://example.com/video.mp4' } }
+  ]
+})
+await sock.sendRichMediaMessage(jid, {
+  media: [{ title: 'First video', thumbnailUrl: 'https://example.com/cover.jpg', videoUrl: 'https://example.com/video.mp4' }]
+})
+
+// An image card with native-flow quick replies
+await sock.sendMenuButtonCard(jid, {
+  title: 'Choose an option',
+  text: 'How can we help?',
+  image: { url: './menu.jpg' },
+  buttons: [{ text: 'Support', id: 'support' }, { text: 'Pricing', id: 'pricing' }]
+})
+
+// Markdown reply quoting an existing message
+await sock.sendMarkdownQuote(jid, { text: '**Thanks!**', quoted: message })
 ```
 
 ---
+
+### Status actions and newsletter live updates
+
+```ts
+const stopListening = sock.onStatusMessage(({ message, authorJid, kind }) => {
+  console.log('New status:', kind, authorJid, message.key.id)
+})
+
+await sock.likeStatus(statusMessage, '❤️')
+await sock.viewStatus(statusMessage)
+await sock.commentStatus(statusMessage, 'Nice!')
+const media = await sock.downloadStatus(statusMessage)
+
+sock.ev.on('newsletter.live-update', update => {
+  console.log(update.newsletter, update.messages)
+})
+
+// Call when the listener is no longer needed
+stopListening()
+```
+
+`messages.unknown-receipt` and `messages.fake-chat` are advisory events. They report receipts for message IDs not recently recorded by this socket and edits whose author conflicts with a known original message; they do not block message processing.
 
 ### 5️⃣ Check onWhatsApp (Phone Numbers, LIDs & Usernames)
 
@@ -1403,6 +1460,11 @@ await sock.sendAlbum(jid, [
     { image: { url: './first.jpg' }, caption: 'First photo' },
     { video: { url: './second.mp4' }, caption: 'Second item' }
 ])
+
+// Audio is converted to Opus voice-note format with ffmpeg (must be on PATH).
+await sock.sendAudioSticker(jid, stickerBuffer, audioBuffer, {
+    audioMimetype: 'audio/mpeg'
+})
 ```
 
 #### Pin Message
@@ -4627,12 +4689,38 @@ An acknowledgement with error `463` additionally emits
 `sock.ev.on('account.restricted', payload)` for diagnostics. This event does
 not retry or send anything.
 
+## VoIP Calls
+
+The ESM VoIP API is available from `lib/Call/index.mjs`:
+
+```js
+import { VoipClient } from 'baileys/lib/Call/index.mjs'
+
+const voice = new VoipClient({
+  sock,
+  resourcesPath: './call-resources',
+  autoFetchResources: true,
+  runtimePackage: 'your-trusted-voip-assets'
+})
+await voice.connect()
+```
+
+`runtimePackage` must export a `voipResources` manifest. Alternatively, pass a
+`resourceProvider`, explicit `resourceUrls`, or a local `debuggerUrl`. Automatic
+fetching is disabled by default; the browser debugger must remain bound to
+loopback and an open WhatsApp Web tab. VOIP runtime assets are not bundled.
+Install `@roamhq/wrtc@^0.10.0` separately to enable call media.
+
+During an active call, `call.writeAudio(pcm)` queues interleaved Float32 PCM
+using the negotiated sample rate and channel count.
+
 ## 🙏 Acknowledgements
 
-Selected wallpaper, history-sync, native-flow, rich-message, and related
-additions in this version are based on **@crysnovax/baileys by Crysnovax** and
-are retained under the Crysnovax Source License for personal/non-commercial
-use. See
+Selected wallpaper, history-sync, native-flow, rich-message, VoIP resource,
+signaling, and live-audio additions in this version are based on
+**@crysnovax/baileys by Crysnovax**. Copyright (c) 2026 Crysnovax —
+@crysnovax/baileys. They are retained under the Crysnovax Source License for
+personal/non-commercial use. See
 [CRYSNOVAX-LICENSE.txt](./CRYSNOVAX-LICENSE.txt).
 
 - [Original Baileys](https://github.com/WhiskeySockets/baileys)
