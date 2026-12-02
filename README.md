@@ -4714,6 +4714,20 @@ Install `@roamhq/wrtc@^0.10.0` separately to enable call media.
 During an active call, `call.writeAudio(pcm)` queues interleaved Float32 PCM
 using the negotiated sample rate and channel count.
 
+For CODY V2, `CodyV2VoipClient` wraps the existing socket and VoIP client; it
+does not create another WhatsApp session:
+
+```js
+import { CodyV2VoipClient } from 'baileys/lib/Call/index.mjs'
+
+const cody = new CodyV2VoipClient({ sock })
+cody.on('incomingCall', info => console.log('Incoming call:', info.callId))
+await cody.connect()
+```
+
+Set `autoAnswer: true` to answer incoming audio calls automatically.
+Video calls are only auto-answered when `answerVideo: true` is also set.
+
 ## 🙏 Acknowledgements
 
 Selected wallpaper, history-sync, native-flow, rich-message, VoIP resource,
