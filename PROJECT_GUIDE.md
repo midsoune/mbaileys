@@ -65,6 +65,19 @@ void start()
 
 > المثال كيبين الفكرة العامة؛ فالتطبيق الحقيقي زيد معالجة للأخطاء، وما تعاودش الاتصال إلا حسب `DisconnectReason` وحالة التطبيق.
 
+### الربط بكود الاقتران (بلا QR)
+
+إلا بغيتي تربط برقم الهاتف بلا QR، طلب كود الاقتران من `sock` قبل ما يتفتح الاتصال. الرقم خاصو يكون بالصيغة الدولية بلا `+` (مثال: `2126...` للمغرب):
+
+```js
+const sock = makeWASocket({ auth: state, printQRInTerminal: false })
+
+if (!sock.authState.creds.registered) {
+  const code = await sock.requestPairingCode('212600000000')
+  console.log('كود الربط:', code)
+}
+```
+
 ## 3. `lib/Socket` — الاتصال وواجهات WhatsApp
 
 هاد الطبقة كتجمع أجزاء الاتصال وكتخرج socket واحد للتطبيق.
@@ -82,6 +95,9 @@ void start()
 | `newsletter.js` | استعلامات وقنوات/نشرات WhatsApp. |
 | `usync.js` | تنسيق استعلامات USync لمعلومات المستخدمين والأجهزة والهويات. |
 | `mex.js`, `mex-argo.js` | طبقة استعلامات داخلية لبعض واجهات WhatsApp. |
+| `status-actions.js` | عمليات الحالة: مفاتيح رسائل الحالة وحالات المجموعات. |
+| `send-private-relay.js` | إرسال محتوى خاص لكل مشارك داخل مجموعة (SPR) — شوف قسم الإضافات. |
+| `index.js` | تجميع الـsocket وتصدير `sock` مع الدوال الإضافية ديال الفورك. |
 
 ### دوال شائعة على `sock`
 
@@ -92,6 +108,7 @@ void start()
 - `sock.onWhatsApp(target)`: التحقق من رقم أو JID أو اسم مستخدم.
 - `sock.resolveUsername(username)` و`sock.resolveUsernames(usernames)`: حل أسماء المستخدمين.
 - `sock.groupMetadata(jid)` وواجهات `group*`: الاستعلام عن المجموعات وتعديلها.
+- `sock.requestPairingCode(phoneNumber)`: طلب كود الاقتران للربط برقم الهاتف.
 - `sock.ev.on(event, handler)`: استقبال أحداث socket.
 
 ### مثال: إرسال نص ووسائط
@@ -150,11 +167,32 @@ sock.ev.on('messages.upsert', ({ messages, type }) => {
 | `jid-plotting.js` | أدوات عرض وتحليل JID ومعلومات المرسل. |
 | `username.js` | `normalizeUsername`, `isValidUsername`, `resolveMessageTarget`. |
 | `chat-control.js` | أدوات الكتابة، تثبيت الرسائل، وإيصالات القراءة. |
+| `chat-utils.js` | أدوات المحادثات. |
 | `message-search.js` | `extractMessageText`, `searchMessages`, `searchMessagesRegex`. |
 | `vcard.js` | `generateVCard`, `parseVCard`, `createContactCard(s)`. |
 | `status-posting.js` | إنشاء أنواع رسائل الحالة والصور والفيديو والصوت. |
+| `NewsStatus.js` | `makeNewsletterStatusSender`: إرسال الحالة للقنوات (نص/صورة/فيديو/GIF/صوت + تفاعلات). |
 | `interactive-message.js`, `templates.js`, `rich-message-utils.js` | إنشاء القوائم والأزرار والقوالب والرسائل المركبة. |
+| `native-flow.js` | تحليل والتعامل مع ردود native flow. |
 | `link-preview.js`, `crypto.js`, `auth-utils.js`, `signal.js` | معاينة الروابط، التشفير ومساعدات المصادقة وSignal. |
+| `generics.js` | `Browsers`، `fetchLatestBaileysVersion`، `fetchLatestWaWebVersion`، وأدوات عامة. |
+| `business.js` | مساعدات الأعمال (Utils). |
+| `channel-policy.js` | سياسات القنوات. |
+| `group-history.js` | سجل المجموعات. |
+| `group-wallpaper.js` | خلفيات المجموعات. |
+| `identity-change-handler.js` | معالجة تغيير الهوية. |
+| `logger.js` | إعداد السجل. |
+| `lt-hash.js` | تجزئة LT. |
+| `make-mutex.js` | mutex للعمليات المتزامنة. |
+| `mathjax.js` | تحميل mathjax الاختياري. |
+| `message-retry-manager.js` | إدارة إعادة محاولة الرسائل. |
+| `message-security.js` | أمان الرسائل. |
+| `modern-messages.js` | `prepareModernMessageContent`. |
+| `newsletter-live-update-utils.js` | تحديثات القنوات الحية. |
+| `noise-handler.js` | معالج Noise. |
+| `scheduled-message.js` | الرسائل المجدولة. |
+| `validate-connection.js` | التحقق من الاتصال. |
+| `__tests__/` | اختبارات Utils. |
 
 ### مثال: حفظ بيانات المصادقة
 
@@ -173,7 +211,7 @@ sock.ev.on('creds.update', saveCreds)
 أهم المكونات:
 
 - `libsignal.js`: إنشاء مستودع Signal وربط التشفير بمخزن المفاتيح.
-- `Group/`: مفاتيح المجموعات وتوزيع مفاتيح المرسل وتشفير/فك تشفير رسائل المجموعة.
+- `Group/`: مفاتيح المجموعات وتوزيع مفاتيح المرسل وتشفير/فك تشفير رسائل المجموعة (`group_cipher.js`، `sender-key-*.js`، `keyhelper.js`...).
 - `lid-mapping.js`: `LIDMappingStore` لتخزين العلاقة بين LID وPN واسترجاعها.
 
 أهم دوال ربط LID/PN داخل `LIDMappingStore`:
@@ -193,6 +231,7 @@ console.log(result?.[0]?.jid, result?.[0]?.lid)
 
 المخزن كيجمع الأحداث فحالة قابلة للاستعلام، ولكن خاص يبقى معروف أن المخزن فالذاكرة كيمشي ملي كيتسدّ البرنامج.
 
+- `index.js`: نقطة دخول المخزن وتصديره.
 - `makeInMemoryStore({ socket, logger })`: إنشاء مخزن للمحادثات والرسائل وجهات الاتصال.
 - `store.bind(sock.ev)`: ربط المخزن بأحداث socket وتحديث الحالة تلقائيا.
 - `store.readFromFile(path)` و`store.writeToFile(path)`: تحميل/حفظ snapshot محلي عند الحاجة.
@@ -216,7 +255,7 @@ console.log(latest?.message)
 
 كيحدد الأشكال المتوقعة لبيانات المصادقة، الرسائل، الأحداث، المجموعات، جهات الاتصال والـsocket. فـJavaScript كتفيد هاد العقود لفهم شكل البيانات؛ وفـTypeScript كتساعد المحرر والمترجم يكشفو أخطاء النوع.
 
-أمثلة الملفات: `Message.js`, `Events.js`, `Socket.js`, `Auth.js`, `GroupMetadata.js`, `Chat.js`, `Contact.js`, `Username.js`.
+أمثلة الملفات: `Message.js`, `Events.js`, `Socket.js`, `Auth.js`, `GroupMetadata.js`, `Chat.js`, `Contact.js`, `Username.js`, `Call.js`, `Newsletter.js`, `Product.js`, `Label.js`, `LabelAssociation.js`, `MexUpdates.js`, `RichType.js`, `Signal.js`, `State.js`, `USync.js`, `Bussines.js`.
 
 - `DisconnectReason`: رموز إغلاق الاتصال بحال `loggedOut` و`connectionClosed`.
 - أنواع الأحداث كتحدد payload ديال كل event.
@@ -246,6 +285,17 @@ const sock = makeWASocket({
 ```
 
 بدل غير الخيارات اللي محتاجها؛ ما تبدلش ثوابت البروتوكول إلا إلا كنت عارف أثرها.
+
+### نسخة واتساب ويب
+
+`lib/Defaults/baileys-version.json` كيحدد نسخة WhatsApp Web اللي كيتصل بها الـsocket (حالياً `[2, 3000, 1056715197]`)، و`DEFAULT_CONNECTION_CONFIG.version` كياخد قيمتو منو. `phonenumber-mcc.json` كيحتوي رموز MCC ديال أرقام الهواتف.
+
+كيفاش كتتحدد النسخة وقت التشغيل:
+
+- `fetchLatestBaileysVersion()` (من `lib/Utils/generics.js`): كيجيب النسخة من `lib/Defaults/baileys-version.json` ديال innovatorssoft على GitHub، وإلا ما وصلش كيرجع للملف المحلي.
+- `fetchLatestWaWebVersion()`: كيجيب `client_revision` الحالي من `web.whatsapp.com/sw.js` وكيبني `[2, 3000, <revision>]`.
+
+لتحديث النسخة: بدل القيمة فـ`lib/Defaults/baileys-version.json`. ملاحظة: أمر `npm run update:version` ما خدامش حالياً حيت `scripts/update-version.js` ما كاينش فالمشروع. ونسخة الحزمة فـ`package.json` (حاليا `7.4.7`) ماشي هي نسخة واتساب ويب — هادي نسخة الحزمة نفسها.
 
 ## 9. `lib/WABinary` — ترميز بروتوكول العقد
 
@@ -301,24 +351,86 @@ console.log(users)
 
 ما تحيدش حقول فردية من المخطط المولد بلا تحديث متناسق للمخطط والملفات الناتجة؛ هاد الشي يقدر يكسر التوافق حتى إلا ما كانش عندك ميزة كتستعمل الحقل مباشرة.
 
-## 13. ملفات الجذر
+## 13. `lib/Builders` — بناء الرسائل التفاعلية
+
+هاد القسم كيوفر كلاسات لبناء الرسائل التفاعلية والمركبة، ومصدّر من نقطة دخول الحزمة (`lib/index.js`).
 
 | الملف | الدور |
 |---|---|
-| `package.json` | اسم الحزمة، نقطة الدخول، الاعتماديات وأوامر npm. |
+| `A2UI.js` | `A2UI` و`sendA2UIWidget`: بناء وإرسال واجهات A2UI حسب كتالوج A2UI العام. |
+| `AIRich.js` | بناء ردود غنية بأسلوب الذكاء الاصطناعي. |
+| `Button.js` | `Button`: تحويل الأزرار لصيغة native flow (`quick_reply` وغيرها). |
+| `CFC.js` | بناء رسائل CFC. |
+| `Carousel.js` | بناء رسائل carousel (بطاقات متعددة). |
+| `__tests__/` | مجلد اختبارات Builders (فارغ حالياً). |
+
+## 14. `lib/Call` — مكالمات VoIP
+
+هاد القسم موجود وكامل (ملفات ESM بصيغة `.mjs`)، وكيوفر نقل الوسائط ديال مكالمات VoIP المستقلة: إنشاء المكالمات، الإشارة (signaling)، وتغذية الصوت/الفيديو عبر WASM.
+
+| الملف | الدور |
+|---|---|
+| `index.mjs` | نقطة الدخول: `VoipClient` و`ActiveCall` و`CallState`. |
+| `signaling.mjs` | `SignalingBridge`: تبادل إشارات المكالمة. |
+| `audio-feeder.mjs`, `audio-recorder.mjs` | `AudioFeeder`: تغذية/تسجيل الصوت. |
+| `video-feeder.mjs` | تغذية الفيديو. |
+| `relay-transport.mjs` | نقل البيانات عبر relay. |
+| `wasm-engine.mjs`, `worker-bootstrap.mjs`, `voip-resources.mjs`, `fetch-wasm-resources.mjs` | محرك WASM ومواردو وتحميلها. |
+| `types.mjs`, `cody-v2.mjs` | الأنواع وتنفيذ إضافي للمكالمات. |
+
+هاد الشي مختلف على حقول المكالمات اللي ممكن تبقى فمخططات WhatsApp أو على حدث بيانات مكالمة عادي؛ وجود تعريف بروتوكول ما كيعنيش أن تنفيذ VoIP موجود — هنا التنفيذ موجود فعلاً فهاد المجلد.
+
+## 15. إضافات خاصة بهاد الفورك
+
+هاد الفورك كيزيد دوال على `sock` ما كايناش فـBaileys الأصلي:
+
+- `sock.sendAlbum(jid, album, options)`: إرسال عدة صور/فيديوهات كألبوم واحد (رسالة أب + رسائل أبناء مربوطة بها).
+- `sock.sendAudioSticker(jid, sticker, audio, options)`: إرسال ملصق متحرك مع الصوت ديالو؛ الصوت كيتحول لـOpus (PTT) إلا ما كانش Opus أصلاً.
+- `sock.sendNewsletterStatus(jid, content)`: نشر حالة فقناة (نص/صورة/فيديو/GIF/صوت + أسئلة وتفاعلات). انتبه: الوسيط الثاني ديال `sock` هو المحتوى نفسه (الـwrapper كيمررو كـ`content` للدالة الداخلية)، ماشي كائن خيارات. القناة خاصها قدرة `CHANNEL_STATUS_PRODUCER`، وإلا السيرفر كيرجع 403.
+- `sock.toggleGroupHistory(jid, enable)`: من يقدر يشوف سجل المجموعة — `true` = كل الأعضاء، `false` = الأدمنز فقط.
+- `sock.sendPrivateRelay(groupJid, targets, options)`: محتوى خاص لكل مشارك داخل مجموعة (SPR): كل مشارك كيفك غير المحتوى الموجه ليه، وباقي المجموعة كتشوف رسالة وحدة.
+
+### إصلاحات حديثة (2026-12-03، commit `4e33119`)
+
+- **ستاتوس الأصدقاء:** واتساب كيبعت تحديثات الحالة فـ`<status>` stanza منفصلة؛ `messages-recv.js` دابا كيعالجها (ماشي غير كيأكد استلامها)، فالحالات كتوصل وكتتبث.
+- **ملصقات WebP المتحركة:** `isAnimatedWebp` كيكتشف تلقائياً واش الملصق متحرك (VP8X مع animation flag) بلا ما تحدد `isAnimated` يدوياً.
+- **معاينة الروابط:** إلا الصفحة ما عندهاش صورة، معاينة العنوان والوصف كتبقى (قبل كانت كتضيع كاملة).
+- **إعدادات الخصوصية:** `fetchPrivacySettings` محمي ضد نتيجة استعلام فارغة (`extractPrivacySettings`) — ما كيبقاش يطيح إلا السيرفر تعطل.
+- **أزرار `cta_copy`:** `generateNativeFlowMessage` كيبعت `messageParamsJson: '{}'` و`messageVersion: 1` (قبل كان `''` وواتساب كيرفض الـnative flow كامل)؛ `copy_code` الرقمي كيتحول لنص والفارغ كيترفض بخطأ 400؛ وشكل `nativeFlow: { buttons: [...] }` مقبول.
+  > ملاحظة مهمة (مجرّبة): الإصلاح ديال PR #116 بوحدو ما كافيش فالتيليفون — بلا التفاف كتبان «Waiting for this message» وما كيبانش الزر. خاص تلفّ `interactiveMessage` فـ`documentWithCaptionMessage` قبل الترميز، غير للرسائل اللي فيها زر `cta_copy`، عبر `patchMessageBeforeSending` (الافتراضي ديالو `msg => msg` فـ`lib/Defaults/index.js:86`):
+  > ```js
+  > patchMessageBeforeSending: (m) =>
+  >   hasCtaCopy(m) ? { documentWithCaptionMessage: { message: m } } : m
+  > ```
+  > (`hasCtaCopy` دالة كتعرفها أنت: كتقلب واش الرسالة فيها زر `cta_copy`.) عقدة `<biz>` كتبقى خدامة حيت `relayMessage` كيحسبها من الرسالة بلا تفاف أولاً. مجرّبة على npm 7.4.11 بلا أي تغيير فالمكتبة.
+
+## 16. الاختبارات
+
+- `npm test`: كيشغل Jest على اختبارات المشروع.
+- `lib/Utils/__tests__/plogme-features.test.cjs`: اختبارات ميزات Utils.
+- `lib/Builders/__tests__/`: مجلد اختبارات Builders (فارغ حالياً).
+
+المشروع ما فيهش `node_modules` داخل المستودع؛ خاص `npm install` قبل ما تشغل الاختبارات.
+
+## 17. ملفات الجذر
+
+| الملف | الدور |
+|---|---|
+| `package.json` | اسم الحزمة (`baileys`، نسخة `7.4.7`)، نقطة الدخول، الاعتماديات وأوامر npm. |
 | `README.md` | توثيق الاستخدام والأمثلة التفصيلية للميزات. |
-| `store.js` | مخزن التطبيق للمحادثات والرسائل؛ يستعمل SQLite المحلي على Node الداعم لـ`node:sqlite`، ويرحّل تلقائيا بيانات `store.json` القديمة. نادِ `await store.flush()` قبل إغلاق التطبيق إذا بغيت تنتظر تفريغ الكتابات المجمعة. |
+| `PROJECT_GUIDE.md` | هاد الدليل (تنظيم المشروع). |
+| `baileys-audit.md` | تقرير مراجعة الفورك (2026-11-29). |
 | `engine-requirements.js` | التحقق من متطلبات إصدار Node.js. |
 | `LICENSE` | شروط الترخيص. |
 
-## 14. ملاحظة على المكالمات وVoIP
+المخزن ماشي ملف فالجذر — كاين فـ`lib/Store/` (شوف القسم 6). وفـ`lib/` كاين كذلك `B.tar.gz`: أرشيف فيه نسخ قديمة من ملفات WAM/WABinary المولدة؛ ماشي جزء من الكود النشط.
 
-دعم نقل الوسائط ديال VoIP المستقل ما بقاش جزء من المشروع: كود `lib/Voip` وملفات WASM المرتبطة به تحيدو. هاد الشي مختلف على حقول المكالمات اللي ممكن تبقى فمخططات WhatsApp أو على حدث بيانات مكالمة عادي؛ وجود تعريف بروتوكول ما كيعنيش أن تنفيذ VoIP موجود.
-
-## 15. فين تلقى أمثلة أكثر؟
+## 18. فين تلقى أمثلة أكثر؟
 
 - [README.md](./README.md): دليل الاستعمال الكامل، الوسائط، الرسائل، المجموعات، الأحداث والإعدادات.
 - [lib/Socket](./lib/Socket): تنفيذ طبقات socket.
 - [lib/Utils](./lib/Utils): الدوال المساعدة.
 - [lib/Signal](./lib/Signal): التشفير وربط LID/PN.
+- [lib/Builders](./lib/Builders): بناء الرسائل التفاعلية.
+- [lib/Call](./lib/Call): مكالمات VoIP.
 - [WAProto](./WAProto): مخططات الرسائل.
