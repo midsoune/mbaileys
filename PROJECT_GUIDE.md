@@ -179,7 +179,7 @@ sock.ev.on('messages.upsert', ({ messages, type }) => {
 | `business.js` | مساعدات الأعمال (Utils). |
 | `channel-policy.js` | سياسات القنوات. |
 | `group-history.js` | سجل المجموعات. |
-| `group-wallpaper.js` | خلفيات المجموعات. |
+| `chat-theme.js` | خلفيات المجموعات. |
 | `identity-change-handler.js` | معالجة تغيير الهوية. |
 | `logger.js` | إعداد السجل. |
 | `lt-hash.js` | تجزئة LT. |

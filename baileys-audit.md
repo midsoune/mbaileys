@@ -46,7 +46,7 @@ All 23 bot imports defined + exported; all 10 sock helpers present; proto fields
 ## Suspicious (needs a live test to confirm)
 
 11. **`lib/Utils/messages.js:787-839` — multiple wallpaper keys in one `ChatThemeSetting` violate the `oneof`.**
-    Nothing stops both `solidColor` and `stockImage` being set; protobufjs encodes every non-null member, decoder keeps the last. Helpers in `group-wallpaper.js` set exactly one, so only direct `generateWAMessageContent` callers are exposed. Fix: validate at most one wallpaper key.
+    Nothing stops both `solidColor` and `stockImage` being set; protobufjs encodes every non-null member, decoder keeps the last. Helpers in `chat-theme.js` set exactly one, so only direct `generateWAMessageContent` callers are exposed. Fix: validate at most one wallpaper key.
 12. **`lib/Utils/messages.js:1058,1060-1061` — `pin.time` used as both timestamp and duration-seconds.**
     `senderTimestampMs` (correct) and `messageAddOnDurationInSecs` (wrong unit unless caller passes a duration). If a caller passes a real timestamp as `time`, pin duration becomes enormous. Likely intended default is 604800 (7 days). Confirm: check what callers pass.
 13. **`lib/Socket/messages-send.js:1575` — `sendGroupHistory` recipient check is form-sensitive.**
@@ -118,7 +118,7 @@ All 23 bot imports defined + exported; all 10 sock helpers present; proto fields
 ## Verified clean (no action)
 
 - All 23 bot imports defined + exported; all 10 sock helpers present; `sendGroupHistory` LID/PN change verified OK (`normalizeGroupParticipants` defined in-file at :189, used at :1039/:1579/:2227; `Types_1`/:16, `WABinary_1`/:17 imported; `addressingMode` consistently a string `'lid'`/`'pn'`); `toggleGroupHistory` exported (:1561) with correct IQ shape (unproven live, item 15).
-- Proto: `ChatThemeSetting` (settingTimestampMs=1, clearTheme=2, colorSchemeId=3, oneof 10–14), `ChatAnimatedWallpaper` (id=1, dim=2), `ChatCustomImageWallpaper`, `ChatStockImageWallpaper`, `PinInChatMessage` (key=1, type=2, senderTimestampMs=3), `GroupHistory` — all match the `.proto` file and generated encode; no `settingTimestampMS`/`colorSchemeID` anywhere. `group-wallpaper.js` passes custom-image fields correctly.
+- Proto: `ChatThemeSetting` (settingTimestampMs=1, clearTheme=2, colorSchemeId=3, oneof 10–14), `ChatAnimatedWallpaper` (id=1, dim=2), `ChatCustomImageWallpaper`, `ChatStockImageWallpaper`, `PinInChatMessage` (key=1, type=2, senderTimestampMs=3), `GroupHistory` — all match the `.proto` file and generated encode; no `settingTimestampMS`/`colorSchemeID` anywhere. `chat-theme.js` passes custom-image fields correctly.
 - Removed deps: lodash 0 hits; `qrcode-terminal` (`generics.js:362`) and `sharp` (`messages-media.js:51-68`) correctly lazy + guarded; only `mathjax.js` is broken (item 3).
 - Builders all correct; `lib/index.js` no broken exports; `sendMessage` handles `{react}` and `{album}`; all 45 `chats.js` return-block exports, all 49 `messages-send.js` sock keys, all 6 `messages-recv.js` exports, all 17 `socket.js` exports resolve.
 - Bot's own `_store.js` imports zero names from Baileys (self-contained; no missing/changed-name risk from Store/Signal/WABinary). `useMultiFileAuthState`, `makeCacheableSignalKeyStore`, `areJidsSameUser`, `jidNormalizedUser`, `proto` all resolve. `makeInMemoryStore`/`makeCacheManagerAuthState` are exported but unused by the bot — items 6, 18, 20 affect the fork, not the running bot.
