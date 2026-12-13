@@ -1,9 +1,7 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/midsoune/Baileys/main/assets/media/logo.png" width="150" height="150" />
 
-  # INNOVATORS SOFT
   ## Baileys — WhatsApp Web API
-  **TypeScript / JavaScript WhatsApp Web API — Modified by [Innovators Soft](https://midsounepk.com/)**
+  **TypeScript / JavaScript WhatsApp Web API — Modified by [MidSoune Soft](https://midsoune.com/)**
 </div>
 
 ---
@@ -4661,8 +4659,7 @@ const sock = makeWASocket({
 ## Acknowledgements
 
 - [Original baileys](https://github.com/WhiskeySockets/baileys)
-- [Special thanks to](https://github.com/Itsukichann/Baileys)
-- [Follow Innovators Soft](https://facebook.com/midsoune)
+- [Follow MidSoune](https://facebook.com/midsoune)
 
 ---
 # Support the Project
@@ -4765,7 +4762,7 @@ personal/non-commercial use. See
 
 - [Original Baileys](https://github.com/WhiskeySockets/baileys)
 - [Special thanks to](https://github.com/Itsukichann/Baileys)
-- [Follow Innovators Soft](https://facebook.com/midsoune)
+- [Follow MidSoune Soft](https://facebook.com/midsoune)
 
 ---
 
