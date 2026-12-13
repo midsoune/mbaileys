@@ -1,7 +1,7 @@
 <div align="center">
 
   ## Baileys — WhatsApp Web API
-  **TypeScript / JavaScript WhatsApp Web API — Modified by [MidSoune Soft](https://midsoune.com/)**
+  **TypeScript / JavaScript WhatsApp Web API — Modified by [Midsoune](https://github.com/midsoune)**
 </div>
 
 ---
@@ -55,7 +55,7 @@ npm install baileys@git+https://github.com/midsoune/mbaileys.git
 
 ### Minimal Working Example
 
-Connect, listen for messages, and auto-reply — in under 15 lines:
+Connect, listen for messages, and reply — in under 15 lines:
 
 ```ts
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from 'baileys'
@@ -156,61 +156,7 @@ Each group target can be a phone number/JID string (shared `options.text`) or an
 
 ---
 
-### 2️⃣ Auto-Reply with Typing Simulation
-
-Keyword/pattern-based automatic replies with a human-like typing indicator:
-
-```ts
-import { createAutoReply } from "baileys'
-
-const autoReply = createAutoReply(
-  (jid, content, opts) => sock.sendMessage(jid, content, opts),
-  (jid, presence) => sock.sendPresenceUpdate(presence, jid),
-  { simulateTyping: true, typingDuration: 1500 }
-)
-
-autoReply.addRule({
-  keywords: ['hi', 'hello', 'hey'],
-  response: { text: 'Hello! How can I help? 👋' },
-  quoted: true
-})
-
-autoReply.addRule({
-  pattern: /^!weather (.+)$/i,
-  response: async (msg, match) => ({ text: `Weather for *${match[1]}*: ☀️ 28°C` })
-})
-
-sock.ev.on('messages.upsert', async ({ messages }) => {
-  for (const msg of messages) {
-    if (!msg.key.fromMe) await autoReply.processMessage(msg)
-  }
-})
-```
-
----
-
-### 3️⃣ Message Scheduler
-
-Schedule messages to be sent at a specific time or after a delay:
-
-```ts
-import { createMessageScheduler } from "baileys'
-
-const scheduler = createMessageScheduler(
-  (jid, content) => sock.sendMessage(jid, content),
-  { onSent: (s) => console.log('✅ Sent', s.id), onFailed: (s, e) => console.error('❌', e.message) }
-)
-
-// Send at a specific time
-scheduler.schedule('6281234567890@s.whatsapp.net', { text: 'Happy Birthday! 🎂' }, new Date('2026-12-25T09:00:00'))
-
-// Send after a delay
-scheduler.scheduleDelay(jid, { text: 'Reminder ⏰' }, 30 * 60 * 1000)
-```
-
----
-
-### 4️⃣ Rich AI–Style Response
+### 2️⃣ Rich AI–Style Response
 
 Send Meta AI–style rich responses with code blocks, tables, LaTeX, and more:
 
@@ -231,10 +177,8 @@ await sock.sendTable(jid, 'Price List', ['Item', 'Qty', 'Price'], [
 ])
 
 // Syntax-highlighted code block
-await sock.sendCodeBlock(jid, 'console.log("Hello World")', null, { title: 'Example', language: 'javascript' })
 
 // LaTeX expression as image
-await sock.sendLatexImage(jid, null, 'E=mc^2')
 
 // Markdown formatted natively
 await sock.sendMarkdown(jid, '# H1\n## H2\n==Highlighted==\n_Italics_ and **Bold**!')
@@ -299,7 +243,7 @@ stopListening()
 
 `messages.unknown-receipt` and `messages.fake-chat` are advisory events. They report receipts for message IDs not recently recorded by this socket and edits whose author conflicts with a known original message; they do not block message processing.
 
-### 5️⃣ Check onWhatsApp (Phone Numbers, LIDs & Usernames)
+### 3️⃣ Check onWhatsApp (Phone Numbers, LIDs & Usernames)
 
 Verify if phone numbers, LIDs, or usernames are active on WhatsApp, resolving identities and mappings:
 
@@ -323,7 +267,7 @@ for (const res of results) {
 
 ---
 
-### 6️⃣ Resolve WhatsApp Usernames
+### 4️⃣ Resolve WhatsApp Usernames
 
 Resolve WhatsApp usernames to canonical messaging identities with built-in caching and automatic Signal LID ↔ PN store population:
 
@@ -344,15 +288,12 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 ### Automation
 | Feature | Description |
 |---------|-------------|
-| 🤖 **Auto-Reply System** | Keyword/regex pattern matching with typing simulation, cooldowns, JID allowlists |
-| ⏰ **Message Scheduler** | Schedule messages at specific times or delays — no external dependencies |
-| 🛡️ **Anti-Delete System** | Store & recover messages deleted by the sender |
 
 ### Messaging
 | Feature | Description |
 |---------|-------------|
 | 💬 **All Message Types** | Text, image, video, audio, gif, document, location, contacts, polls, stickers |
-| 🎨 **Rich AI Responses** | sendMetaStep, sendTable, sendList, sendCodeBlock, sendLatexImage, sendMarkdown, sendRichMessage |
+| 🎨 **Rich AI Responses** | sendMetaStep, sendTable, sendList, sendMarkdown, sendRichMessage |
 | 🔘 **Interactive Messages** | Buttons, lists, URL CTAs, Copy CTAs, carousels, native flows |
 | 🧩 **Message Templates** | Variable interpolation with built-in invoice/greeting/support templates |
 | 📦 **Shop & Collection** | Send product catalogs, collection messages, payment requests |
@@ -373,10 +314,9 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 | 🔍 **Enhanced onWhatsApp** | Multi-target directory checks for phone numbers, LIDs (`@lid`), and usernames with device verification |
 | 🔍 **Message Search** | Fast client-side indexing with relevance scoring |
 | 📖 **Read Receipt Controller** | Programmatic blue-tick management with delays & JID exclusions |
-| ⌨️ **Typing Indicator** | Standalone typing simulation without auto-reply |
+| ⌨️ **Typing Indicator** | Standalone typing/recording presence simulation |
 | 🆔 **JID Plotting & LID** | Convert between phone numbers, LIDs, and JIDs |
 | 👤 **vCard Generator** | Quick contact cards with multi-field support |
-| 📸 **Panoramic Profile Pic** | Full-width banner profile pictures without square cropping |
 | 📡 **StatusHelper** | Rich text/image/video/audio status posting |
 
 ### 👥 Groups & Social
@@ -402,9 +342,6 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 | **WhatsApp Username Resolution** | ❌ | ✅ |
 | **Username-Based Group Messaging** | ❌ | ✅ |
 | **Direct LID onWhatsApp Check** | ❌ | ✅ |
-| **Auto-Reply System** | ❌ | ✅ |
-| **Message Scheduler** | ❌ | ✅ |
-| **Anti-Delete System** | ❌ | ✅ |
 | **Rich AI Responses** (tables, code, LaTeX) | ❌ | ✅ |
 | **Interactive Message Generators** | ❌ | ✅ |
 | **Carousel & Native Flow** | ❌ | ✅ |
@@ -414,7 +351,6 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 | **Read Receipt Controller** | ❌ | ✅ |
 | **Typing Indicator Utility** | ❌ | ✅ |
 | **JID Plotting & LID Support** | ❌ | ✅ |
-| **Panoramic Profile Picture** | ❌ | ✅ |
 | **StatusHelper** (rich text statuses) | ❌ | ✅ |
 | **PIX / PAY Interactive Buttons** | ❌ | ✅ |
 | **Shop & Collection Messages** | ❌ | ✅ |
@@ -424,12 +360,9 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 
 ## 🔗 Links & Community
 
-- [📖 Baileys Guide](https://midsounepk.com/)
 - [💬 Discord Community](https://discord.gg/G3RfM6FDHS)
-- [🐙 GitHub Repository](https://github.com/midsoune/Baileys)
-- [📦 npm Package](https://www.npmjs.com/package//Mid-Baileys)
+- [🐙 GitHub Repository](https://github.com/midsoune/mbaileys)
 - [📚 Original Guide](https://guide.whiskeysockets.io/)
-- [📘 Deep Wiki](https://deepwiki.com/midsoune/Baileys)
 ---
 
 <details>
@@ -439,17 +372,17 @@ const users = await sock.resolveUsernames(['midsoune', 'another_user'])
 
 Use the stable version:
 ```
-yarn add @midsoune/baileys
+yarn add baileys@git+https://github.com/midsoune/mbaileys.git
 ```
 
 Use the edge version (no guarantee of stability, but latest fixes + features)
 ```
-yarn add github:midsoune/baileys
+yarn add baileys@git+https://github.com/midsoune/mbaileys.git
 ```
 
 Then import your code using:
 ```ts 
-import makeWASocket from "baileys'
+import makeWASocket from 'baileys'
 ```
 
 # Index
@@ -459,20 +392,19 @@ import makeWASocket from "baileys'
 | 🔌 **[Connecting Account](#connecting-account)** | [QR Code](#starting-socket-with-qr-code) · [Pairing Code](#starting-socket-with-pairing-code) · [Full History](#receive-full-history) |
 | ⚙️ **[Important Notes](#important-notes-about-socket-config)** | [Caching Group Metadata](#caching-group-metadata-recommended) · [Retry System & Poll Votes](#improve-retry-system--decrypt-poll-votes) · [Notifications](#receive-notifications-in-whatsapp-app) |
 | 💾 **[Saving & Restoring Sessions](#saving--restoring-sessions)** | — |
-| ⚡ **[Handling Events](#handling-events)** | [Auto-Reply System](#auto-reply-system) · [Example to Start](#example-to-start) · [Decrypt Poll Votes](#decrypt-poll-votes) · [Summary of Events](#summary-of-events-on-first-connection) |
+| ⚡ **[Handling Events](#handling-events)** | [Example to Start](#example-to-start) · [Decrypt Poll Votes](#decrypt-poll-votes) · [Summary of Events](#summary-of-events-on-first-connection) |
 | 🗄️ **[Implementing a Data Store](#implementing-a-data-store)** | — |
 | 🆔 **[WhatsApp IDs Explain](#whatsapp-ids-explain)** | — |
-| 🛠️ **[Utility Functions](#utility-functions)** | [Message Scheduler](#message-scheduler) |
-| 🛡️ **[Anti-Delete System](#anti-delete-system)** | — |
+| 🛠️ **[Utility Functions](#utility-functions)** | [JID Plotting & LID](#jid-plotting--lid-support) |
 | 🗺️ **[JID Plotting & LID Support](#jid-plotting--lid-support)** | — |
-| 💬 **[Sending Messages](#sending-messages)** | **Basic Types:**<br>[Text](#text-message) · [Templates](#message-templates) · [Quote](#quote-message-works-with-all-types) · [Mention](#mention-user-works-with-most-types) · [Forward](#forward-messages) · [Location](#location-message) · [Live Location](#live-location-message) · [Contact](#contact-message) · [vCard](#vcard--contact-cards) · [Reaction](#reaction-message) · [Pin](#pin-message) · [Keep](#keep-message) · [Poll](#poll-message) · [Poll Result](#poll-result-message) · [Call](#call-message) · [Event](#event-message) · [Order](#order-message) · [Product](#product-message) · [Payment](#payment-message) · [Decrypt Event](#decrypt-event-response) · [Payment Invite](#payment-invite-message) · [Admin Invite](#invite-admin-message) · [Group Invite](#group-invite-message) · [Sticker Pack](#sticker-pack-message)<br><br>**Rich AI Responses:**<br>[Rich Response](#rich-response-message) · [sendMetaStep](#sendmetastep) · [sendTable](#sendtable) · [sendList](#sendlist) · [sendCodeBlock](#sendcodeblock) · [sendLatexImage](#sendlateximage) · [sendLatexInlineImage](#sendlatexinlineimage) · [sendMarkdown](#sendmarkdown) · [sendRichMessage](#sendrichmessage) · [captureUnifiedResponse](#captureunifiedresponse--sendunifiedresponse)<br><br>**Interactive & Buttons:**<br>[Share Phone](#share-phone-number-message) · [Request Phone](#request-phone-number-message) · [Button Reply](#buttons-reply-message) · [Buttons](#buttons-message) · [Interactive](#interactive-messages) · [Buttons List](#buttons-list-message) · [Product List](#buttons-product-list-message) · [Cards](#buttons-cards-message) · [Template](#buttons-template-message) · [Interactive Msg](#buttons-interactive-message) · [PIX](#buttons-interactive-message-pix) · [PAY](#buttons-interactive-message-PAY)<br><br>**Other:**<br>[Status Mentions](#status-mentions-message) · [Shop](#shop-message) · [Collection](#collection-message) · [AI Icon](#ai-icon-feature) · [Link Preview](#sending-messages-with-link-previews) |
+| 💬 **[Sending Messages](#sending-messages)** | **Basic Types:**<br>[Text](#text-message) · [Templates](#message-templates) · [Quote](#quote-message-works-with-all-types) · [Mention](#mention-user-works-with-most-types) · [Forward](#forward-messages) · [Location](#location-message) · [Live Location](#live-location-message) · [Contact](#contact-message) · [vCard](#vcard--contact-cards) · [Reaction](#reaction-message) · [Pin](#pin-message) · [Keep](#keep-message) · [Poll](#poll-message) · [Poll Result](#poll-result-message) · [Call](#call-message) · [Event](#event-message) · [Order](#order-message) · [Product](#product-message) · [Payment](#payment-message) · [Decrypt Event](#decrypt-event-response) · [Payment Invite](#payment-invite-message) · [Admin Invite](#invite-admin-message) · [Group Invite](#group-invite-message) · [Sticker Pack](#sticker-pack-message)<br><br>**Rich AI Responses:**<br>[Rich Response](#rich-response-message) · [sendMetaStep](#sendmetastep) · [sendTable](#sendtable) · [sendList](#sendlist) · [sendMarkdown](#sendmarkdown) · [sendRichMessage](#sendrichmessage) · [captureUnifiedResponse](#captureunifiedresponse--sendunifiedresponse)<br><br>**Interactive & Buttons:**<br>[Share Phone](#share-phone-number-message) · [Request Phone](#request-phone-number-message) · [Button Reply](#buttons-reply-message) · [Buttons](#buttons-message) · [Interactive](#interactive-messages) · [Buttons List](#buttons-list-message) · [Product List](#buttons-product-list-message) · [Cards](#buttons-cards-message) · [Template](#buttons-template-message) · [Interactive Msg](#buttons-interactive-message) · [PIX](#buttons-interactive-message-pix) · [PAY](#buttons-interactive-message-PAY)<br><br>**Other:**<br>[Status Mentions](#status-mentions-message) · [Shop](#shop-message) · [Collection](#collection-message) · [AI Icon](#ai-icon-feature) · [Link Preview](#sending-messages-with-link-previews) |
 | 🖼️ **[Media Messages](#media-messages)** | [GIF](#gif-message) · [Video](#video-message) · [Audio](#audio-message) · [Image](#image-message) · [Motion Photo](#motion-photo) · [HD Image](#hd-image-message) · [HD Video](#hd-video-message) · [Album](#album-message) · [PTV](#ptv-video-message) · [ViewOnce](#view-once-message) |
 | ✏️ **[Modify Messages](#modify-messages)** | [Delete](#deleting-messages-for-everyone) · [Edit](#editing-messages) |
 | 📥 **[Manipulating Media](#manipulating-media-messages)** | [Thumbnail](#thumbnail-in-media-messages) · [Download](#downloading-media-messages) · [Re-upload](#re-upload-media-message-to-whatsapp) |
 | ⌨️ **[Send States in Chat](#send-states-in-chat)** | [Reading Messages](#reading-messages) · [Update Presence](#update-presence) · [Typing Indicator](#typing-indicator) · [Read Receipt Control](#read-receipt-control) |
 | 📁 **[Modifying Chats](#modifying-chats)** | [Archive](#archive-a-chat) · [Mute/Unmute](#muteunmute-a-chat) · [Read/Unread](#mark-a-chat-readunread) · [Delete for Me](#delete-a-message-for-me) · [Delete Chat](#delete-a-chat) · [Pin/Unpin](#pin-a-chat) · [Star/Unstar](#starunstar-a-message) · [Disappearing](#disappearing-messages) · [Clear](#clear-messages) |
 | 🔍 **[User Queries](#user-querys)** | [Check ID / onWhatsApp](#check-if-id-exists-in-whatsapp) · [Resolve Username](#resolve-whatsapp-usernames) · [Chat History](#query-chat-history-groups-too) · [Fetch Status](#fetch-status) · [Profile Picture](#fetch-profile-picture-groups-too) · [Business Profile](#fetch-bussines-profile-such-as-description-or-category) · [Presence](#fetch-someones-presence-if-theyre-typing-or-online) · [Message Search](#message-search) |
-| 👤 **[Change Profile](#change-profile)** | [Status](#change-profile-status) · [Name](#change-profile-name) · [Display Picture](#change-display-picture-groups-too) · [Panoramic](#panoramic-wide-profile-picture) · [Remove Picture](#remove-display-picture-groups-too) |
+| 👤 **[Change Profile](#change-profile)** | [Status](#change-profile-status) · [Name](#change-profile-name) · [Display Picture](#change-display-picture-groups-too) · [Remove Picture](#remove-display-picture-groups-too) |
 | 👥 **[Groups](#groups)** | [Create](#create-a-group) · [Add/Remove](#addremove-or-demotepromote) · [Subject](#change-subject-name) · [Description](#change-description) · [Settings](#change-settings) · [Leave](#leave-a-group) · [Invite Code](#get-invite-code) · [Revoke](#revoke-invite-code) · [Join Code](#join-using-invitation-code) · [Info by Code](#get-group-info-by-invite-code) · [Metadata](#query-metadata-participants-name-description) · [Join V4](#join-using-groupinvitemessage) · [Request Join](#get-request-join-list) · [Approve/Reject](#approvereject-request-join) · [All Groups](#get-all-participating-groups-metadata) · [Ephemeral](#toggle-ephemeral) · [Add Mode](#change-add-mode) · [Member Label](#update-member-label) · [Username Group Messaging](#username-based-participants-in-group-messages) |
 | 🔒 **[Privacy](#privacy)** | [Block/Unblock](#blockunblock-user) · [Settings](#get-privacy-settings) · [BlockList](#get-blocklist) · [LastSeen](#update-lastseen-privacy) · [Online](#update-online-privacy) · [Profile Pic](#update-profile-picture-privacy) · [Status](#update-status-privacy) · [Read Receipts](#update-read-receipts-privacy) · [Groups Add](#update-groups-add-privacy) · [Disappearing Mode](#update-default-disappearing-mode) |
 | 📢 **[Broadcast & Stories](#broadcast-lists--stories)** | [Send](#send-broadcast--stories) · [Query List](#query-a-broadcast-lists-recipients--name) · [Story Posting](#status--story-posting) |
@@ -485,7 +417,7 @@ WhatsApp provides a multi-device API that allows Baileys to be authenticated as 
 ### Starting socket with **QR-CODE**
 
 ```ts
-import makeWASocket from "baileys'
+import makeWASocket from 'baileys'
 
 const sock = makeWASocket({
     // can provide additional config here
@@ -505,7 +437,7 @@ If the connection is successful, you will see a QR code printed on your terminal
 The phone number can't have `+` or `()` or `-`, only numbers, you must provide country code
 
 ```ts
-import makeWASocket from "baileys'
+import makeWASocket from 'baileys'
 
 const sock = makeWASocket({
     // can provide additional config here
@@ -591,7 +523,7 @@ You obviously don't want to keep scanning the QR code every time you want to con
 
 So, you can load the credentials to log back in:
 ```ts
-import makeWASocket, { useMultiFileAuthState } from "baileys'
+import makeWASocket, { useMultiFileAuthState } from 'baileys'
 
 const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys')
 
@@ -655,7 +587,7 @@ For incoming `call` events, `chatId` and `from` use PN when a mapping is availab
 > This example includes basic auth storage too
 
 ```ts
-import makeWASocket, { DisconnectReason, useMultiFileAuthState } from "baileys'
+import makeWASocket, { DisconnectReason, useMultiFileAuthState } from 'baileys'
 import { Boom } from '@hapi/boom'
 
 async function connectToWhatsApp () {
@@ -699,7 +631,7 @@ connectToWhatsApp()
 
 ### For example if you use useSingleFileAuthState and useMongoFileAuthState
 ```ts
-import makeWASocket, { useSingleFileAuthState, useMongoFileAuthState } from "baileys'
+import makeWASocket, { useSingleFileAuthState, useMongoFileAuthState } from 'baileys'
 
 // Single Auth
 const { state, saveState } = await useSingleFileAuthState('./auth_info_baileys.json') 
@@ -781,7 +713,7 @@ Configure `getMessage` to return the original poll message content, including it
 For manual decryption, use `decryptPollVoteMessage` with the poll creation message and the complete vote message (including its outer `key`). It converts Base64 fields to bytes and resolves the poll creator/voter JIDs from their message keys:
 
 ```ts
-import { decryptPollVoteMessage } from 'Mid-Baileys'
+import { decryptPollVoteMessage } from 'baileys'
 
 const decryptedVote = decryptPollVoteMessage(pollMessage, voteMessage, {
   meJid: conn.user.lid || conn.user.id
@@ -802,7 +734,7 @@ Pass the full creation and vote messages, including their outer `key` fields. If
 
 ```ts
 import pino from "pino"
-import makeWASocket, { makeInMemoryStore, getAggregateVotesInPollMessage } from "Mid-Baileys'
+import makeWASocket, { makeInMemoryStore, getAggregateVotesInPollMessage } from 'baileys'
 
 const logger = pino({ timestamp: () => `,"time":"${new Date().toJSON()}"` }).child({ class: "@midsoune" })
 logger.level = "fatal"
@@ -848,117 +780,6 @@ await sock.requestRecentConversationsOnDemand({
 The request is sent only when this method is called; the returned history is
 delivered through the history-sync event path.
 
-### Auto-Reply System
-
-Keyword/pattern-based automatic response handler with built-in **typing simulation** — shows a "typing..." indicator before sending each reply to feel more human.
-
-```ts
-import { createAutoReply } from "baileys'
-```
-
-### Setup with Typing Simulation
-
-```ts
-const autoReply = createAutoReply(
-    // Wire sendMessage
-    (jid, content, opts) => sock.sendMessage(jid, content, opts),
-    // Wire sendPresence — REQUIRED for simulateTyping
-    (jid, presence) => sock.sendPresenceUpdate(presence, jid),
-    {
-        simulateTyping: true,   // show "typing..." before each reply
-        typingDuration: 1500,   // show it for 1.5 seconds (default: 1000)
-        globalCooldown: 2000,   // wait 2 s before replying to the same JID again
-        onReply:  (rule, msg, resp) => console.log(`Auto-replied with rule: ${rule.id}`),
-        onError:  (err, rule, msg)  => console.error(`Rule ${rule.id} failed:`, err.message)
-    }
-)
-
-// Wire to your message event
-sock.ev.on('messages.upsert', async ({ messages }) => {
-    for (const msg of messages) {
-        if (!msg.key.fromMe) {
-            await autoReply.processMessage(msg)
-        }
-    }
-})
-```
-
-### Adding Rules
-
-```ts
-// Keyword match (substring, case-insensitive)
-autoReply.addRule({
-    keywords: ['hi', 'hello', 'hey', 'halo'],
-    response: { text: 'Hello! How can I help you? 👋' },
-    quoted:   true  // reply quoting the original message
-})
-
-// Regex pattern with dynamic/async response
-autoReply.addRule({
-    pattern:  /^!weather (.+)$/i,
-    response: async (msg, match) => ({
-        text: `Weather for *${match[1]}*: ☀️ 28°C, Humidity: 70%`
-    })
-})
-
-// Exact text match, groups only, with per-JID cooldown
-autoReply.addRule({
-    exactMatch: '!help',
-    groupsOnly: true,
-    cooldown:   30_000,  // cooldown 30 s per JID
-    response:   { text: 'Available commands:\n• !help\n• !info\n• !ping' }
-})
-
-// Private chats only, higher priority (checked before lower-priority rules)
-autoReply.addRule({
-    keywords:     ['buy', 'price', 'order'],
-    privateOnly:  true,
-    priority:     10,
-    response:     { text: 'Please visit our store: https://example.com' }
-})
-
-// Allowed JIDs only
-autoReply.addRule({
-    keywords:    ['secret'],
-    allowedJids: ['628xxx@s.whatsapp.net'],
-    response:    { text: '🔐 Secret message!' }
-})
-```
-
-### Managing Rules
-
-```ts
-// Get a rule by ID
-const rule = autoReply.getRule(rule.id)
-
-// Enable / disable a rule
-autoReply.setRuleActive(rule.id, false)  // pause
-autoReply.setRuleActive(rule.id, true)   // resume
-
-// Remove a specific rule
-autoReply.removeRule(rule.id)
-
-// List all rules
-const rules = autoReply.getRules()
-
-// Wipe all rules
-autoReply.clearRules()
-```
-
-### `AutoReplyOptions` Reference
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `simulateTyping` | `boolean` | `false` | Show "typing…" before replying |
-| `typingDuration` | `number` | `1000` | Duration of typing indicator in ms |
-| `globalCooldown` | `number` | `1000` | Min time between replies to same JID |
-| `multiMatch` | `boolean` | `false` | Reply for every matching rule (not just the first) |
-| `onReply` | `function` | — | Called after each successful reply |
-| `onError` | `function` | — | Called when a rule throws |
-
----
-
-
 ## 🗄️ Implementing a Data Store
 
 - Baileys does not come with a defacto storage for chats, contacts, or messages. However, a simple in-memory implementation has been provided. The store listens for chat updates, new messages, message updates, etc., to always have an up-to-date version of the data.
@@ -969,7 +790,7 @@ autoReply.clearRules()
 It can be used as follows:
 
 ```ts
-import makeWASocket, { makeInMemoryStore } from "baileys'
+import makeWASocket, { makeInMemoryStore } from 'baileys'
 // the store maintains the data of the WA connection in memory
 // can be written out to a file & read from it
 const store = makeInMemoryStore({ })
@@ -1025,7 +846,7 @@ The store also provides some simple functions such as `loadMessages` that utiliz
 midsoune Baileys has advanced JID plotting utilities to handle WhatsApp's Linked IDs (LID).
 
 ```ts
-import { parseJid, plotJid, normalizePhoneToJid } from "baileys'
+import { parseJid, plotJid, normalizePhoneToJid } from 'baileys'
 
 // Parse JID info
 const info = parseJid('1234567890@s.whatsapp.net')
@@ -1039,155 +860,9 @@ const jid = normalizePhoneToJid('62812345678') // '62812345678@s.whatsapp.net'
 const plotted = plotJid('1234567890@s.whatsapp.net')
 ```
 
-### Message Scheduler
-
-Schedule WhatsApp messages to be automatically sent at a specific future time (or after a delay). The scheduler is exported directly from the package — no external dependencies required.
-
-```ts
-import { createMessageScheduler } from "baileys'
-```
-
-### Setup
-
-```ts
-const scheduler = createMessageScheduler(
-    // Wire the scheduler to your socket's sendMessage function
-    (jid, content) => sock.sendMessage(jid, content),
-    {
-        // Called when each message is successfully sent
-        onSent: (scheduled, message) => {
-            console.log(`✅ Sent to ${scheduled.jid} (id: ${scheduled.id})`)
-        },
-        // Called when a message fails to send
-        onFailed: (scheduled, error) => {
-            console.error(`❌ Failed for ${scheduled.jid}: ${error.message}`)
-        },
-        maxQueue:      1000,   // max pending messages (default: 1000)
-        checkInterval: 1000    // polling interval in ms (default: 1000)
-    }
-)
-```
-
-### Schedule at a Specific Time
-
-```ts
-// Schedule a birthday message
-const entry = scheduler.schedule(
-    '6281234567890@s.whatsapp.net',
-    { text: 'Happy Birthday! 🎂' },
-    new Date('2026-12-25T09:00:00')
-)
-
-console.log('Scheduled with ID:', entry.id)
-
-// Schedule any message type
-scheduler.schedule(
-    groupJid,
-    {
-        image: { url: './promo.jpg' },
-        caption: 'Weekend sale starts now! 🛍️'
-    },
-    new Date('2026-12-20T08:00:00')
-)
-```
-
-### Schedule with a Delay
-
-```ts
-// Send in 30 minutes
-scheduler.scheduleDelay(jid, { text: 'Reminder! ⏰' }, 30 * 60 * 1000)
-
-// Send in 2 hours
-scheduler.scheduleDelay(jid, { text: 'Follow-up check-in' }, 2 * 60 * 60 * 1000)
-
-// Send in 1 day
-scheduler.scheduleDelay(jid, { text: 'Daily update' }, 24 * 60 * 60 * 1000)
-```
-
-### Manage Scheduled Messages
-
-```ts
-// Cancel a specific message
-const wasCancelled = scheduler.cancel(entry.id)
-console.log(wasCancelled) // true if found & pending
-
-// Cancel all pending messages for a JID
-const count = scheduler.cancelForJid(jid)
-console.log(`Cancelled ${count} messages`)
-
-// List all pending messages
-const pending = scheduler.getPending()
-console.log(`${pending.length} messages still pending`)
-
-// Get a specific entry by ID
-const entry2 = scheduler.get(entry.id)
-
-// Stop the internal timer (queue is preserved, just paused)
-scheduler.stop()
-
-// Restart after stop
-scheduler.start()
-
-// Wipe the entire queue and stop the timer
-const cleared = scheduler.clearAll()
-console.log(`Cleared ${cleared} entries`)
-```
-
-### `ScheduledMessage` Object
-
-Every `schedule()` / `scheduleDelay()` call returns a `ScheduledMessage`:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | `string` | Unique entry ID (`sched_<timestamp>_<random>`) |
-| `jid` | `string` | Recipient JID |
-| `content` | `AnyMessageContent` | Message content |
-| `scheduledTime` | `Date` | When it will be sent |
-| `createdAt` | `Date` | When it was scheduled |
-| `status` | `'pending' \| 'sent' \| 'failed' \| 'cancelled'` | Current status |
-| `error?` | `string` | Set when `status === 'failed'` |
-| `messageId?` | `string` | WhatsApp message ID after successful send |
-
-> [!NOTE]
-> The scheduler is **in-memory only**. Scheduled messages are lost if the process restarts. For persistence across restarts, serialize `getPending()` to a database and restore on startup by calling `schedule()` for each entry.
-
----
-
-
-## 🛡️ Anti-Delete System
-The Anti-Delete system allows you to store messages and recover them if they are revoked (deleted for everyone) by the sender.
-
-```ts
-import { MessageStore, createMessageStoreHandler, createAntiDeleteHandler } from "baileys'
-
-// Initialize the store
-const store = new MessageStore({
-    maxMessagesPerChat: 1000,
-    ttl: 24 * 60 * 60 * 1000 // Keep messages for 24 hours
-})
-
-// 1. Listen for new messages to store them
-sock.ev.on('messages.upsert', createMessageStoreHandler(store))
-
-// 2. Listen for message updates (revokes/deletions)
-const antiDeleteHandler = createAntiDeleteHandler(store)
-sock.ev.on('messages.update', (updates) => {
-    const deletedMessages = antiDeleteHandler(updates)
-    for (const info of deletedMessages) {
-        console.log(`Message from ${info.key.remoteJid} was deleted!`)
-        console.log('Original Content:', info.originalMessage.message)
-        
-        // You can now re-send the message or alert the user
-        // await sock.copyNForward(info.key.remoteJid, info.originalMessage)
-    }
-})
-```
-
-
 ## 💬 Sending Messages
 
 - Send all types of messages with a single function
-    - **[Here](https://midsounepk.com/docs/sending-messages) you can see all message contents supported, like text message**
     - **[Here](https://pk.com/docs/sending-messages) you can see all options supported, like quote message**
 
     ```ts
@@ -1262,7 +937,7 @@ import {
     createTemplateManager, 
     renderTemplate, 
     PRESET_TEMPLATES 
-} from "baileys'
+} from 'baileys'
 
 // Create a manager and load the presets (includePresets = true)
 const templates = createTemplateManager(true)
@@ -1405,7 +1080,7 @@ import {
     createContactCard, 
     createContactCards,
     generateVCard 
-} from "baileys'
+} from 'baileys'
 ```
 
 ### Sending a Single Contact
@@ -1910,7 +1585,7 @@ import {
     generateCopyCodeButton,
     generateUrlButtonMessage,
     generateQuickReplyButtons
-} from "baileys'
+} from 'baileys'
 
 // Quick Reply Buttons
 const quickButtons = generateQuickReplyButtons(
@@ -2127,7 +1802,7 @@ sock.sendMessage(jid, {
       footer: '🏷️️ Pinterest',
       nativeFlow: [{
          text: '🌐 Source',
-         url: 'https://github.com/midsoune/Baileys',
+         url: 'https://github.com/midsoune/mbaileys',
          useWebview: true
       }]
    }, {
@@ -2138,11 +1813,11 @@ sock.sendMessage(jid, {
       footer: '🏷️ Pinterest',
       offerText: '🏷️ New Coupon!',
       offerCode: "baileys',
-      offerUrl: 'https://github.com/midsoune/Baileys',
+      offerUrl: 'https://github.com/midsoune/mbaileys',
       offerExpiration: Date.now() + 3_600_000,
       nativeFlow: [{
          text: '🌐 Source',
-         url: 'https://github.com/midsoune/Baileys'
+         url: 'https://github.com/midsoune/mbaileys'
       }]
    }, {
       image: {
@@ -2154,7 +1829,7 @@ sock.sendMessage(jid, {
       optionTitle: '👉🏻 Select Options',
       offerText: '🏷️ New Coupon!',
       offerCode: "baileys',
-      offerUrl: 'https://github.com/midsoune/Baileys',
+      offerUrl: 'https://github.com/midsoune/mbaileys',
       offerExpiration: Date.now() + 3_600_000,
       nativeFlow: [{
          text: '🛒 Product',
@@ -2162,7 +1837,7 @@ sock.sendMessage(jid, {
          icon: 'default'
       }, {
          text: '🌐 Source',
-         url: 'https://github.com/midsoune/Baileys'
+         url: 'https://github.com/midsoune/mbaileys'
       }]
    }]
 }, {
@@ -2735,98 +2410,6 @@ await sock.sendList(
 
 ---
 
-### sendCodeBlock
-
-Send a syntax-highlighted code block:
-
-```js
-await sock.sendCodeBlock(
-    jid,
-    `async function fetchData(url) {
-  const res = await fetch(url)
-  return res.json()
-}`,
-    null,                          // quoted message (or null)
-    {
-        title: '📦 Example – fetch helper',
-        language: 'javascript',    // default
-        footer: 'Copy and paste into your project.'
-    }
-)
-```
-
-Supported languages: `javascript` (default), `typescript`, `js`, `ts`, `python`, `py`.
-
----
-
-### sendLatexImage
-
-Render a LaTeX expression to a PNG image using the online CodeCogs API, upload, and send.
-
-Parameters:
-- `jid`: JID of the user/group
-- `quoted`: Quoted message (optional)
-- `options`: LaTeX string OR options object:
-  - `formula` / `latex` / `text` / `expressions`: LaTeX expression(s) to render. If not found, defaults to `E=mc^2`.
-  - `caption`: Optional caption to show underneath the image. If omitted, no caption is sent.
-
-```js
-// Send a LaTeX expression as an image with no caption
-await sock.sendLatexImage(jid, null, 'E=mc^2')
-
-// Send a LaTeX expression with a custom caption
-await sock.sendLatexImage(jid, null, {
-    formula: 'E=mc^2',
-    caption: 'Mass-Energy Equivalence'
-})
-```
-
----
-
-### sendLatexInlineImage
-
-Render multiple LaTeX expressions as an album message.
-
-Parameters:
-- `jid`: JID of the user/group
-- `quoted`: Quoted message (optional)
-- `options`: LaTeX string OR options object:
-  - `expressions`: Array of LaTeX expressions (as strings or objects with a `latexExpression` property)
-  - `caption`:
-    - Set to `true` to use each LaTeX expression as the caption for its respective image in the album.
-    - Set to a `string` to use a single custom caption on the first image of the album.
-    - Omit or set to `false` for no captions.
-
-```js
-// Send LaTeX images as an album without captions
-await sock.sendLatexInlineImage(jid, null, {
-    expressions: [
-        { latexExpression: '\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}' },
-        { latexExpression: '\\nabla \\times \\mathbf{B} = \\mu_0 \\mathbf{J} + \\mu_0\\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}' }
-    ]
-})
-
-// Send LaTeX images as an album with the formula strings as captions
-await sock.sendLatexInlineImage(jid, null, {
-    expressions: [
-        { latexExpression: '\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}' },
-        { latexExpression: '\\nabla \\times \\mathbf{B} = \\mu_0 \\mathbf{J} + \\mu_0\\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}' }
-    ],
-    caption: true
-})
-
-// Send LaTeX images as an album with a single overall custom caption
-await sock.sendLatexInlineImage(jid, null, {
-    expressions: [
-        { latexExpression: '\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}' },
-        { latexExpression: '\\nabla \\times \\mathbf{B} = \\mu_0 \\mathbf{J} + \\mu_0\\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}' }
-    ],
-    caption: 'Maxwell\'s Equations'
-})
-```
-
----
-
 ### sendMarkdown
 
 Send a rich markdown text message formatted natively via Meta AI primitives (supporting headings, formatting, citations, and clickable hyperlinks `[comment](url)`):
@@ -2929,7 +2512,7 @@ await sock.sendRichHtml(
 )
 
 // Option B: Import and use standalone function
-import { sendRichHtml } from "baileys'
+import { sendRichHtml } from 'baileys'
 
 await sendRichHtml(sock, jid, {
     id: 'interactive-card',
@@ -3315,13 +2898,13 @@ await sock.sendMessage(jid, {
 4. Send a link:
 ```ts
 // --- Send a text message with a link preview
-const urlA = 'https://github.com/midsoune/Baileys'
+const urlA = 'https://github.com/midsoune/mbaileys'
 
 sock.sendMessage(jid, {
    text: urlA + ' 👆🏻 Check it out!',
    linkPreview: {
       'matched-text': urlA,
-      title: '🌱 @midsoune/baileys',
+      title: '🌱 mbaileys by Midsoune',
       description: 'Modified Baileys Fork',
       previewType: 0, // --- Use 1 for video playback in the link preview
       jpegThumbnail: fs.readFileSync('./path/to/image.jpg')
@@ -3329,9 +2912,9 @@ sock.sendMessage(jid, {
 })
 
 // --- Send a text message with a large link preview and favicon
-import { prepareWAMessageMedia } from "baileys'
+import { prepareWAMessageMedia } from 'baileys'
 
-const urlB = 'https://github.com/midsoune/Baileys#readme'
+const urlB = 'https://github.com/midsoune/mbaileys#readme'
 
 const { imageMessage: image } = await prepareWAMessageMedia({
    image: {
@@ -3350,7 +2933,7 @@ sock.sendMessage(jid, {
    text: urlB + ' 👆🏻 Check it out!',
    linkPreview: {
       'matched-text': urlB,
-      title: '🌱 @midsoune/baileys',
+      title: '🌱 mbaileys by Midsoune',
       description: 'Modified Baileys Fork',
       previewType: 0,
       jpegThumbnail: fs.readFileSync('./path/to/image.jpg'),
@@ -3599,7 +3182,7 @@ Install only the optional packages required by your application, for example: `y
 If you want to save the media you received
 ```ts
 import { createWriteStream } from 'fs'
-import { downloadMediaMessage, getContentType } from "baileys'
+import { downloadMediaMessage, getContentType } from 'baileys'
 
 sock.ev.on('messages.upsert', async ({ [m] }) => {
     if (!m.message) return // if there is no text or media message
@@ -3676,10 +3259,10 @@ await sock.sendPresenceUpdate('available', jid)
 
 ### Typing Indicator
 
-Use `createTypingIndicator` for manual or standalone typing/recording presence control — without needing the auto-reply system.
+Use `createTypingIndicator` for manual or standalone typing/recording presence control.
 
 ```ts
-import { createTypingIndicator } from "baileys'
+import { createTypingIndicator } from 'baileys'
 
 const typing = createTypingIndicator(
     (jid, presence) => sock.sendPresenceUpdate(presence, jid)
@@ -3730,7 +3313,7 @@ await sock.sendMessage(jid, { text: 'Hello!' })
 A centralized tracker for handling read receipts (blue ticks) programmatically. It allows you to configure automatic delays (simulating human reaction time), configure global enable/disable states, and completely block specific JIDs from receiving blue ticks.
 
 ```ts
-import { createReadReceiptController } from "baileys'
+import { createReadReceiptController } from 'baileys'
 
 const readReceipts = createReadReceiptController(
     (jid, participant, messageIds) => sock.readMessages([{ remoteJid: jid, id: messageIds[0] }]),
@@ -3763,37 +3346,6 @@ readReceipts.setConfig({
 
 
 ## 📁 Modifying Chats
-
-### Group and direct-chat wallpaper
-
-Custom wallpaper helpers upload the image to WhatsApp and send a `CHAT_THEME_SETTING`
-message. A resolved promise only confirms the stanza was written to the socket;
-WhatsApp may reject it or clients may not apply it. These calls affect the
-conversation, not just the local UI.
-
-```js
-await sock.setGroupWallpaper('120363000000000000@g.us', './wallpaper.jpg')
-await sock.resetGroupWallpaper('120363000000000000@g.us')
-
-await sock.setDirectChatWallpaper('212600000000@s.whatsapp.net', './wallpaper.jpg')
-await sock.resetDirectChatWallpaper('212600000000@s.whatsapp.net')
-```
-
-`scope: 'me'` is rejected because there is no verified client-only operation.
-Color-scheme-only updates require explicit acknowledgement that preserving the
-current wallpaper has not been verified:
-
-```js
-await sock.setGroupColorScheme('120363000000000000@g.us', 'example@Tonal', {
-  scope: 'everyone',
-  allowUnverifiedPartialUpdate: true
-})
-```
-
-WA uses an encrypted form of communication to send chat/app updates. This has been implemented mostly and you can send the following updates:
-
-> [!IMPORTANT]
-> If you mess up one of your updates, WA can log you out of all your devices and you'll have to log in again.
 
 ### Archive a Chat
 ```ts
@@ -4044,7 +3596,7 @@ await sock.presenceSubscribe(jid)
 Search and filter stored arrays of messages using a fast client-side indexing manager.
 
 ```ts
-import { createMessageSearch, searchMessages } from "baileys'
+import { createMessageSearch, searchMessages } from 'baileys'
 
 // Initialize the search manager
 const search = createMessageSearch()
@@ -4440,7 +3992,7 @@ import {
     StatusHelper, 
     STATUS_BACKGROUNDS,
     STATUS_FONTS
-} from "baileys'
+} from 'baileys'
 
 // JIDs of contacts or groups who should see the status
 const jidList = [
@@ -4459,7 +4011,7 @@ const status = StatusHelper.text('Hello World! 🌍', STATUS_BACKGROUNDS.solid.p
 await StatusHelper.send(sock, status, jidList)
 
 // 2. A fully customized text status
-import { createTextStatus } from "baileys'
+import { createTextStatus } from 'baileys'
 
 const customStatus = createTextStatus({
     text: 'Custom styled status!',
@@ -4490,160 +4042,6 @@ await StatusHelper.send(sock, StatusHelper.gif(gifBuffer, 'Animated! 🎭'), jid
 await StatusHelper.send(sock, StatusHelper.voiceNote(audioBuffer), jidList)
 ```
 
-## 🟢 Presence Tracker (`monitorPresence`)
-
-Monitor online/offline presence transitions for one or more WhatsApp contacts in real-time.
-The tracker subscribes via `sock.presenceSubscribe`, listens to `presence.update` events, and
-emits `online`, `offline`, and `session` events. It handles PN ↔ LID correlation, automatic
-re-subscription on reconnect, and exposes last-seen when available from the protocol.
-
-### Import
-
-```ts
-import { monitorPresence } from "baileys'
-```
-
-### Options
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `logToConsole` | `boolean` | `true` | Log transitions to console automatically |
-| `autoResubscribe` | `boolean` | `true` | Re-subscribe automatically when the socket reconnects |
-| `resolveLid` | `boolean` | `true` | Automatically resolve LID via USync onWhatsApp if not known |
-| `trackMessagesAsPresence` | `boolean` | `true` | Infer online presence when an incoming message is received from contact |
-| `timezone` | `string \| number` | `'+05:00'` | Custom timezone offset or IANA zone (e.g. `'+05:00'`, `'+5'`, `5`, `'Asia/Karachi'`) |
-| `logger` | `object` | `console` | Custom logger instance |
-
-### Basic Usage
-
-```ts
-import { makeWASocket, useMultiFileAuthState, monitorPresence } from "baileys'
-
-const { state, saveCreds } = await useMultiFileAuthState('auth')
-const sock = makeWASocket({ auth: state, logger: require('pino')({ level: 'silent' }) })
-
-// Monitor a single contact
-const pm = monitorPresence(sock, '923001234567@s.whatsapp.net', {
-    logToConsole: true,
-    autoResubscribe: true,
-    timezone: '+05:00'
-})
-
-pm.on('online',  data => console.log(`🟢 ${data.jid} ONLINE at ${new Date(data.onlineAt).toLocaleTimeString()}`))
-pm.on('offline', data => console.log(`🔴 ${data.jid} OFFLINE (was online for ${data.duration})`))
-pm.on('session', data => console.log(`📋 Session: ${data.jid} — ${data.duration}`))
-pm.on('error',   err  => console.error('[Presence] Error:', err.message))
-
-// Later, stop monitoring:
-// pm.stop()
-```
-
-### Monitoring Multiple Contacts
-
-```ts
-const pm = monitorPresence(sock, [
-    '923001234567@s.whatsapp.net',
-    '447498792682@s.whatsapp.net'
-], { autoResubscribe: true })
-```
-
-### Event Payloads
-
-**`online`** — emitted on transition from offline → online:
-
-```ts
-{
-    jid: '923001234567@s.whatsapp.net',   // JID as originally requested
-    status: 'online',
-    onlineAt: 1731806400000,               // epoch ms
-    lastSeen?: 1731806400                 // optional, if WhatsApp provides it (unix seconds)
-}
-```
-
-**`offline`** — emitted on transition from online → offline:
-
-```ts
-{
-    jid: '923001234567@s.whatsapp.net',
-    status: 'offline',
-    onlineAt: 1731806400000,
-    offlineAt: 1731806500000,             // epoch ms
-    durationMs: 100000,
-    duration: '00:01:40',                 // HH:MM:SS (hours don't wrap at 24)
-    lastSeen?: 1731806500
-}
-```
-
-**`session`** — same shape as `offline`, emitted after the session is recorded.
-
-### Querying State & Sessions
-
-```ts
-// Current state for one JID
-// Current state for one JID
-const status = pm.getStatus('923001234567@s.whatsapp.net') // or pm.getState(...)
-// → { jid, lid, currentStatus, onlineAt, offlineAt, duration, lastSeen, sessions }
-
-// All monitored contacts' statuses
-const allStatuses = pm.getAllStatuses() // Map<string, ContactPresenceState>
-
-// Most recent session for a JID
-const lastSession = pm.getSession('923001234567@s.whatsapp.net')
-
-// Dynamically add contacts to monitor
-await pm.subscribe('923001234567@s.whatsapp.net')
-
-// Dynamically change timezone
-pm.setTimezone('Asia/Karachi') // or '+05:00'
-
-// Format timestamps in configured timezone
-pm.formatDateTime(new Date()) // 'YYYY-MM-DD HH:MM:SS'
-pm.formatTime(new Date())     // 'HH:MM:SS'
-
-// List of currently monitored JIDs
-pm.getMonitoredJids() // → ['923001234567@s.whatsapp.net', '447498792682@s.whatsapp.net']
-```
-
-### Full Integration in `connection.update`
-
-```ts
-sock.ev.on('connection.update', async (update) => {
-    const { connection } = update
-
-    if (connection === 'open') {
-        const targets = ['923001234567@s.whatsapp.net']
-
-        const pm = monitorPresence(sock, targets, {
-            logToConsole: false,
-            autoResubscribe: true,
-            timezone: '+05:00'
-        })
-
-        pm.on('online',  d => console.log(`[Presence] 🟢 ${d.jid} ONLINE at ${new Date(d.onlineAt).toLocaleTimeString()}`))
-        pm.on('offline', d => console.log(`[Presence] 🔴 ${d.jid} OFFLINE (was online for ${d.duration})`))
-        pm.on('session', d => console.log(`[Presence] 📋 Session ended: ${d.jid} — ${d.duration}`))
-        pm.on('error',   e => console.error('[Presence] Error:', e.message))
-    }
-})
-```
-
-### PN / LID Handling
-
-- The monitor first attempts a **PN subscription** (`@s.whatsapp.net`).
-- If `signalRepository.lidMapping` is available, it resolves the corresponding **LID** and subscribes to both.
-- When `lid-mapping.update` fires (asynchronous resolution), it re-subscribes to the newly discovered LID.
-- Presence events are matched by both `participant` and `update.id` so LID-addressed events are still correlated to the original PN target.
-
-### `formatDuration` Utility
-
-```ts
-import { formatDuration } from "baileys'
-
-formatDuration(0)            // '00:00:00'
-formatDuration(90000)       // '00:01:30'
-formatDuration(991504000)   // '27:32:30' (hours don't wrap)
-```
-
 ## 💻 Writing Custom Functionality
 Baileys is written with custom functionality in mind.
 Instead of forking the project & re-writing the internals, you can simply write your own extensions.
@@ -4655,21 +4053,6 @@ const sock = makeWASocket({
     logger: P({ level: 'debug' }),
 })
 ```
-
-## Acknowledgements
-
-- [Original baileys](https://github.com/WhiskeySockets/baileys)
-- [Follow MidSoune](https://facebook.com/midsoune)
-
----
-# Support the Project
-
-> **NOTE**
->
-> **This project is completely free and open-source. If it saved you time or helped your business, consider supporting us!**
-
-[![Support on Patreon](https://img.shields.io/badge/Support-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://patreon.com/midsoune7)
-
 
 </details>
 
@@ -4762,7 +4145,7 @@ personal/non-commercial use. See
 
 - [Original Baileys](https://github.com/WhiskeySockets/baileys)
 - [Special thanks to](https://github.com/Itsukichann/Baileys)
-- [Follow MidSoune Soft](https://facebook.com/midsoune)
+- [Follow MidSoune Soft](https://github.com/midsoune)
 
 ---
 
