@@ -2,7 +2,7 @@
  * @crysnpvax
  *
  * File: WAProto/index.d.ts
- * About: WAProto module for the Plogme WhatsApp protocol client.
+ * About: WAProto module for the mbaileys WhatsApp protocol client.
  * Important exports: proto
  * Directions: Import the listed exports and preserve protocol, validation, and compatibility invariants when modifying.
  *

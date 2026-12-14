@@ -196,12 +196,14 @@ await sock.sendRichAIResponse(jid, {
   ]
 })
 
-// Plogme-style rich response and a media carousel
-await sock.sendPlogme(jid, {
-  contentText: 'Recommended videos',
-  items: [
-    { reelItem: { title: 'First video', thumbnailUrl: 'https://example.com/cover.jpg', videoUrl: 'https://example.com/video.mp4' } }
-  ]
+// Rich response (content items carousel) via sendMessage
+await sock.sendMessage(jid, {
+  richResponse: {
+    contentText: 'Recommended videos',
+    items: [
+      { reelItem: { title: 'First video', thumbnailUrl: 'https://example.com/cover.jpg', videoUrl: 'https://example.com/video.mp4' } }
+    ]
+  }
 })
 await sock.sendRichMediaMessage(jid, {
   media: [{ title: 'First video', thumbnailUrl: 'https://example.com/cover.jpg', videoUrl: 'https://example.com/video.mp4' }]

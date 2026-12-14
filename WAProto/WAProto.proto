@@ -2,7 +2,7 @@
  * @crysnpvax
  *
  * File: WAProto/WAProto.proto
- * About: WAProto module for the Plogme WhatsApp protocol client.
+ * About: WAProto module for the mbaileys WhatsApp protocol client.
  * Important exports: Protocol message and enum declarations.
  * Directions: Generated schema source; update through the repository protobuf workflow.
  *
