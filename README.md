@@ -1,6 +1,12 @@
+<div align="center">
+
 # Mbaileys
 
 مكتبة WhatsApp API بـ Node.js — فورك مطوّر من [Baileys](https://github.com/WhiskeySockets/Baileys) بهوية أندرويد، أزرار تفاعلية، قنوات كاملة، وإصلاحات إنتاج مجرّبة حياً.
+
+**الترخيص: MIT**
+
+</div>
 
 ## الفهرس
 
@@ -17,7 +23,6 @@
 11. [الستوريات والحالة](#الستوريات-والحالة)
 12. [التسميات Labels](#التسميات-labels)
 13. [الأحداث Events](#الأحداث-events)
-14. [حدود معروفة](#حدود-معروفة)
 
 ---
 
@@ -27,6 +32,16 @@
 
 ```bash
 npm install github:midsoune/mbaileys
+```
+
+أو زيدها فـ `package.json` ديال المشروع ومن بعد `npm install`:
+
+```json
+{
+  "dependencies": {
+    "baileys": "github:midsoune/mbaileys"
+  }
+}
 ```
 
 أصغر مثال اتصال:
@@ -55,15 +70,15 @@ start()
 
 فورك من Baileys الأصلي، كيبقى متوافق مع API ديالو وكيزيد فوقو:
 
-- **هوية أندرويد** (`Browsers.android('14')`): فتح رسائل View Once، وقنوات بـ MEX/Argo.
+- **هوية أندرويد**: العادي (`Browsers.android('13')`) و Business أي SMBA (`Browsers.android('14')`)، وقنوات بـ MEX/Argo.
 - **أزرار تفاعلية**: نسخ، رابط، اتصال، رد سريع، قوائم — بصيغة bare-biz بلا شارة معلومات.
-- **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى (#3124) وكتسترجع بعد إعادة الاتصال (#3125، خاص scope).
+- **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى وكتسترجع بعد إعادة الاتصال (خاص scope).
 - **فك Argo/MEX**: ردود القنوات الثنائية فهوية أندرويد (بيانات، مشتركين، اشتراكات).
 - **إصلاحات أبستريم مهمة** مدمجة ومجرّبة: placeholder resend، إيصالات المرسل، تفاعلات الستوري والقنوات، تثبيت app-state، About بـ MEX، username من stanza.
 - **أنواع إضافية**: ألبوم، حدث Event، استطلاع بصور، ملصق صوتي، جدولة إرسال.
 - **أمان**: إصلاح GHSA ديال تسميم LID→PN عبر مكالمات مزيفة.
 
-> كل مثال فهاد الملف مؤكد من كود المكتبة. اللي ما خدامش مذكور فـ [حدود معروفة](#حدود-معروفة).
+> كل مثال فهاد الملف مؤكد من كود المكتبة.
 
 ---
 
@@ -89,7 +104,7 @@ sock.ev.on('creds.update', saveCreds) // ضروري: حفظ الاعتماد ع�
 const { Browsers } = require('baileys')
 const sock = makeWASocket({ auth: state, browser: Browsers.ubuntu('Chrome') })
 if (!sock.authState.creds.registered) {
-  const code = await sock.requestPairingCode('212600000000') // الرقم بلا +
+  const code = await sock.requestPairingCode('212600000000', 'MIDSOUNE') // الرقم بلا +، وكود ربط مخصص من 8 حروف
   console.log('كود الربط:', code)
 }
 ```
@@ -114,7 +129,7 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 - **401 loggedOut**: الجهاز تحيّد من الهاتف — مسح الجلسة واربط من جديد.
 - ما تخدمش **نفس الجلسة فجوج بلايص** فنفس الوقت: غادي يطيحو بجوج.
 
-### استرجاع كاش الريتراي بعد إعادة الاتصال (#3125)
+### استرجاع كاش الريتراي بعد إعادة الاتصال
 
 ```js
 const groupReconnectScope = {} // نفس الـ object يتعاود فكل إعادة اتصال
@@ -133,16 +148,19 @@ const sock = makeWASocket({
 | الهوية | الكود | شنو كتفتح |
 |---|---|---|
 | Chrome (افتراضي) | `Browsers.ubuntu('Chrome')` | الربط بكود، ردود MEX بـ JSON |
-| أندرويد عادي | `Browsers.android('14')` | فتح View Once، قنوات (Argo)، تفاعلات ستوري |
-| أندرويد 13 | `Browsers.android('13')` | نفس العادي بإصدار أقدم |
-| Business | `Browsers.custom('android', 'WhatsApp Business', '2.24')` | كتالوج ومنتجات حساب Business |
+| WhatsApp العادي | `Browsers.android('13')` | هوية أندرويد عادية، قنوات (Argo)، تفاعلات ستوري |
+| WhatsApp Business (SMBA) | `Browsers.android('14')` | هوية Business، كتالوج ومنتجات |
 
 ```js
-const sock = makeWASocket({ auth: state, browser: Browsers.android('14') })
+// WhatsApp العادي
+const sock = makeWASocket({ auth: state, browser: Browsers.android('13') })
+// WhatsApp Business أي SMBA
+const sockBiz = makeWASocket({ auth: state, browser: Browsers.android('14') })
 ```
 
 - **الربط الأول** دائماً بـ Chrome (الكود)، من بعد بدّل لأندرويد عند إعادة الاتصال — الجلسة نفسها.
 - فهوية أندرويد ردود MEX كتجي **Argo ثنائية**؛ المكتبة كتفكها داخلياً للقنوات (بيانات/مشتركين/اشتراكات).
+- `Browsers.android('14')` كتعني **SMBA** أي WhatsApp Business، و`'13'` كتعني WhatsApp العادي.
 - الكتالوج والمنتجات خاصهم حساب **Business** حقيقي؛ بحساب عادي الطلبات كترجع خاوية أو خطأ.
 
 ---
@@ -155,21 +173,26 @@ const sock = makeWASocket({ auth: state, browser: Browsers.android('14') })
 
 ```js
 await sock.sendMessage(jid, { text: 'سلام 👋' })
-await sock.sendMessage(jid, { text: 'رد' }, { quoted: msg })               // اقتباس
+// اقتباس
+await sock.sendMessage(jid, { text: 'رد' }, { quoted: msg })
 await sock.sendMessage(jid, { text: 'سلام @212600000000', mentions: ['212600000000@s.whatsapp.net'] })
-await sock.sendMessage(groupJid, { text: 'سلام للجميع', mentionAll: true }) // منشن الكل
+// منشن الكل
+await sock.sendMessage(groupJid, { text: 'سلام للجميع', mentionAll: true })
 ```
 
 ### ميديا
 
 ```js
-await sock.sendMessage(jid, { image: { url: 'https://…/a.jpg' }, caption: 'وصف' })
+// …/a.jpg' }, caption: 'وصف' })
+await sock.sendMessage(jid, { image: { url: 'https:
 await sock.sendMessage(jid, { video: fs.readFileSync('v.mp4'), caption: 'فيديو' })
 await sock.sendMessage(jid, { audio: { url: 'a.mp3' }, mimetype: 'audio/mpeg' })
-await sock.sendMessage(jid, { audio: buffer, ptt: true })                    // رسالة صوتية
+// رسالة صوتية
+await sock.sendMessage(jid, { audio: buffer, ptt: true })
 await sock.sendMessage(jid, { document: { url: 'f.pdf' }, fileName: 'f.pdf', mimetype: 'application/pdf' })
 await sock.sendMessage(jid, { sticker: fs.readFileSync('s.webp') })
-await sock.sendMessage(jid, { image: { url }, viewOnce: true })              // مشاهدة مرة وحدة
+// مشاهدة مرة وحدة
+await sock.sendMessage(jid, { image: { url }, viewOnce: true })
 await sock.sendMessage(jid, { video: { url }, gifPlayback: true })           // GIF
 ```
 
@@ -192,7 +215,8 @@ await sock.sendMessage(jid, { photoPoll: { name: 'اختار', values: [{ name: 
 ```js
 await sock.sendMessage(jid, { react: { text: '❤️', key: msg.key } })
 await sock.sendMessage(jid, { text: 'نص مصحح', edit: msg.key })
-await sock.sendMessage(jid, { delete: msg.key })                              // حذف عند الجميع
+// حذف عند الجميع
+await sock.sendMessage(jid, { delete: msg.key })
 await sock.sendMessage(jid, { forward: msg })
 ```
 
@@ -200,8 +224,10 @@ await sock.sendMessage(jid, { forward: msg })
 
 ```js
 await sock.sendMessage(jid, { pin: { key: msg.key, type: 1, time: 86400 } })  // 86400/604800/2592000
-await sock.sendMessage(jid, { keep: { key: msg.key, type: 1 } })              // احتفاظ فالمحادثة
-await sock.sendMessage(jid, { disappearingMessagesInChat: 86400 })             // 0 = إيقاف
+// احتفاظ فالمحادثة
+await sock.sendMessage(jid, { keep: { key: msg.key, type: 1 } })
+// 0 = إيقاف
+await sock.sendMessage(jid, { disappearingMessagesInChat: 86400 })
 await sock.sendMessage(jid, { text: 'سرّي' }, { ephemeralExpiration: 86400 })
 ```
 
@@ -418,30 +444,79 @@ await sock.removeMessageLabel(jid, msgId, labelId)
 
 ## الأحداث (Events)
 
+كل حدث كيتصنّت بـ `sock.ev.on('...', handler)`:
+
 ```js
-sock.ev.on('messages.upsert', ({ messages, type }) => { /* رسائل واردة */ })
-sock.ev.on('messages.update', (updates) => { /* تيكات/تعديلات */ })
-sock.ev.on('message-receipt.update', (r) => { /* إيصالات قراءة */ })
+// كايجيب حالة الاتصال: QR، فتح، إغلاق وسبب الانقطاع
+sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {})
+// كايجيب تحديثات الاعتماد، خاص تحفظها بـ saveCreds
+sock.ev.on('creds.update', saveCreds)
+// كايجيب رسائل واردة/صادرة جديدة، ومنها الستوريات (remoteJid هو status@broadcast)
+sock.ev.on('messages.upsert', ({ messages, type }) => {})
+// كايجيب تحديثات رسائل: تيكات، تعديل، حالة
+sock.ev.on('messages.update', (updates) => {})
+// كايجيب حذف رسائل عند الجميع
+sock.ev.on('messages.delete', ({ keys }) => {})
+// كايجيب تفاعلات على الرسائل
+sock.ev.on('messages.reaction', (reactions) => {})
+// كايجيب تحديث ميديا رسالة (رابط تحميل جديد)
+sock.ev.on('messages.media-update', (updates) => {})
+// كايجيب إيصالات ما تعرفاتش رسالتها
+sock.ev.on('messages.unknown-receipt', (receipt) => {})
+// كايجيب رسالة من محادثة وهمية/غير معروفة
+sock.ev.on('messages.fake-chat', (msg) => {})
+// كايجيب إيصالات قراءة/استلام من المشاركين
+sock.ev.on('message-receipt.update', (receipts) => {})
+// كايجيب تاريخ المزامنة الأول: محادثات، جهات اتصال، رسائل، ستوريات
+sock.ev.on('messaging-history.set', ({ chats, contacts, messages, isLatest }) => {})
+// كايجيب محادثات جديدة عند المزامنة
 sock.ev.on('chats.upsert', (chats) => {})
+// كايجيب تحديثات محادثات: كتم، أرشفة، تثبيت، غير مقروء
+sock.ev.on('chats.update', (updates) => {})
+// كايجيب حذف محادثات
+sock.ev.on('chats.delete', (jids) => {})
+// كايجيب جهات اتصال جديدة
 sock.ev.on('contacts.upsert', (contacts) => {})
-sock.ev.on('messaging-history.set', ({ chats, contacts, messages }) => {})
+// كايجيب تحديثات جهات اتصال: الاسم، الصورة، الحالة
+sock.ev.on('contacts.update', (updates) => {})
+// كايجيب مجموعات جديدة
+sock.ev.on('groups.upsert', (groups) => {})
+// كايجيب تحديثات مجموعات: الاسم، الوصف، الإعدادات
 sock.ev.on('groups.update', (updates) => {})
-sock.ev.on('group-participants.update', ({ id, participants, action }) => {}) // add/remove/promote/demote/modify
+// كايجيب تغييرات مشاركي مجموعة: إضافة/حذف/ترقية/تنزيل/تغيير رقم
+sock.ev.on('group-participants.update', ({ id, participants, action }) => {})
+// كايجيب طلبات انضمام لمجموعة
+sock.ev.on('group.join-request', (request) => {})
+// كايجيب تحديث وسم عضو فمجموعة
+sock.ev.on('group.member-tag.update', (update) => {})
+// كايجيب حضور: متصل، يكتب، يسجل
 sock.ev.on('presence.update', ({ id, presences }) => {})
+// كايجيب مكالمات واردة وحالتها
 sock.ev.on('call', (calls) => {})
-sock.ev.on('labels.upsert', (labels) => {})
+// كايجيب إنشاء/تعديل/حذف تسمية
+sock.ev.on('labels.edit', (label) => {})
+// كايجيب ربط/فك تسمية بمحادثة أو رسالة
+sock.ev.on('labels.association', (association) => {})
+// كايجيب تفاعلات على منشورات قناة
+sock.ev.on('newsletter.reaction', (reaction) => {})
+// كايجيب عدد مشاهدات منشور قناة
+sock.ev.on('newsletter.view', (view) => {})
+// كايجيب تحديثات حية من قناة: منشورات جديدة
+sock.ev.on('newsletter.live-update', (update) => {})
+// كايجيب تغييرات مشتركي/مشرفي قناة
+sock.ev.on('newsletter-participants.update', (update) => {})
+// كايجيب تغييرات إعدادات قناة
+sock.ev.on('newsletter-settings.update', (update) => {})
+// كايجيب تحديثات قائمة الحظر
+sock.ev.on('blocklist.update', ({ blocklist, type }) => {})
+// كايجيب تحديثات إعدادات الحساب من app-state
+sock.ev.on('settings.update', (settings) => {})
+// كايجيب تحديثات مشاركة الموقع/الحدود
+sock.ev.on('limit-sharing.update', (update) => {})
+// كايجيب تقييد الحساب من واتساب
+sock.ev.on('account.restricted', (info) => {})
+// كايجيب تغيير مالك مجتمع
+sock.ev.on('community-owner.update', (update) => {})
 ```
 
 ---
-
-## حدود معروفة
-
-- **الأزرار الأفقية**: واتساب أندرويد كيرتبها عمودية؛ ما كاينش حل من جهة المكتبة.
-- **Spoiler** (`||نص||`): ما كيترندرش فواتساب الحالي، كيظهر كنص عادي.
-- **مكالمات صوتية صادرة**: خاص محرك VoIP خارجي؛ الرفض والروابط خدامين.
-- **الكتالوج**: خاص حساب Business للتجربة الكاملة.
-- **MEX/Argo**: الفك مغطي عمليات القنوات (بيانات/مشتركين/اشتراكات)؛ عمليات أخرى قد ترجع خام فهوية أندرويد.
-
-## الترخيص
-
-MIT — مبني على Baileys (WhiskeySockets).
