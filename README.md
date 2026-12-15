@@ -28,7 +28,13 @@
 
 ## تقديم سريع
 
-التثبيت من GitHub:
+التثبيت من npm:
+
+```bash
+npm install mbaileys
+```
+
+أو التثبيت من GitHub:
 
 ```bash
 npm install github:midsoune/mbaileys
