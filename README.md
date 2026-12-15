@@ -163,19 +163,19 @@ const sock = makeWASocket({
 
 الهوية كتتحدد بـ `browser` وكتقرر شنو واتساب كيسمح ليك:
 
-| الهوية | الكود | شنو كتفتح |
-|---|---|---|
-| Chrome (افتراضي) | `Browsers.ubuntu('Chrome')` | الربط بكود، ردود MEX بـ JSON |
-| WhatsApp العادي | `Browsers.android('13')` | هوية أندرويد عادية، قنوات (Argo)، تفاعلات ستوري |
-| WhatsApp Business (SMBA) | `Browsers.android('14')` | هوية Business، كتالوج ومنتجات |
+| شنو كتفتح | الكود | الهوية |
+|:---:|:---:|:---:|
+| الربط بكود، ردود MEX بـ JSON | `Browsers.ubuntu('Chrome')` | Chrome (افتراضي) |
+| هوية أندرويد عادية، قنوات (Argo)، تفاعلات ستوري | `Browsers.android('13')` | WhatsApp العادي |
+| هوية Business، كتالوج ومنتجات | `Browsers.android('14')` | WhatsApp Business (SMBA) |
 
-**WhatsApp العادي**
+&#x200F;**WhatsApp العادي**
 
 ```js
 const sock = makeWASocket({ auth: state, browser: Browsers.android('13') })
 ```
 
-**WhatsApp Business أي SMBA**
+&#x200F;**WhatsApp Business أي SMBA**
 
 ```js
 const sockBiz = makeWASocket({ auth: state, browser: Browsers.android('14') })
