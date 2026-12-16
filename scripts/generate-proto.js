@@ -1,0 +1,26 @@
+/*
+ * Adapted for mbaileys (single WAProto/WAProto.proto, package proto) from
+ * innovatorssoft/Baileys scripts/ (https://github.com/innovatorssoft/Baileys).
+ * Copyright 2026 Innovatorssoft. Licensed under the Apache License, Version 2.0;
+ * see scripts/LICENSE. Modifications: merge all extracted modules into one
+ * proto file without cross-package qualification, WA_PROTO_OUTPUT_DIR dry-run
+ * override, ESM generation to WAProto/index.js + index.d.ts.
+ */
+const { execSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+const PROTO_DIR = process.env.WA_PROTO_OUTPUT_DIR ? path.resolve(process.env.WA_PROTO_OUTPUT_DIR) : path.resolve(__dirname, '..', 'WAProto');
+const protoFile = path.join(PROTO_DIR, 'WAProto.proto');
+if (!fs.existsSync(protoFile)) { console.error('WAProto.proto not found'); process.exit(1); }
+
+// Clean (same passes as upstream generate-proto.js)
+let content = fs.readFileSync(protoFile, 'utf8');
+content = /syntax\s*=/.test(content) ? content.replace(/syntax\s*=\s*"[^"]+"/i, 'syntax = "proto3";') : `syntax = "proto3";\n${content}`;
+content = content.replace(/;;+/g, ';').replace(/\brequired\s+/g, 'optional ');
+fs.writeFileSync(protoFile, content, 'utf8');
+
+// Generate ESM static module + declarations (mbaileys WAProto/index.js layout)
+execSync(`npx pbjs -t static-module -w es6 -o "${path.join(PROTO_DIR, 'index.js')}" "${protoFile}"`, { stdio: 'inherit' });
+execSync(`npx pbts -o "${path.join(PROTO_DIR, 'index.d.ts')}" "${path.join(PROTO_DIR, 'index.js')}"`, { stdio: 'inherit' });
+console.log('DONE.');

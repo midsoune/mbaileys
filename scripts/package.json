@@ -1,0 +1,20 @@
+{
+  "name": "mbaileys-wa-proto-scripts",
+  "version": "1.0.0",
+  "description": "Extract WhatsApp Web protobuf definitions into WAProto/WAProto.proto (adapted from innovatorssoft/Baileys, Apache-2.0)",
+  "private": true,
+  "scripts": {
+    "build": "npm run fetch && npm run generate",
+    "fetch": "node index.js",
+    "generate": "node generate-proto.js"
+  },
+  "dependencies": {
+    "long": "latest",
+    "protobufjs": "latest"
+  },
+  "devDependencies": {
+    "acorn": "latest",
+    "acorn-walk": "latest",
+    "protobufjs-cli": "latest"
+  }
+}
