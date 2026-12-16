@@ -1,0 +1,63 @@
+name: Update WAProto
+
+on:
+  schedule:
+    - cron: '10 1 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-proto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Install script dependencies
+        working-directory: scripts
+        run: npm install
+
+      - name: Update WAProto.proto
+        id: wa_proto_info
+        working-directory: scripts
+        run: |
+          node index.js > wa-logs.txt
+          WA_VERSION=$(perl -n -e'/Current version\: (.+)/ && print $1' wa-logs.txt)
+          WA_JS_URL=$(perl -n -e'/Found source JS URL\: (.+)/ && print $1' wa-logs.txt)
+          test -n "$WA_VERSION"
+          echo "wa_version=$WA_VERSION" >> "$GITHUB_OUTPUT"
+          echo "wa_js_url=$WA_JS_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Generate JS and TypeScript declarations
+        working-directory: scripts
+        run: node generate-proto.js
+
+      - name: Update baileys-version.json
+        run: |
+          WA_VERSION="${{ steps.wa_proto_info.outputs.wa_version }}"
+          WA_NUMBERS=$(echo "$WA_VERSION" | sed "s/\./, /g")
+          printf '{\n\t"version": [%s]\n}\n' "$WA_NUMBERS" > lib/Defaults/baileys-version.json
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore: updated proto/version to v${{ steps.wa_proto_info.outputs.wa_version }}'
+          title: 'Whatsapp v${{ steps.wa_proto_info.outputs.wa_version }} proto/version change'
+          branch: 'update-proto/stable'
+          delete-branch: true
+          body: |
+            Automated changes
+            Found source JS URL: ${{ steps.wa_proto_info.outputs.wa_js_url }}
+            Current version: v${{ steps.wa_proto_info.outputs.wa_version }}
+          add-paths: |
+            WAProto/**
+            lib/Defaults/baileys-version.json
