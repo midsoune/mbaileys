@@ -21,6 +21,17 @@ content = content.replace(/;;+/g, ';').replace(/\brequired\s+/g, 'optional ');
 fs.writeFileSync(protoFile, content, 'utf8');
 
 // Generate ESM static module + declarations (mbaileys WAProto/index.js layout)
-execSync(`npx pbjs -t static-module -w es6 -o "${path.join(PROTO_DIR, 'index.js')}" "${protoFile}"`, { stdio: 'inherit' });
-execSync(`npx pbts -o "${path.join(PROTO_DIR, 'index.d.ts')}" "${path.join(PROTO_DIR, 'index.js')}"`, { stdio: 'inherit' });
+// Two passes: commented build feeds pbts (types live in JSDoc), final index.js
+// is --no-beautify --no-comments (~10.2MB vs ~17.6MB; push/API size limits)
+const idx = path.join(PROTO_DIR, 'index.js');
+const tmpIdx = path.join(PROTO_DIR, '.index-commented.tmp.js');
+execSync(`npx pbjs -t static-module -w es6 --no-beautify -o "${tmpIdx}" "${protoFile}"`, { stdio: 'inherit' });
+execSync(`npx pbts -o "${path.join(PROTO_DIR, 'index.d.ts')}" "${tmpIdx}"`, { stdio: 'inherit' });
+fs.unlinkSync(tmpIdx);
+execSync(`npx pbjs -t static-module -w es6 --no-beautify --no-comments -o "${idx}" "${protoFile}"`, { stdio: 'inherit' });
+// protobufjs 7 pbjs emits extensionless namespace import; ESM needs .js, and
+// namespace import breaks on CJS protobufjs 7 (hosting) — default import works on 7 and 8
+fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8')
+  .replace('protobufjs/minimal"', 'protobufjs/minimal.js"')
+  .replace('import * as $protobuf from', 'import $protobuf from'));
 console.log('DONE.');
