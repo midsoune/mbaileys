@@ -34,4 +34,7 @@ execSync(`npx pbjs -t static-module -w es6 --no-beautify --no-comments -o "${idx
 fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8')
   .replace('protobufjs/minimal"', 'protobufjs/minimal.js"')
   .replace('import * as $protobuf from', 'import $protobuf from'));
+// Strip comments/whitespace + shorten local names (~9.7MB -> ~4.9MB);
+// property names untouched so lib/ access keeps working
+execSync(`node "${path.join(__dirname, 'minify-proto.js')}" "${idx}"`, { stdio: 'inherit' });
 console.log('DONE.');
