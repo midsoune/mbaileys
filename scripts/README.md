@@ -12,7 +12,9 @@ does not touch `baileys-version.json`.
 
 ## Attribution
 
-Adapted from the `scripts/`, licensed under the Apache License, Version
+Adapted from the `scripts/` directory of
+[innovatorssoft/Baileys](https://github.com/innovatorssoft/Baileys)
+(Copyright 2026 Innovatorssoft), licensed under the Apache License, Version
 2.0 — see `LICENSE` in this directory. Modifications for mbaileys: all
 extracted modules are merged into one proto file without cross-package
 qualification, types already in the repo proto that the web bootstrap no
