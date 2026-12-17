@@ -1320,12 +1320,13 @@ const status = await sock.sendMessage('status@broadcast', {
 
 </div>
 
-**Advanced Chat Privacy (limit sharing: كيحبس export وحفظ الميديا وMeta AI فشات واحد)**
+**Advanced Chat Privacy (limit sharing: كيحبس export وحفظ الميديا وMeta AI فشات واحد) — فالكروبات غير الإطفاء خدام من الجهاز المرتبط، التشغيل خاصو الهاتف الأساسي (السيرفر كيرجع 426)**
 
 <div dir="ltr">
 
 ```js
-await sock.setAdvancedChatPrivacy(jid, true)
+await sock.setAdvancedChatPrivacy(jid, true) // 1:1 chat
+await sock.setAdvancedChatPrivacy(groupJid, false) // group: only turning off
 const { enabled } = await sock.getAdvancedChatPrivacy(jid)
 sock.ev.on('advanced-chat-privacy.update', (update) => {})
 ```
