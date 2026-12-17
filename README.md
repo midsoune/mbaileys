@@ -906,13 +906,31 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList })
 ```
 
-**ستوري Close Friends 💜 (رقمك كيتزاد بوحدو من creds.me)**
+**تسجيل لائحة Close Friends 💜 (أرقام ولا JIDs، كيتنقاو بوحدهم)**
 
 ```js
-await sock.sendMessage('status@broadcast', {
+await sock.setStatusPrivacy({
+    name: 'Close friends',
+    emoji: '💜',
+    list: ['2126...', '2127...@s.whatsapp.net']
+})
+
+const closeFriends = await sock.getCloseFriends()
+```
+
+**ستوري Close Friends بلا statusJidList (اللائحة المسجلة ورقمك كيتزادو بوحدهم)**
+
+```js
+const status = await sock.sendMessage('status@broadcast', {
     text: 'Close friends only',
     closeFriends: true
-}, { statusJidList: [jid1, jid2] })
+})
+```
+
+**حذف ستوريك (الجمهور لي تصيفطات ليه كيتفكر بوحدو)**
+
+```js
+await sock.deleteStatus(status.key.id)
 ```
 
 **تفاعل مع ستوري**
