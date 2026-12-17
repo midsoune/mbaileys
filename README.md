@@ -906,6 +906,15 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList })
 ```
 
+**ستوري Close Friends 💜 (رقمك كيتزاد بوحدو من creds.me)**
+
+```js
+await sock.sendMessage('status@broadcast', {
+    text: 'Close friends only',
+    closeFriends: true
+}, { statusJidList: [jid1, jid2] })
+```
+
 **تفاعل مع ستوري**
 
 ```js
