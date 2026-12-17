@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 <div align="center">
 
 # Mbaileys
@@ -30,17 +32,27 @@
 
 التثبيت من npm:
 
+<div dir="ltr">
+
 ```bash
 npm install mbaileys
 ```
 
+</div>
+
 أو التثبيت من GitHub:
+
+<div dir="ltr">
 
 ```bash
 npm install github:midsoune/mbaileys
 ```
 
+</div>
+
 أو زيدها فـ `package.json` ديال المشروع ومن بعد `npm install`:
+
+<div dir="ltr">
 
 ```json
 {
@@ -50,7 +62,11 @@ npm install github:midsoune/mbaileys
 }
 ```
 
+</div>
+
 أصغر مثال اتصال:
+
+<div dir="ltr">
 
 ```js
 const { default: makeWASocket, useMultiFileAuthState } = require('baileys')
@@ -71,6 +87,8 @@ async function start() {
 }
 start()
 ```
+
+</div>
 
 ---
 
@@ -96,16 +114,24 @@ start()
 
 **مجلد الجلسة**
 
+<div dir="ltr">
+
 ```js
 const { state, saveCreds } = await useMultiFileAuthState('auth')
 const sock = makeWASocket({ auth: state })
 ```
 
+</div>
+
 **ضروري: حفظ الاعتماد عند كل تحديث**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('creds.update', saveCreds)
 ```
+
+</div>
 
 ### الربط بـ QR
 
@@ -114,6 +140,8 @@ sock.ev.on('creds.update', saveCreds)
 ### الربط بكود (Pairing Code)
 
 > ⚠️ كود الربط كيخدم غير بهوية **Chrome**. بهوية أندرويد الطلب كيترفض. اربط بـ Chrome أول مرة، ومن بعد بدّل الهوية عند إعادة الاتصال.
+
+<div dir="ltr">
 
 ```js
 const { Browsers } = require('baileys')
@@ -124,7 +152,11 @@ if (!sock.authState.creds.registered) {
 }
 ```
 
+</div>
+
 ### إعادة الاتصال
+
+<div dir="ltr">
 
 ```js
 const { DisconnectReason } = require('baileys')
@@ -141,6 +173,8 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 })
 ```
 
+</div>
+
 - **428**: انقطاع مؤقت (شبكة/خادم) — عاود الاتصال بنفس الجلسة.
 - **401 loggedOut**: الجهاز تحيّد من الهاتف — مسح الجلسة واربط من جديد.
 - ما تخدمش **نفس الجلسة فجوج بلايص** فنفس الوقت: غادي يطيحو بجوج.
@@ -149,6 +183,8 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 
 **نفس الـ object يتعاود فكل إعادة اتصال**
 
+<div dir="ltr">
+
 ```js
 const groupReconnectScope = {}
 const sock = makeWASocket({
@@ -156,6 +192,8 @@ const sock = makeWASocket({
   recentMessageCache: { groupReconnectScope }
 })
 ```
+
+</div>
 
 ---
 
@@ -171,15 +209,23 @@ const sock = makeWASocket({
 
 &#x200F;**WhatsApp العادي**
 
+<div dir="ltr">
+
 ```js
 const sock = makeWASocket({ auth: state, browser: Browsers.android('13') })
 ```
 
+</div>
+
 &#x200F;**WhatsApp Business أي SMBA**
+
+<div dir="ltr">
 
 ```js
 const sockBiz = makeWASocket({ auth: state, browser: Browsers.android('14') })
 ```
+
+</div>
 
 - **الربط الأول** دائماً بـ Chrome (الكود)، من بعد بدّل لأندرويد عند إعادة الاتصال — الجلسة نفسها.
 - فهوية أندرويد ردود MEX كتجي **Argo ثنائية**؛ المكتبة كتفكها داخلياً للقنوات (بيانات/مشتركين/اشتراكات).
@@ -196,13 +242,19 @@ const sockBiz = makeWASocket({ auth: state, browser: Browsers.android('14') })
 
 **نص**
 
+<div dir="ltr">
+
 ```js
 await sock.sendMessage(jid, {
     text: 'Hello'
 })
 ```
 
+</div>
+
 **رد باقتباس**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -210,7 +262,11 @@ await sock.sendMessage(jid, {
 }, { quoted: msg })
 ```
 
+</div>
+
 **نص بمنشن**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -219,7 +275,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **منشن الكل فالمجموعة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(groupJid, {
@@ -228,9 +288,13 @@ await sock.sendMessage(groupJid, {
 })
 ```
 
+</div>
+
 ### ميديا
 
 **صورة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -239,7 +303,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **فيديو**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -248,7 +316,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **GIF**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -257,7 +329,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **صوت**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -266,7 +342,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **رسالة صوتية**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -275,7 +355,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **مستند**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -285,7 +369,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **ملصق**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -293,7 +381,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **مشاهدة مرة وحدة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -302,9 +394,13 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 ### موقع وجهة اتصال
 
 **موقع**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -317,7 +413,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **جهة اتصال**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -331,9 +431,13 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 ### استطلاع
 
 **استطلاع**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -345,7 +449,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **استطلاع بصور**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -359,9 +467,13 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 ### تفاعل، تعديل، حذف، تحويل
 
 **تفاعل**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -369,7 +481,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **تعديل رسالة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -378,7 +494,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **حذف عند الجميع**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -386,7 +506,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **تحويل رسالة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -394,11 +518,15 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 ### تثبيت واحتفاظ واختفاء
 
 المدد بالثواني: `86400` نهار، `604800` سيمانة، `2592000` شهر. `0` كيعني إيقاف الاختفاء.
 
 **تثبيت رسالة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -406,7 +534,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **احتفاظ برسالة فالمحادثة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -414,7 +546,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **تفعيل اختفاء الرسائل فالمحادثة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -422,7 +558,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **رسالة بمدة اختفاء**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -430,9 +570,13 @@ await sock.sendMessage(jid, {
 }, { ephemeralExpiration: 86400 })
 ```
 
+</div>
+
 ### حدث ودعوة مجموعة وألبوم
 
 **حدث**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -444,7 +588,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **دعوة مجموعة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -458,7 +606,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **ألبوم صور وفيديوهات**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -469,9 +621,13 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 ### أزرار تفاعلية
 
 **زر نسخ**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -482,7 +638,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **أزرار رابط واتصال ورد سريع**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -513,7 +673,11 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 **قائمة خيارات**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -528,11 +692,15 @@ await sock.sendMessage(jid, {
 })
 ```
 
+</div>
+
 > الأزرار كتظهر **عمودية** فأندرويد؛ الأفقية ما مدعوماش من واتساب نفسه.
 
 ### جدولة
 
 **رسالة مجدولة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(jid, {
@@ -540,61 +708,95 @@ await sock.sendMessage(jid, {
 }, { scheduleAt: Date.now() + 3600_000 })
 ```
 
+</div>
+
 ---
 
 ## جلب جميع أنواع المعلومات
 
 **واش الرقم عندو واتساب؟**
 
+<div dir="ltr">
+
 ```js
 const [res] = await sock.onWhatsApp('212600000000')
 console.log(res?.exists, res?.jid)
 ```
 
+</div>
+
 **صورة البروفايل ('image' أو 'preview') والحالة (About)**
+
+<div dir="ltr">
 
 ```js
 const pic = await sock.profilePictureUrl(jid, 'image')
 const about = await sock.fetchStatus(jid)
 ```
 
+</div>
+
 **مجموعاتي كاملة ببياناتها**
+
+<div dir="ltr">
 
 ```js
 const groups = await sock.groupFetchAllParticipating()
 ```
 
+</div>
+
 **بيانات مجموعة وحدة (الاسم، الوصف، المشاركين، المشرفين)**
+
+<div dir="ltr">
 
 ```js
 const meta = await sock.groupMetadata(groupJid)
 ```
 
+</div>
+
 **تاريخ رسائل محادثة**
+
+<div dir="ltr">
 
 ```js
 const history = await sock.fetchMessageHistory(50, msg.key, msg.messageTimestamp)
 ```
 
+</div>
+
 **قائمة المحظورين وإعدادات الخصوصية الحالية**
+
+<div dir="ltr">
 
 ```js
 const blocked = await sock.fetchBlocklist()
 const privacy = await sock.fetchPrivacySettings()
 ```
 
+</div>
+
 **بروفايل وكتالوج Business**
+
+<div dir="ltr">
 
 ```js
 const biz = await sock.getBusinessProfile(jid)
 const catalog = await sock.getCatalog({ jid })
 ```
 
+</div>
+
 **حضور (متصل/يكتب) — الاشتراك ثم حدث presence.update**
+
+<div dir="ltr">
 
 ```js
 await sock.presenceSubscribe(jid)
 ```
+
+</div>
 
 المحادثات وجهات الاتصال كيوصلو بالأحداث عند المزامنة: `chats.upsert`، `contacts.upsert`، `messaging-history.set` (انظر [الأحداث](#الأحداث-events)).
 
@@ -608,55 +810,89 @@ await sock.presenceSubscribe(jid)
 
 **آخر ظهور**
 
+<div dir="ltr">
+
 ```js
 await sock.updateLastSeenPrivacy('contacts')
 ```
 
+</div>
+
 **صورة البروفايل**
+
+<div dir="ltr">
 
 ```js
 await sock.updateProfilePicturePrivacy('all')
 ```
 
+</div>
+
 **الستوري**
+
+<div dir="ltr">
 
 ```js
 await sock.updateStatusPrivacy('contacts')
 ```
 
+</div>
+
 **التيك الأزرق: 'all' أو 'none'**
+
+<div dir="ltr">
 
 ```js
 await sock.updateReadReceiptsPrivacy('all')
 ```
 
+</div>
+
 **شكون يزيدك للمجموعات**
+
+<div dir="ltr">
 
 ```js
 await sock.updateGroupsAddPrivacy('contacts')
 ```
 
+</div>
+
 **الظهور متصل: 'all' أو 'match_last_seen'**
+
+<div dir="ltr">
 
 ```js
 await sock.updateOnlinePrivacy('match_last_seen')
 ```
 
+</div>
+
 **شكون يتصل بيك**
+
+<div dir="ltr">
 
 ```js
 await sock.updateCallPrivacy('all')
 ```
 
+</div>
+
 **شكون يصيفط ليك رسائل**
+
+<div dir="ltr">
 
 ```js
 await sock.updateMessagesPrivacy('all')
 ```
 
+</div>
+
 ### البروفايل
 
 **الاسم**
+
+<div dir="ltr">
 
 ```js
 await sock.updateProfileName('New name')
@@ -665,7 +901,11 @@ await sock.updateProfileName('New name')
 await sock.updateProfileStatus('My about text')
 ```
 
+</div>
+
 **صورة البروفايل**
+
+<div dir="ltr">
 
 ```js
 await sock.updateProfilePicture(
@@ -674,29 +914,45 @@ await sock.updateProfilePicture(
 )
 ```
 
+</div>
+
 **حذف صورة البروفايل**
+
+<div dir="ltr">
 
 ```js
 await sock.removeProfilePicture(sock.user.id)
 ```
 
+</div>
+
 ### الحظر والاختفاء الافتراضي
 
 **حظر: 'block'، وفك الحظر: 'unblock'**
+
+<div dir="ltr">
 
 ```js
 await sock.updateBlockStatus(jid, 'block')
 ```
 
+</div>
+
 **اختفاء افتراضي، 0 = إيقاف**
+
+<div dir="ltr">
 
 ```js
 await sock.updateDefaultDisappearingMode(86400)
 ```
 
+</div>
+
 ### المحادثة: كتم، أرشفة، تثبيت، قراءة
 
 **كتم 8 ساعات، null = إلغاء**
+
+<div dir="ltr">
 
 ```js
 await sock.chatModify({
@@ -704,7 +960,11 @@ await sock.chatModify({
 }, jid)
 ```
 
+</div>
+
 **أرشفة**
+
+<div dir="ltr">
 
 ```js
 await sock.chatModify({
@@ -713,13 +973,21 @@ await sock.chatModify({
 }, jid)
 ```
 
+</div>
+
 **تثبيت المحادثة**
+
+<div dir="ltr">
 
 ```js
 await sock.chatModify({ pin: true }, jid)
 ```
 
+</div>
+
 **تعليم كمقروءة**
+
+<div dir="ltr">
 
 ```js
 await sock.chatModify({
@@ -728,17 +996,27 @@ await sock.chatModify({
 }, jid)
 ```
 
+</div>
+
 **تيك أزرق لرسائل محددة**
+
+<div dir="ltr">
 
 ```js
 await sock.readMessages([msg.key])
 ```
 
+</div>
+
 **«يكتب…» — القيم: available / composing / recording / paused**
+
+<div dir="ltr">
 
 ```js
 await sock.sendPresenceUpdate('composing', jid)
 ```
+
+</div>
 
 ---
 
@@ -746,13 +1024,19 @@ await sock.sendPresenceUpdate('composing', jid)
 
 **إنشاء ومتابعة**
 
+<div dir="ltr">
+
 ```js
 const channel = await sock.newsletterCreate('Channel name', 'Description')
 await sock.newsletterFollow(channelJid)
 await sock.newsletterUnfollow(channelJid)
 ```
 
+</div>
+
 **معلومات ومشتركين (Argo مفكوك فهوية أندرويد)**
+
+<div dir="ltr">
 
 ```js
 const info = await sock.newsletterMetadata('jid', channelJid)
@@ -760,7 +1044,11 @@ const subs = await sock.newsletterSubscribers(channelJid)
 const mine = await sock.newsletterFetchAllParticipating()
 ```
 
+</div>
+
 **منشور نصي فقناة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage(channelJid, {
@@ -768,13 +1056,21 @@ await sock.sendMessage(channelJid, {
 })
 ```
 
+</div>
+
 **تفاعل مع منشور قناة**
+
+<div dir="ltr">
 
 ```js
 await sock.newsletterReactMessage(channelJid, serverId, '🔥')
 ```
 
+</div>
+
 **إدارة**
+
+<div dir="ltr">
 
 ```js
 await sock.newsletterUpdateName(channelJid, 'New name')
@@ -784,11 +1080,15 @@ await sock.newsletterMute(channelJid)
 await sock.newsletterDelete(channelJid)
 ```
 
+</div>
+
 ---
 
 ## المجموعات
 
 **إنشاء مجموعة**
+
+<div dir="ltr">
 
 ```js
 const group = await sock.groupCreate(
@@ -797,20 +1097,32 @@ const group = await sock.groupCreate(
 )
 ```
 
+</div>
+
 **إدارة المشاركين**
+
+<div dir="ltr">
 
 ```js
 // add / remove / promote / demote
 await sock.groupParticipantsUpdate(groupJid, [jid], 'add')
 ```
 
+</div>
+
 **مغادرة المجموعة**
+
+<div dir="ltr">
 
 ```js
 await sock.groupLeave(groupJid)
 ```
 
+</div>
+
 **رابط الدعوة**
+
+<div dir="ltr">
 
 ```js
 const code = await sock.groupInviteCode(groupJid)
@@ -818,19 +1130,31 @@ await sock.groupRevokeInvite(groupJid)
 await sock.groupAcceptInvite(code)
 ```
 
+</div>
+
 **اسم المجموعة**
+
+<div dir="ltr">
 
 ```js
 await sock.groupUpdateSubject(groupJid, 'New name')
 ```
 
+</div>
+
 **وصف المجموعة**
+
+<div dir="ltr">
 
 ```js
 await sock.groupUpdateDescription(groupJid, 'New description')
 ```
 
+</div>
+
 **إعدادات المجموعة**
+
+<div dir="ltr">
 
 ```js
 // announcement / not_announcement
@@ -838,26 +1162,42 @@ await sock.groupUpdateDescription(groupJid, 'New description')
 await sock.groupSettingUpdate(groupJid, 'announcement')
 ```
 
+</div>
+
 **اختفاء الرسائل، 0 = إيقاف**
+
+<div dir="ltr">
 
 ```js
 await sock.groupToggleEphemeral(groupJid, 86400)
 ```
 
+</div>
+
 **موافقة المشرف على الانضمام**
+
+<div dir="ltr">
 
 ```js
 await sock.groupJoinApprovalMode(groupJid, 'on')
 ```
 
+</div>
+
 **طلبات الانضمام**
+
+<div dir="ltr">
 
 ```js
 const requests =
     await sock.groupRequestParticipantsList(groupJid)
 ```
 
+</div>
+
 **قبول طلب: 'approve'، رفض: 'reject'**
+
+<div dir="ltr">
 
 ```js
 await sock.groupRequestParticipantsUpdate(
@@ -865,11 +1205,15 @@ await sock.groupRequestParticipantsUpdate(
 )
 ```
 
+</div>
+
 ---
 
 ## المكالمات
 
 **رفض مكالمة واردة (من حدث call)**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('call', async ([call]) => {
@@ -877,11 +1221,17 @@ sock.ev.on('call', async ([call]) => {
 })
 ```
 
+</div>
+
 **رابط مكالمة صوتية أو 'video'**
+
+<div dir="ltr">
 
 ```js
 const link = await sock.createCallLink('audio')
 ```
+
+</div>
 
 > ⚠️ الصوت فالمكالمات الصادرة ما خدامش من هاد المكتبة بوحدها (خاص محرك VoIP خارجي). الرفض والروابط خدامين.
 
@@ -891,13 +1241,19 @@ const link = await sock.createCallLink('audio')
 
 **ستوري نص لجمهور محدد**
 
+<div dir="ltr">
+
 ```js
 await sock.sendMessage('status@broadcast', {
     text: 'Status text'
 }, { statusJidList: [jid1, jid2] })
 ```
 
+</div>
+
 **ستوري صورة**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage('status@broadcast', {
@@ -906,7 +1262,11 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList })
 ```
 
+</div>
+
 **تسجيل لائحة Close Friends 💜 (أرقام ولا JIDs، كيتنقاو بوحدهم)**
+
+<div dir="ltr">
 
 ```js
 await sock.setStatusPrivacy({
@@ -918,7 +1278,11 @@ await sock.setStatusPrivacy({
 const closeFriends = await sock.getCloseFriends()
 ```
 
+</div>
+
 **ستوري Close Friends بلا statusJidList (اللائحة المسجلة ورقمك كيتزادو بوحدهم)**
+
+<div dir="ltr">
 
 ```js
 const status = await sock.sendMessage('status@broadcast', {
@@ -927,13 +1291,21 @@ const status = await sock.sendMessage('status@broadcast', {
 })
 ```
 
+</div>
+
 **حذف ستوريك (الجمهور لي تصيفطات ليه كيتفكر بوحدو)**
+
+<div dir="ltr">
 
 ```js
 await sock.deleteStatus(status.key.id)
 ```
 
+</div>
+
 **تفاعل مع ستوري**
+
+<div dir="ltr">
 
 ```js
 await sock.sendMessage('status@broadcast', {
@@ -941,11 +1313,15 @@ await sock.sendMessage('status@broadcast', {
 }, { statusJidList: [authorJid] })
 ```
 
+</div>
+
 ---
 
 ## التسميات (Labels)
 
 **إنشاء تسمية**
+
+<div dir="ltr">
 
 ```js
 await sock.addLabel(jid, {
@@ -954,29 +1330,47 @@ await sock.addLabel(jid, {
 })
 ```
 
+</div>
+
 **ربط تسمية بمحادثة**
+
+<div dir="ltr">
 
 ```js
 await sock.addChatLabel(jid, labelId)
 ```
 
+</div>
+
 **فك تسمية من محادثة**
+
+<div dir="ltr">
 
 ```js
 await sock.removeChatLabel(jid, labelId)
 ```
 
+</div>
+
 **تسمية رسالة**
+
+<div dir="ltr">
 
 ```js
 await sock.addMessageLabel(jid, msgId, labelId)
 ```
 
+</div>
+
 **فك تسمية من رسالة**
+
+<div dir="ltr">
 
 ```js
 await sock.removeMessageLabel(jid, msgId, labelId)
 ```
+
+</div>
 
 ---
 
@@ -986,212 +1380,354 @@ await sock.removeMessageLabel(jid, msgId, labelId)
 
 **كايجيب حالة الاتصال: QR، فتح، إغلاق وسبب الانقطاع**
 
+<div dir="ltr">
+
 ```js
 sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات الاعتماد، خاص تحفظها بـ saveCreds**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('creds.update', saveCreds)
 ```
 
+</div>
+
 **كايجيب رسائل واردة/صادرة جديدة، ومنها الستوريات (remoteJid هو status@broadcast)**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.upsert', ({ messages, type }) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات رسائل: تيكات، تعديل، حالة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.update', (updates) => {})
 ```
 
+</div>
+
 **كايجيب حذف رسائل عند الجميع**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.delete', ({ keys }) => {})
 ```
 
+</div>
+
 **كايجيب تفاعلات على الرسائل**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.reaction', (reactions) => {})
 ```
 
+</div>
+
 **كايجيب تحديث ميديا رسالة (رابط تحميل جديد)**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.media-update', (updates) => {})
 ```
 
+</div>
+
 **كايجيب إيصالات ما تعرفاتش رسالتها**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.unknown-receipt', (receipt) => {})
 ```
 
+</div>
+
 **كايجيب رسالة من محادثة وهمية/غير معروفة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messages.fake-chat', (msg) => {})
 ```
 
+</div>
+
 **كايجيب إيصالات قراءة/استلام من المشاركين**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('message-receipt.update', (receipts) => {})
 ```
 
+</div>
+
 **كايجيب تاريخ المزامنة الأول: محادثات، جهات اتصال، رسائل، ستوريات**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('messaging-history.set', ({ chats, contacts, messages, isLatest }) => {})
 ```
 
+</div>
+
 **كايجيب محادثات جديدة عند المزامنة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('chats.upsert', (chats) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات محادثات: كتم، أرشفة، تثبيت، غير مقروء**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('chats.update', (updates) => {})
 ```
 
+</div>
+
 **كايجيب حذف محادثات**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('chats.delete', (jids) => {})
 ```
 
+</div>
+
 **كايجيب جهات اتصال جديدة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('contacts.upsert', (contacts) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات جهات اتصال: الاسم، الصورة، الحالة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('contacts.update', (updates) => {})
 ```
 
+</div>
+
 **كايجيب مجموعات جديدة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('groups.upsert', (groups) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات مجموعات: الاسم، الوصف، الإعدادات**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('groups.update', (updates) => {})
 ```
 
+</div>
+
 **كايجيب تغييرات مشاركي مجموعة: إضافة/حذف/ترقية/تنزيل/تغيير رقم**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('group-participants.update', ({ id, participants, action }) => {})
 ```
 
+</div>
+
 **كايجيب طلبات انضمام لمجموعة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('group.join-request', (request) => {})
 ```
 
+</div>
+
 **كايجيب تحديث وسم عضو فمجموعة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('group.member-tag.update', (update) => {})
 ```
 
+</div>
+
 **كايجيب حضور: متصل، يكتب، يسجل**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('presence.update', ({ id, presences }) => {})
 ```
 
+</div>
+
 **كايجيب مكالمات واردة وحالتها**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('call', (calls) => {})
 ```
 
+</div>
+
 **كايجيب إنشاء/تعديل/حذف تسمية**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('labels.edit', (label) => {})
 ```
 
+</div>
+
 **كايجيب ربط/فك تسمية بمحادثة أو رسالة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('labels.association', (association) => {})
 ```
 
+</div>
+
 **كايجيب تفاعلات على منشورات قناة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('newsletter.reaction', (reaction) => {})
 ```
 
+</div>
+
 **كايجيب عدد مشاهدات منشور قناة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('newsletter.view', (view) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات حية من قناة: منشورات جديدة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('newsletter.live-update', (update) => {})
 ```
 
+</div>
+
 **كايجيب تغييرات مشتركي/مشرفي قناة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('newsletter-participants.update', (update) => {})
 ```
 
+</div>
+
 **كايجيب تغييرات إعدادات قناة**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('newsletter-settings.update', (update) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات قائمة الحظر**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('blocklist.update', ({ blocklist, type }) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات إعدادات الحساب من app-state**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('settings.update', (settings) => {})
 ```
 
+</div>
+
 **كايجيب تحديثات مشاركة الموقع/الحدود**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('limit-sharing.update', (update) => {})
 ```
 
+</div>
+
 **كايجيب تقييد الحساب من واتساب**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('account.restricted', (info) => {})
 ```
 
+</div>
+
 **كايجيب تغيير مالك مجتمع**
+
+<div dir="ltr">
 
 ```js
 sock.ev.on('community-owner.update', (update) => {})
 ```
 
+</div>
+
 ---
+
+</div>
