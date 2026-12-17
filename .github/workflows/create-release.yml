@@ -1,0 +1,46 @@
+name: Create Release v7.4.10
+on:
+  push:
+    paths: ['.github/workflows/create-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > /tmp/notes.md <<'EOF'
+          ## Close Friends 💜
+
+          - Publish Close Friends status with the official format: `closeFriends: true` (CUSTOM_LIST, purple ring), no manual `statusJidList` needed.
+          - Manage the list from code: `sock.setStatusPrivacy({ name, emoji, list })`, `setCloseFriends` / `getCloseFriends`.
+          - Sender JID is auto-added from `creds.me`.
+          - `sock.deleteStatus(id)` deletes for the original audience (cached, survives restart).
+
+          ```js
+          await sock.setStatusPrivacy({ name: 'Close friends', emoji: '💜', list: ['212637350161'] })
+          await sock.sendMessage('status@broadcast', { text: '💜', closeFriends: true })
+          ```
+
+          ## App-state
+
+          - Generic `appStateAction` event: no app-state action is silently lost anymore.
+          - Structured handlers: favorites, status mute, chat lock, hide locked chats, notes, recent emoji, favorite/recent stickers, call log, and more.
+          - Builders verified live: `setFavorites`, `muteStatus`, `lockChat`, `hideLockedChats`, `timeFormat24h`, `privateProcessing`, `usernameChatStartMode` (LID/PN).
+          - `getAppStateSnapshot()` reads any collection without touching stored versions.
+          - Fixed `regular_low` resync stuck on unknown REMOVE (409 conflicts).
+
+          ## Fixes
+
+          - cstoken/nctSalt, peer messages no longer wrapped in deviceSentMessage, sticker pack download fixed.
+          - Removed unused `lodash` and `fflate` dependencies.
+          - README: Arabic prose RTL, code blocks LTR.
+
+          npm: `mbaileys@7.4.8` · GitHub Packages: `@midsoune/mbaileys@7.4.10`
+          EOF
+          gh release create v7.4.10 --title "mbaileys v7.4.10 — Close Friends & app-state" --notes-file /tmp/notes.md --latest || gh release edit v7.4.10 --title "mbaileys v7.4.10 — Close Friends & app-state" --notes-file /tmp/notes.md --latest
