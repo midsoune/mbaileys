@@ -1,0 +1,48 @@
+name: Publish to GitHub Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish as @midsoune/mbaileys"
+        required: true
+        default: "7.4.10"
+  push:
+    branches: [main]
+    paths: [".github/workflows/publish-github-packages.yml"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'midsoune/mbaileys'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: "@midsoune"
+      - name: Prepare scoped package
+        env:
+          VERSION: ${{ inputs.version || '7.4.10' }}
+        run: |
+          rm -f lib/B.tar.gz
+          node -e "
+            const fs = require('fs');
+            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            p.name = '@midsoune/mbaileys';
+            p.version = process.env.VERSION;
+            p.homepage = 'https://github.com/midsoune/mbaileys';
+            p.repository = { type: 'git', url: 'https://github.com/midsoune/mbaileys.git' };
+            p.publishConfig = { registry: 'https://npm.pkg.github.com' };
+            fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+            console.log(p.name + '@' + p.version);
+          "
+      - name: Publish
+        run: npm publish --registry https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
