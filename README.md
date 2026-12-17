@@ -998,6 +998,19 @@ await sock.chatModify({
 
 </div>
 
+**ملاحظة على المحادثة (chat note) — الإنشاء كيرجع noteId، والحذف بنفس الـid**
+
+<div dir="ltr">
+
+```js
+const noteId = await sock.setChatNote(jid, 'Follow up next week')
+await sock.setChatNote(jid, 'Edited note', noteId)
+await sock.deleteChatNote(jid, noteId)
+// incoming: chats.update { id: jid, noteId, note } (note = null on delete)
+```
+
+</div>
+
 **تيك أزرق لرسائل محددة**
 
 <div dir="ltr">
@@ -1064,6 +1077,20 @@ await sock.sendMessage(channelJid, {
 
 ```js
 await sock.newsletterReactMessage(channelJid, serverId, '🔥')
+```
+
+</div>
+
+**إحصائيات القناة والمنشورات (Insights)**
+
+<div dir="ltr">
+
+```js
+const insights = await sock.newsletterInsights(channelJid, { count: 20 })
+// { name, subscribers, role, posts: [{ server_id, views, reactions, reactionTotal, forwards, stars }], totals }
+const post = await sock.newsletterPostInsights(channelJid, serverId)
+// { server_id, views, reactions, reactionTotal, forwards, stars }
+const analytics = await sock.newsletterAdminInsights(channelJid)
 ```
 
 </div>
@@ -1289,6 +1316,18 @@ const status = await sock.sendMessage('status@broadcast', {
     text: 'Close friends only',
     closeFriends: true
 })
+```
+
+</div>
+
+**Advanced Chat Privacy (limit sharing: كيحبس export وحفظ الميديا وMeta AI فشات واحد)**
+
+<div dir="ltr">
+
+```js
+await sock.setAdvancedChatPrivacy(jid, true)
+const { enabled } = await sock.getAdvancedChatPrivacy(jid)
+sock.ev.on('advanced-chat-privacy.update', (update) => {})
 ```
 
 </div>

@@ -27,6 +27,13 @@ export interface NewsletterMetadata {
     viewer_metadata: { mute: string; view_role: string };
 }
 
+export interface NewsletterPostInsights {
+    server_id?: string; views?: number;
+    reactions: Array<{ count: number; code: string }>;
+    reactionTotal: number;
+    /** undefined when the server does not report it (unknown, not 0). */
+    forwards?: number; stars?: number;
+}
 export type NewsletterReactionMode = 'ALL' | 'BASIC' | 'NONE';
 export type NewsletterUserSettingType =
     | 'FOLLOWER_NOTIFICATIONS' | 'ADMIN_NOTIFICATIONS'
@@ -60,12 +67,15 @@ export interface NewsletterSocket {
     newsletterDelete(jid: string): Promise<RawMexPayload>;
     newsletterReactMessage(jid: string, serverId: string | number, reaction?: string): Promise<void>;
     newsletterFetchMessages(type: 'jid' | 'invite', key: string, count?: number, after?: string | number): Promise<Array<{
-        server_id?: string; views: number;
-        reactions: Array<{ count: number; code: string }>; message?: unknown;
+        server_id?: string; views?: number;
+        reactions: Array<{ count: number; code: string }>;
+        /** undefined when the server does not report it (unknown, not 0). */
+        forwards?: number; stars?: number; message?: unknown;
     }>>;
     newsletterFetchUpdates(jid: string, count?: number, after?: string | number, since?: number): Promise<Array<{
-        server_id?: string; views: number;
+        server_id?: string; views?: number;
         reactions: Array<{ count: number; code: string }>;
+        forwards?: number; stars?: number;
     }>>;
     subscribeNewsletterUpdates(jid: string): Promise<{ duration: number } | null>;
     newsletterSubscribed(options?: { fetchStatusMetadata?: boolean; fetchWamoSub?: boolean }): Promise<unknown[]>;
@@ -108,6 +118,17 @@ export interface NewsletterSocket {
     newsletterAcceptAdminInvite(jid: string, userJid?: string | Record<string, unknown>, variables?: Record<string, unknown>): Promise<RawMexPayload>;
     newsletterPendingAdminInvites(jid: string, variables?: Record<string, unknown>): Promise<Record<string, unknown>>;
     newsletterAdminInsights(jid: string, variables?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    newsletterPostInsights(jid: string, serverId: string | number, options?: { count?: number; since?: number }): Promise<NewsletterPostInsights & { id: string }>;
+    newsletterInsights(jid: string, options?: {
+        count?: number; after?: string | number; since?: number;
+        role?: 'GUEST' | 'FOLLOWER' | 'ADMIN' | 'OWNER';
+        adminInsights?: boolean; adminInsightsVariables?: Record<string, unknown>;
+    }): Promise<{
+        id: string; name: string; subscribers?: number; role?: string;
+        posts: NewsletterPostInsights[];
+        totals: { posts: number; views: number; reactions: number; forwards: number; stars: number };
+        adminInsights?: Record<string, unknown>; adminInsightsError?: string;
+    }>;
     newsletterSimilar(jid: string, variables?: Record<string, unknown>): Promise<Record<string, unknown>>;
     newsletterQuestionResponseState(jid: string, serverId: string | number, variables?: Record<string, unknown>): Promise<RawMexPayload>;
     newsletterEnforcements(jid: string, variables?: Record<string, unknown>): Promise<Record<string, unknown>>;
