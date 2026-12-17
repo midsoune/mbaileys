@@ -33,8 +33,9 @@
     "lint:fix": "yarn lint --fix",
     "preinstall": "node engine-requirements.js",
     "release": "release-it",
-    "test": "jest",
-    "update:version": "node scripts/update-version.js"
+    "test": "node scripts/check-token-dictionary.js && jest",
+    "update:version": "node scripts/update-version.js",
+    "check:tokens": "node scripts/check-token-dictionary.js"
   },
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
