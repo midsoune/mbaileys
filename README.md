@@ -123,6 +123,19 @@ const sock = makeWASocket({ auth: state })
 
 </div>
 
+**الجلسة فـ SQLite (بديل المجلد، كيخدم فـ Termux بلا بناء)**
+
+<div dir="ltr">
+
+```js
+const { useSqliteAuthState } = require('baileys')
+
+const { state, saveCreds } = useSqliteAuthState('auth.db')
+const sock = makeWASocket({ auth: state })
+```
+
+</div>
+
 **ضروري: حفظ الاعتماد عند كل تحديث**
 
 <div dir="ltr">
