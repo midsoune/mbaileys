@@ -1304,6 +1304,26 @@ await sock.sendMessage('status@broadcast', {
 
 </div>
 
+**ستوري بموسيقى (الصوت خاصو يتخلط فتراك الفيديو؛ الستيكر غير تعريف بالأغنية، وتقدر تدير صورة ألبوم من عندك)**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage('status@broadcast', {
+    video: fs.readFileSync('status-with-audio.mp4'),
+    statusMusic: {
+        songId: '27528021283461513',
+        musicContentMediaId: '1890829848757869',
+        title: 'ROUTINE',
+        author: 'Stormy, MC PH',
+        artwork: fs.readFileSync('album.jpg'), // or { url }
+        overlapDurationInMs: 15000
+    }
+}, { statusJidList })
+```
+
+</div>
+
 **تسجيل لائحة Close Friends 💜 (أرقام ولا JIDs، كيتنقاو بوحدهم)**
 
 <div dir="ltr">
