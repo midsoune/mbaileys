@@ -1083,6 +1083,19 @@ await sock.removeProfilePicture(sock.user.id)
 
 </div>
 
+**صورة الغلاف (Business فقط)**
+
+<div dir="ltr">
+
+```js
+const fbid = await sock.updateCoverPhoto(fs.readFileSync('cover.jpg'))
+// or: await sock.updateCoverPhoto({ url: 'https://example.com/cover.jpg' })
+
+await sock.removeCoverPhoto(fbid)
+```
+
+</div>
+
 ### الحظر والاختفاء الافتراضي
 
 **حظر: 'block'، وفك الحظر: 'unblock'**
