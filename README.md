@@ -446,9 +446,9 @@ await sock.sendMessage(jid, {
 
 </div>
 
-### استطلاع
+### استطلاع (Poll)
 
-**استطلاع**
+**إنشاء استطلاع**
 
 <div dir="ltr">
 
@@ -464,6 +464,53 @@ await sock.sendMessage(jid, {
 
 </div>
 
+الخيارات كاملة:
+
+| الخيار | المعنى |
+|---|---|
+| `name` | سؤال الاستطلاع (حتى `question`/`text` مقبولين) |
+| `values` | الخيارات، جوج على الأقل وبلا تكرار (حتى `options` مقبولة) |
+| `selectableCount` | شحال يقدر يختار: `1` واحد، `0` الكل (الافتراضي) |
+| `hideParticipantName: true` | إخفاء أسماء المصوتين |
+| `allowAdd: true` | السماح للآخرين بإضافة خيارات |
+| `endTime` | وقت الانتهاء، epoch بالثواني |
+| `toAnnouncementGroup: true` | استطلاع مجموعة إعلانات المجتمع |
+| `messageSecret` | سر التشفير يدوياً، 32 بايت (الافتراضي عشوائي) |
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    poll: {
+        name: '1+6',
+        values: ['5', '8'],
+        selectableCount: 1,
+        hideParticipantName: true,
+        allowAdd: true,
+        endTime: Math.floor(Date.now() / 1000) + 86400
+    }
+})
+```
+
+</div>
+
+**كويز (جواب صحيح واحد)**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    poll: {
+        name: 'Capital of Morocco?',
+        values: ['Rabat', 'Casablanca'],
+        pollType: 1,
+        correctAnswer: 'Rabat'
+    }
+})
+```
+
+</div>
+
 **استطلاع بصور**
 
 <div dir="ltr">
@@ -473,9 +520,106 @@ await sock.sendMessage(jid, {
     photoPoll: {
         name: 'Choose one',
         values: [
-            { name: 'Option A', image: { url } },
-            { name: 'Option B', image: { url } }
-        ]
+            { name: 'Option A', image: { url: 'https://example.com/a.jpg' } },
+            { name: 'Option B', image: { url: 'https://example.com/b.jpg' } }
+        ],
+        selectableCount: 1
+    }
+})
+```
+
+</div>
+
+**التصويت على استطلاع**
+
+خاص `getMessage` يكون مضبوط فالاتصال باش يجيب رسالة الاستطلاع الأصلية، ولا مرّرها بنفسك فـ`pollMessage`. التصويت الخاوي `votes: []` كيحيد صوتك.
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    pollUpdate: {
+        pollCreationMessageKey: pollMsg.key,
+        votes: ['Option A']
+    }
+})
+```
+
+</div>
+
+**إضافة خيار لاستطلاع**
+
+كيخدم غير إلا كان الاستطلاع تخلق بـ`allowAdd: true`. إلا ما كانتش مفعّلة، كيترفض قبل الإرسال بخطأ 400 بدل ما السيرفر يقبل والهاتف يتجاهل بصمت.
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    addPollOption: { key: pollMsg.key, optionName: 'Option C' }
+})
+```
+
+</div>
+
+باش تعرف واش مفعّلة فاستطلاع وصلك، قرا `allowAddOption` من الرسالة:
+
+<div dir="ltr">
+
+```js
+const poll = msg.message.pollCreationMessageV6
+    || msg.message.pollCreationMessageV5
+    || msg.message.pollCreationMessageV4
+    || msg.message.pollCreationMessageV3
+    || msg.message.pollCreationMessageV2
+    || msg.message.pollCreationMessage
+const canAdd = poll?.allowAddOption === true
+```
+
+</div>
+
+**استقبال الأصوات**
+
+الأصوات كتفك تلقائياً وكتوصل فـ`messages.update` مع `pollUpdates`، و`selectedOptions` فيها أسماء الخيارات المختارة:
+
+<div dir="ltr">
+
+```js
+sock.ev.on('messages.update', updates => {
+    for (const { key, update } of updates) {
+        for (const pollUpdate of update.pollUpdates || []) {
+            console.log(key.id, pollUpdate.vote.selectedOptions)
+        }
+    }
+})
+```
+
+</div>
+
+**تجميع النتائج**
+
+<div dir="ltr">
+
+```js
+const { getAggregateVotesInPollMessage } = require('mbaileys')
+
+const results = getAggregateVotesInPollMessage(
+    { message: pollMsg.message, pollUpdates },
+    sock.user.id
+)
+// [{ name: 'Option A', voters: ['2126...@s.whatsapp.net'] }, ...]
+```
+
+</div>
+
+**إرسال نتيجة جاهزة**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    pollResult: {
+        name: 'Which do you prefer?',
+        values: [['Option A', 5], ['Option B', 2]]
     }
 })
 ```
