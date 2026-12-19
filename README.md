@@ -948,6 +948,15 @@ const blocked = await sock.fetchBlocklist()
 const privacy = await sock.fetchPrivacySettings()
 ```
 
+**واش هاد الشخص بلوكاني؟ (فحص صامت، بلا ما يتصيفط ميساج)**
+
+<div dir="ltr">
+
+```js
+const blockedMe = await sock.isBlocked(jid)
+// true = likely blocked, false = not indicated, null = inconclusive
+```
+
 </div>
 
 **بروفايل وكتالوج Business**
