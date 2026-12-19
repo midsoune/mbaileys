@@ -747,6 +747,22 @@ await sock.sendMessage(jid, {
 
 </div>
 
+**الجواب على حدث (RSVP)**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    eventResponse: {
+        eventCreationMessageKey: eventMsg.key,
+        response: 'going', // 'going' | 'not_going' | 'maybe'
+        eventMessage: eventMsg // or configure getMessage
+    }
+})
+```
+
+</div>
+
 **دعوة مجموعة**
 
 <div dir="ltr">
@@ -971,6 +987,30 @@ await sock.presenceSubscribe(jid)
 
 ```js
 await sock.updateLastSeenPrivacy('contacts')
+```
+
+</div>
+
+**أي إعداد خصوصية بدالة وحدة**
+
+<div dir="ltr">
+
+```js
+await sock.updatePrivacySetting('lastSeen', 'contacts')
+// names: messages, call, lastSeen, online, profilePicture, status, readReceipts, groupsAdd
+// 'defense' may be primary-device only
+```
+
+</div>
+
+**تحويل الرقم/JID/LID لبعضياتهم**
+
+<div dir="ltr">
+
+```js
+const pair = await sock.resolveJid('212600000000')
+// { jid: '212600000000@s.whatsapp.net', lid: '123456789@lid' }
+const pairs = await sock.resolveJids(['212600000000@s.whatsapp.net', '123456789@lid'])
 ```
 
 </div>
