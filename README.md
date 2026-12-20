@@ -216,16 +216,15 @@ const sock = makeWASocket({
 
 | شنو كتفتح | الكود | الهوية |
 |:---:|:---:|:---:|
-| الربط بكود، ردود MEX بـ JSON | `Browsers.ubuntu('Chrome')` | Chrome (افتراضي) |
-| هوية أندرويد عادية، قنوات (Argo)، تفاعلات ستوري | `Browsers.android('13')` | WhatsApp العادي |
-| هوية Business، كتالوج ومنتجات | `Browsers.android('14')` | WhatsApp Business (SMBA) |
+| الربط بكود، ردود MEX بـ JSON | `browser: 'chrome'` | Chrome |
+| هوية أندرويد، قنوات (Argo)، تفاعلات ستوري، كتالوج Business | `browser: 'android'` | Android (افتراضي) |
 
 &#x200F;**WhatsApp العادي**
 
 <div dir="ltr">
 
 ```js
-const sock = makeWASocket({ auth: state, browser: Browsers.android('13') })
+const sock = makeWASocket({ auth: state, browser: 'android' })
 ```
 
 </div>
@@ -235,14 +234,14 @@ const sock = makeWASocket({ auth: state, browser: Browsers.android('13') })
 <div dir="ltr">
 
 ```js
-const sockBiz = makeWASocket({ auth: state, browser: Browsers.android('14') })
+const sockBiz = makeWASocket({ auth: state, browser: 'android' })
 ```
 
 </div>
 
 - **الربط الأول** دائماً بـ Chrome (الكود)، من بعد بدّل لأندرويد عند إعادة الاتصال — الجلسة نفسها.
 - فهوية أندرويد ردود MEX كتجي **Argo ثنائية**؛ المكتبة كتفكها داخلياً للقنوات (بيانات/مشتركين/اشتراكات).
-- `Browsers.android('14')` كتعني **SMBA** أي WhatsApp Business، و`'13'` كتعني WhatsApp العادي.
+- `browser: 'android'` كيتبع `creds.platform`: ‏`smba` كيتصل **Business**، و`android` كيتصل بالعادي. الربط الأول ديما Chrome تلقائياً.
 - الكتالوج والمنتجات خاصهم حساب **Business** حقيقي؛ بحساب عادي الطلبات كترجع خاوية أو خطأ.
 
 ---
