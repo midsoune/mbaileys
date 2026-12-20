@@ -5932,6 +5932,9 @@ export namespace proto {
         /** BotMetadata promptTemplateMetadata */
         promptTemplateMetadata?: (proto.IBotPromptTemplateMetadata|null);
 
+        /** BotMetadata streamPhase */
+        streamPhase?: (proto.BotMetadata.StreamPhase|null);
+
         /** BotMetadata internalMetadata */
         internalMetadata?: (Uint8Array|null);
     }
@@ -6083,6 +6086,9 @@ export namespace proto {
         /** BotMetadata promptTemplateMetadata. */
         public promptTemplateMetadata?: (proto.IBotPromptTemplateMetadata|null);
 
+        /** BotMetadata streamPhase. */
+        public streamPhase?: (proto.BotMetadata.StreamPhase|null);
+
         /** BotMetadata internalMetadata. */
         public internalMetadata?: (Uint8Array|null);
 
@@ -6224,6 +6230,9 @@ export namespace proto {
         /** BotMetadata _promptTemplateMetadata. */
         public _promptTemplateMetadata?: "promptTemplateMetadata";
 
+        /** BotMetadata _streamPhase. */
+        public _streamPhase?: "streamPhase";
+
         /** BotMetadata _internalMetadata. */
         public _internalMetadata?: "internalMetadata";
 
@@ -6303,6 +6312,17 @@ export namespace proto {
          * @returns The default type url
          */
         public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    namespace BotMetadata {
+
+        /** StreamPhase enum. */
+        enum StreamPhase {
+            UNSPECIFIED = 0,
+            FIRST = 1,
+            INNER = 2,
+            LAST = 3
+        }
     }
 
     /** Properties of a BotPromptTemplateMetadata. */
@@ -9921,7 +9941,9 @@ export namespace proto {
             AI_RICH_RESPONSE_READ_ALOUD_ACTION_TRAY_ENABLED = 96,
             RICH_RESPONSE_SIDE_BY_SIDE_PARALLEL_STREAMING = 97,
             AI_MUSE_WALLET_SETUP_UR_ENABLED = 98,
-            AI_MUSE_WALLET_SETUP_ADD_CARD_ENABLED = 99
+            AI_MUSE_WALLET_SETUP_ADD_CARD_ENABLED = 99,
+            AI_MUSE_CONNECTOR_RECONNECT_CARD_ENABLED = 100,
+            HATCH_SECURE_CREDENTIAL_PROVIDERS_ENABLED = 101
         }
     }
 
@@ -29903,6 +29925,9 @@ export namespace proto {
 
         /** Message audioStickerPackMessage */
         audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
+
+        /** Message upiQrImageMessage */
+        upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
     }
 
     /** Represents a Message. */
@@ -30277,6 +30302,9 @@ export namespace proto {
         /** Message audioStickerPackMessage. */
         public audioStickerPackMessage?: (proto.Message.IFutureProofMessage|null);
 
+        /** Message upiQrImageMessage. */
+        public upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
+
         /** Message _conversation. */
         public _conversation?: "conversation";
 
@@ -30639,6 +30667,9 @@ export namespace proto {
 
         /** Message _audioStickerPackMessage. */
         public _audioStickerPackMessage?: "audioStickerPackMessage";
+
+        /** Message _upiQrImageMessage. */
+        public _upiQrImageMessage?: "upiQrImageMessage";
 
         /**
          * Creates a new Message instance using the specified properties.
@@ -33890,6 +33921,9 @@ export namespace proto {
 
             /** ChatModeFutureProof chatMode */
             chatMode?: (proto.Message.ChatModeFutureProof.ChatMode|null);
+
+            /** ChatModeFutureProof internalPilot */
+            internalPilot?: (proto.Message.ChatModeFutureProof.IInternalPilotTrigger|null);
         }
 
         /** Represents a ChatModeFutureProof. */
@@ -33904,8 +33938,14 @@ export namespace proto {
             /** ChatModeFutureProof chatMode. */
             public chatMode?: (proto.Message.ChatModeFutureProof.ChatMode|null);
 
+            /** ChatModeFutureProof internalPilot. */
+            public internalPilot?: (proto.Message.ChatModeFutureProof.IInternalPilotTrigger|null);
+
             /** ChatModeFutureProof _chatMode. */
             public _chatMode?: "chatMode";
+
+            /** ChatModeFutureProof trigger. */
+            public trigger?: "internalPilot";
 
             /**
              * Creates a new ChatModeFutureProof instance using the specified properties.
@@ -33992,6 +34032,97 @@ export namespace proto {
                 NOTIFIED = 0,
                 READ_ONLY = 1,
                 BLOCKED = 2
+            }
+
+            /** Properties of an InternalPilotTrigger. */
+            interface IInternalPilotTrigger {
+            }
+
+            /** Represents an InternalPilotTrigger. */
+            class InternalPilotTrigger implements IInternalPilotTrigger {
+
+                /**
+                 * Constructs a new InternalPilotTrigger.
+                 * @param [p] Properties to set
+                 */
+                constructor(p?: proto.Message.ChatModeFutureProof.IInternalPilotTrigger);
+
+                /**
+                 * Creates a new InternalPilotTrigger instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns InternalPilotTrigger instance
+                 */
+                public static create(properties?: proto.Message.ChatModeFutureProof.IInternalPilotTrigger): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+
+                /**
+                 * Encodes the specified InternalPilotTrigger message. Does not implicitly {@link proto.Message.ChatModeFutureProof.InternalPilotTrigger.verify|verify} messages.
+                 * @param m InternalPilotTrigger message or plain object to encode
+                 * @param [w] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(m: proto.Message.ChatModeFutureProof.IInternalPilotTrigger, w?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified InternalPilotTrigger message, length delimited. Does not implicitly {@link proto.Message.ChatModeFutureProof.InternalPilotTrigger.verify|verify} messages.
+                 * @param message InternalPilotTrigger message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: proto.Message.ChatModeFutureProof.IInternalPilotTrigger, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an InternalPilotTrigger message from the specified reader or buffer.
+                 * @param r Reader or buffer to decode from
+                 * @param [l] Message length if known beforehand
+                 * @returns InternalPilotTrigger
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+
+                /**
+                 * Decodes an InternalPilotTrigger message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns InternalPilotTrigger
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+
+                /**
+                 * Verifies an InternalPilotTrigger message.
+                 * @param m Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(m: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an InternalPilotTrigger message from a plain object. Also converts values to their respective internal types.
+                 * @param d Plain object
+                 * @returns InternalPilotTrigger
+                 */
+                public static fromObject(d: { [k: string]: any }): proto.Message.ChatModeFutureProof.InternalPilotTrigger;
+
+                /**
+                 * Creates a plain object from an InternalPilotTrigger message. Also converts values to other types if specified.
+                 * @param m InternalPilotTrigger
+                 * @param [o] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(m: proto.Message.ChatModeFutureProof.InternalPilotTrigger, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this InternalPilotTrigger to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for InternalPilotTrigger
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
             }
         }
 
@@ -56478,6 +56609,115 @@ export namespace proto {
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
 
+        /** Properties of an UpiQrImageMessage. */
+        interface IUpiQrImageMessage {
+
+            /** UpiQrImageMessage imageMessage */
+            imageMessage?: (proto.Message.IImageMessage|null);
+
+            /** UpiQrImageMessage isPaymentRequest */
+            isPaymentRequest?: (boolean|null);
+        }
+
+        /** Represents an UpiQrImageMessage. */
+        class UpiQrImageMessage implements IUpiQrImageMessage {
+
+            /**
+             * Constructs a new UpiQrImageMessage.
+             * @param [p] Properties to set
+             */
+            constructor(p?: proto.Message.IUpiQrImageMessage);
+
+            /** UpiQrImageMessage imageMessage. */
+            public imageMessage?: (proto.Message.IImageMessage|null);
+
+            /** UpiQrImageMessage isPaymentRequest. */
+            public isPaymentRequest?: (boolean|null);
+
+            /** UpiQrImageMessage _imageMessage. */
+            public _imageMessage?: "imageMessage";
+
+            /** UpiQrImageMessage _isPaymentRequest. */
+            public _isPaymentRequest?: "isPaymentRequest";
+
+            /**
+             * Creates a new UpiQrImageMessage instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns UpiQrImageMessage instance
+             */
+            public static create(properties?: proto.Message.IUpiQrImageMessage): proto.Message.UpiQrImageMessage;
+
+            /**
+             * Encodes the specified UpiQrImageMessage message. Does not implicitly {@link proto.Message.UpiQrImageMessage.verify|verify} messages.
+             * @param m UpiQrImageMessage message or plain object to encode
+             * @param [w] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(m: proto.Message.IUpiQrImageMessage, w?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified UpiQrImageMessage message, length delimited. Does not implicitly {@link proto.Message.UpiQrImageMessage.verify|verify} messages.
+             * @param message UpiQrImageMessage message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: proto.Message.IUpiQrImageMessage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes an UpiQrImageMessage message from the specified reader or buffer.
+             * @param r Reader or buffer to decode from
+             * @param [l] Message length if known beforehand
+             * @returns UpiQrImageMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.UpiQrImageMessage;
+
+            /**
+             * Decodes an UpiQrImageMessage message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns UpiQrImageMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.Message.UpiQrImageMessage;
+
+            /**
+             * Verifies an UpiQrImageMessage message.
+             * @param m Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(m: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates an UpiQrImageMessage message from a plain object. Also converts values to their respective internal types.
+             * @param d Plain object
+             * @returns UpiQrImageMessage
+             */
+            public static fromObject(d: { [k: string]: any }): proto.Message.UpiQrImageMessage;
+
+            /**
+             * Creates a plain object from an UpiQrImageMessage message. Also converts values to other types if specified.
+             * @param m UpiQrImageMessage
+             * @param [o] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(m: proto.Message.UpiQrImageMessage, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this UpiQrImageMessage to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for UpiQrImageMessage
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
         /** Properties of a VideoEndCard. */
         interface IVideoEndCard {
 
@@ -64325,6 +64565,9 @@ export namespace proto {
 
         /** SyncActionValue channelsFolderChatPreferenceAction */
         channelsFolderChatPreferenceAction?: (proto.SyncActionValue.IChannelsFolderChatPreferenceAction|null);
+
+        /** SyncActionValue labelScheduleAction */
+        labelScheduleAction?: (proto.SyncActionValue.ILabelScheduleAction|null);
     }
 
     /** Represents a SyncActionValue. */
@@ -64621,6 +64864,9 @@ export namespace proto {
         /** SyncActionValue channelsFolderChatPreferenceAction. */
         public channelsFolderChatPreferenceAction?: (proto.SyncActionValue.IChannelsFolderChatPreferenceAction|null);
 
+        /** SyncActionValue labelScheduleAction. */
+        public labelScheduleAction?: (proto.SyncActionValue.ILabelScheduleAction|null);
+
         /** SyncActionValue _timestamp. */
         public _timestamp?: "timestamp";
 
@@ -64905,6 +65151,9 @@ export namespace proto {
 
         /** SyncActionValue _channelsFolderChatPreferenceAction. */
         public _channelsFolderChatPreferenceAction?: "channelsFolderChatPreferenceAction";
+
+        /** SyncActionValue _labelScheduleAction. */
+        public _labelScheduleAction?: "labelScheduleAction";
 
         /**
          * Creates a new SyncActionValue instance using the specified properties.
@@ -70230,6 +70479,269 @@ export namespace proto {
              * @returns The default type url
              */
             public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a LabelScheduleAction. */
+        interface ILabelScheduleAction {
+
+            /** LabelScheduleAction notificationScheduleEnabled */
+            notificationScheduleEnabled?: (boolean|null);
+
+            /** LabelScheduleAction windows */
+            windows?: (proto.SyncActionValue.LabelScheduleAction.IScheduleWindow[]|null);
+
+            /** LabelScheduleAction muteOutside */
+            muteOutside?: (boolean|null);
+
+            /** LabelScheduleAction hideOutside */
+            hideOutside?: (boolean|null);
+
+            /** LabelScheduleAction unmutedUntilMs */
+            unmutedUntilMs?: (number|Long|null);
+
+            /** LabelScheduleAction unhiddenUntilMs */
+            unhiddenUntilMs?: (number|Long|null);
+        }
+
+        /** Represents a LabelScheduleAction. */
+        class LabelScheduleAction implements ILabelScheduleAction {
+
+            /**
+             * Constructs a new LabelScheduleAction.
+             * @param [p] Properties to set
+             */
+            constructor(p?: proto.SyncActionValue.ILabelScheduleAction);
+
+            /** LabelScheduleAction notificationScheduleEnabled. */
+            public notificationScheduleEnabled?: (boolean|null);
+
+            /** LabelScheduleAction windows. */
+            public windows: proto.SyncActionValue.LabelScheduleAction.IScheduleWindow[];
+
+            /** LabelScheduleAction muteOutside. */
+            public muteOutside?: (boolean|null);
+
+            /** LabelScheduleAction hideOutside. */
+            public hideOutside?: (boolean|null);
+
+            /** LabelScheduleAction unmutedUntilMs. */
+            public unmutedUntilMs?: (number|Long|null);
+
+            /** LabelScheduleAction unhiddenUntilMs. */
+            public unhiddenUntilMs?: (number|Long|null);
+
+            /** LabelScheduleAction _notificationScheduleEnabled. */
+            public _notificationScheduleEnabled?: "notificationScheduleEnabled";
+
+            /** LabelScheduleAction _muteOutside. */
+            public _muteOutside?: "muteOutside";
+
+            /** LabelScheduleAction _hideOutside. */
+            public _hideOutside?: "hideOutside";
+
+            /** LabelScheduleAction _unmutedUntilMs. */
+            public _unmutedUntilMs?: "unmutedUntilMs";
+
+            /** LabelScheduleAction _unhiddenUntilMs. */
+            public _unhiddenUntilMs?: "unhiddenUntilMs";
+
+            /**
+             * Creates a new LabelScheduleAction instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns LabelScheduleAction instance
+             */
+            public static create(properties?: proto.SyncActionValue.ILabelScheduleAction): proto.SyncActionValue.LabelScheduleAction;
+
+            /**
+             * Encodes the specified LabelScheduleAction message. Does not implicitly {@link proto.SyncActionValue.LabelScheduleAction.verify|verify} messages.
+             * @param m LabelScheduleAction message or plain object to encode
+             * @param [w] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(m: proto.SyncActionValue.ILabelScheduleAction, w?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified LabelScheduleAction message, length delimited. Does not implicitly {@link proto.SyncActionValue.LabelScheduleAction.verify|verify} messages.
+             * @param message LabelScheduleAction message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: proto.SyncActionValue.ILabelScheduleAction, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a LabelScheduleAction message from the specified reader or buffer.
+             * @param r Reader or buffer to decode from
+             * @param [l] Message length if known beforehand
+             * @returns LabelScheduleAction
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SyncActionValue.LabelScheduleAction;
+
+            /**
+             * Decodes a LabelScheduleAction message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns LabelScheduleAction
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.SyncActionValue.LabelScheduleAction;
+
+            /**
+             * Verifies a LabelScheduleAction message.
+             * @param m Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(m: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a LabelScheduleAction message from a plain object. Also converts values to their respective internal types.
+             * @param d Plain object
+             * @returns LabelScheduleAction
+             */
+            public static fromObject(d: { [k: string]: any }): proto.SyncActionValue.LabelScheduleAction;
+
+            /**
+             * Creates a plain object from a LabelScheduleAction message. Also converts values to other types if specified.
+             * @param m LabelScheduleAction
+             * @param [o] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(m: proto.SyncActionValue.LabelScheduleAction, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this LabelScheduleAction to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for LabelScheduleAction
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        namespace LabelScheduleAction {
+
+            /** Properties of a ScheduleWindow. */
+            interface IScheduleWindow {
+
+                /** ScheduleWindow days */
+                days?: (number|null);
+
+                /** ScheduleWindow startMinutes */
+                startMinutes?: (number|null);
+
+                /** ScheduleWindow endMinutes */
+                endMinutes?: (number|null);
+            }
+
+            /** Represents a ScheduleWindow. */
+            class ScheduleWindow implements IScheduleWindow {
+
+                /**
+                 * Constructs a new ScheduleWindow.
+                 * @param [p] Properties to set
+                 */
+                constructor(p?: proto.SyncActionValue.LabelScheduleAction.IScheduleWindow);
+
+                /** ScheduleWindow days. */
+                public days?: (number|null);
+
+                /** ScheduleWindow startMinutes. */
+                public startMinutes?: (number|null);
+
+                /** ScheduleWindow endMinutes. */
+                public endMinutes?: (number|null);
+
+                /** ScheduleWindow _days. */
+                public _days?: "days";
+
+                /** ScheduleWindow _startMinutes. */
+                public _startMinutes?: "startMinutes";
+
+                /** ScheduleWindow _endMinutes. */
+                public _endMinutes?: "endMinutes";
+
+                /**
+                 * Creates a new ScheduleWindow instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ScheduleWindow instance
+                 */
+                public static create(properties?: proto.SyncActionValue.LabelScheduleAction.IScheduleWindow): proto.SyncActionValue.LabelScheduleAction.ScheduleWindow;
+
+                /**
+                 * Encodes the specified ScheduleWindow message. Does not implicitly {@link proto.SyncActionValue.LabelScheduleAction.ScheduleWindow.verify|verify} messages.
+                 * @param m ScheduleWindow message or plain object to encode
+                 * @param [w] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(m: proto.SyncActionValue.LabelScheduleAction.IScheduleWindow, w?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ScheduleWindow message, length delimited. Does not implicitly {@link proto.SyncActionValue.LabelScheduleAction.ScheduleWindow.verify|verify} messages.
+                 * @param message ScheduleWindow message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: proto.SyncActionValue.LabelScheduleAction.IScheduleWindow, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ScheduleWindow message from the specified reader or buffer.
+                 * @param r Reader or buffer to decode from
+                 * @param [l] Message length if known beforehand
+                 * @returns ScheduleWindow
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.SyncActionValue.LabelScheduleAction.ScheduleWindow;
+
+                /**
+                 * Decodes a ScheduleWindow message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ScheduleWindow
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.SyncActionValue.LabelScheduleAction.ScheduleWindow;
+
+                /**
+                 * Verifies a ScheduleWindow message.
+                 * @param m Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(m: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ScheduleWindow message from a plain object. Also converts values to their respective internal types.
+                 * @param d Plain object
+                 * @returns ScheduleWindow
+                 */
+                public static fromObject(d: { [k: string]: any }): proto.SyncActionValue.LabelScheduleAction.ScheduleWindow;
+
+                /**
+                 * Creates a plain object from a ScheduleWindow message. Also converts values to other types if specified.
+                 * @param m ScheduleWindow
+                 * @param [o] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(m: proto.SyncActionValue.LabelScheduleAction.ScheduleWindow, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ScheduleWindow to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ScheduleWindow
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
         }
 
         /** Properties of a LabelSublistAction. */
@@ -77832,6 +78344,7 @@ export namespace proto {
         BUSINESS_FOLDER_CHAT_PREFERENCE_ACTION = 102,
         TEE_CLUSTER_ASSIGNMENT_ACTION = 103,
         CHANNELS_FOLDER_CHAT_PREFERENCE_ACTION = 104,
+        LABEL_SCHEDULE_ACTION = 105,
         SHARE_OWN_PN = 10001,
         BUSINESS_BROADCAST_ACTION = 10002,
         AI_THREAD_DELETE_ACTION = 10003
@@ -87303,6 +87816,655 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
+    /** Properties of a CertChain. */
+    interface ICertChain {
+
+        /** CertChain leaf */
+        leaf?: (proto.CertChain.INoiseCertificate|null);
+
+        /** CertChain intermediate */
+        intermediate?: (proto.CertChain.INoiseCertificate|null);
+    }
+
+    /** Represents a CertChain. */
+    class CertChain implements ICertChain {
+
+        /**
+         * Constructs a new CertChain.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.ICertChain);
+
+        /** CertChain leaf. */
+        public leaf?: (proto.CertChain.INoiseCertificate|null);
+
+        /** CertChain intermediate. */
+        public intermediate?: (proto.CertChain.INoiseCertificate|null);
+
+        /** CertChain _leaf. */
+        public _leaf?: "leaf";
+
+        /** CertChain _intermediate. */
+        public _intermediate?: "intermediate";
+
+        /**
+         * Creates a new CertChain instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns CertChain instance
+         */
+        public static create(properties?: proto.ICertChain): proto.CertChain;
+
+        /**
+         * Encodes the specified CertChain message. Does not implicitly {@link proto.CertChain.verify|verify} messages.
+         * @param m CertChain message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.ICertChain, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified CertChain message, length delimited. Does not implicitly {@link proto.CertChain.verify|verify} messages.
+         * @param message CertChain message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.ICertChain, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a CertChain message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns CertChain
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain;
+
+        /**
+         * Decodes a CertChain message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns CertChain
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain;
+
+        /**
+         * Verifies a CertChain message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a CertChain message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns CertChain
+         */
+        public static fromObject(d: { [k: string]: any }): proto.CertChain;
+
+        /**
+         * Creates a plain object from a CertChain message. Also converts values to other types if specified.
+         * @param m CertChain
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.CertChain, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this CertChain to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for CertChain
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    namespace CertChain {
+
+        /** Properties of a NoiseCertificate. */
+        interface INoiseCertificate {
+
+            /** NoiseCertificate details */
+            details?: (Uint8Array|null);
+
+            /** NoiseCertificate signature */
+            signature?: (Uint8Array|null);
+
+            /** NoiseCertificate altSignature */
+            altSignature?: (Uint8Array|null);
+        }
+
+        /** Represents a NoiseCertificate. */
+        class NoiseCertificate implements INoiseCertificate {
+
+            /**
+             * Constructs a new NoiseCertificate.
+             * @param [p] Properties to set
+             */
+            constructor(p?: proto.CertChain.INoiseCertificate);
+
+            /** NoiseCertificate details. */
+            public details?: (Uint8Array|null);
+
+            /** NoiseCertificate signature. */
+            public signature?: (Uint8Array|null);
+
+            /** NoiseCertificate altSignature. */
+            public altSignature?: (Uint8Array|null);
+
+            /** NoiseCertificate _details. */
+            public _details?: "details";
+
+            /** NoiseCertificate _signature. */
+            public _signature?: "signature";
+
+            /** NoiseCertificate _altSignature. */
+            public _altSignature?: "altSignature";
+
+            /**
+             * Creates a new NoiseCertificate instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns NoiseCertificate instance
+             */
+            public static create(properties?: proto.CertChain.INoiseCertificate): proto.CertChain.NoiseCertificate;
+
+            /**
+             * Encodes the specified NoiseCertificate message. Does not implicitly {@link proto.CertChain.NoiseCertificate.verify|verify} messages.
+             * @param m NoiseCertificate message or plain object to encode
+             * @param [w] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(m: proto.CertChain.INoiseCertificate, w?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified NoiseCertificate message, length delimited. Does not implicitly {@link proto.CertChain.NoiseCertificate.verify|verify} messages.
+             * @param message NoiseCertificate message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: proto.CertChain.INoiseCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a NoiseCertificate message from the specified reader or buffer.
+             * @param r Reader or buffer to decode from
+             * @param [l] Message length if known beforehand
+             * @returns NoiseCertificate
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain.NoiseCertificate;
+
+            /**
+             * Decodes a NoiseCertificate message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns NoiseCertificate
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain.NoiseCertificate;
+
+            /**
+             * Verifies a NoiseCertificate message.
+             * @param m Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(m: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a NoiseCertificate message from a plain object. Also converts values to their respective internal types.
+             * @param d Plain object
+             * @returns NoiseCertificate
+             */
+            public static fromObject(d: { [k: string]: any }): proto.CertChain.NoiseCertificate;
+
+            /**
+             * Creates a plain object from a NoiseCertificate message. Also converts values to other types if specified.
+             * @param m NoiseCertificate
+             * @param [o] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(m: proto.CertChain.NoiseCertificate, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this NoiseCertificate to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for NoiseCertificate
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        namespace NoiseCertificate {
+
+            /** Properties of a Details. */
+            interface IDetails {
+
+                /** Details serial */
+                serial?: (number|null);
+
+                /** Details issuerSerial */
+                issuerSerial?: (number|null);
+
+                /** Details key */
+                key?: (Uint8Array|null);
+
+                /** Details notBefore */
+                notBefore?: (number|Long|null);
+
+                /** Details notAfter */
+                notAfter?: (number|Long|null);
+
+                /** Details altKey */
+                altKey?: (Uint8Array|null);
+
+                /** Details certificateProfile */
+                certificateProfile?: (proto.CertChain.NoiseCertificate.Details.CertificateProfile|null);
+            }
+
+            /** Represents a Details. */
+            class Details implements IDetails {
+
+                /**
+                 * Constructs a new Details.
+                 * @param [p] Properties to set
+                 */
+                constructor(p?: proto.CertChain.NoiseCertificate.IDetails);
+
+                /** Details serial. */
+                public serial?: (number|null);
+
+                /** Details issuerSerial. */
+                public issuerSerial?: (number|null);
+
+                /** Details key. */
+                public key?: (Uint8Array|null);
+
+                /** Details notBefore. */
+                public notBefore?: (number|Long|null);
+
+                /** Details notAfter. */
+                public notAfter?: (number|Long|null);
+
+                /** Details altKey. */
+                public altKey?: (Uint8Array|null);
+
+                /** Details certificateProfile. */
+                public certificateProfile?: (proto.CertChain.NoiseCertificate.Details.CertificateProfile|null);
+
+                /** Details _serial. */
+                public _serial?: "serial";
+
+                /** Details _issuerSerial. */
+                public _issuerSerial?: "issuerSerial";
+
+                /** Details _key. */
+                public _key?: "key";
+
+                /** Details _notBefore. */
+                public _notBefore?: "notBefore";
+
+                /** Details _notAfter. */
+                public _notAfter?: "notAfter";
+
+                /** Details _altKey. */
+                public _altKey?: "altKey";
+
+                /** Details _certificateProfile. */
+                public _certificateProfile?: "certificateProfile";
+
+                /**
+                 * Creates a new Details instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Details instance
+                 */
+                public static create(properties?: proto.CertChain.NoiseCertificate.IDetails): proto.CertChain.NoiseCertificate.Details;
+
+                /**
+                 * Encodes the specified Details message. Does not implicitly {@link proto.CertChain.NoiseCertificate.Details.verify|verify} messages.
+                 * @param m Details message or plain object to encode
+                 * @param [w] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(m: proto.CertChain.NoiseCertificate.IDetails, w?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Details message, length delimited. Does not implicitly {@link proto.CertChain.NoiseCertificate.Details.verify|verify} messages.
+                 * @param message Details message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: proto.CertChain.NoiseCertificate.IDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a Details message from the specified reader or buffer.
+                 * @param r Reader or buffer to decode from
+                 * @param [l] Message length if known beforehand
+                 * @returns Details
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain.NoiseCertificate.Details;
+
+                /**
+                 * Decodes a Details message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Details
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain.NoiseCertificate.Details;
+
+                /**
+                 * Verifies a Details message.
+                 * @param m Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(m: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a Details message from a plain object. Also converts values to their respective internal types.
+                 * @param d Plain object
+                 * @returns Details
+                 */
+                public static fromObject(d: { [k: string]: any }): proto.CertChain.NoiseCertificate.Details;
+
+                /**
+                 * Creates a plain object from a Details message. Also converts values to other types if specified.
+                 * @param m Details
+                 * @param [o] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(m: proto.CertChain.NoiseCertificate.Details, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Details to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Details
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            namespace Details {
+
+                /** CertificateProfile enum. */
+                enum CertificateProfile {
+                    CERTIFICATE_PROFILE_UNSPECIFIED = 0,
+                    XED25519_X25519 = 1,
+                    P_384_X25519_ML_KEM_512 = 2,
+                    RSA_3072_X25519_ML_KEM_512 = 3,
+                    XED25519_ML_DSA_44_X25519_ML_KEM_512 = 4,
+                    XED25519_ML_DSA_65_X25519_ML_KEM_512 = 5,
+                    XED25519_X25519_ML_KEM_512 = 6
+                }
+            }
+        }
+    }
+
+    /** Properties of a NoiseCertificate. */
+    interface INoiseCertificate {
+
+        /** NoiseCertificate details */
+        details?: (Uint8Array|null);
+
+        /** NoiseCertificate signature */
+        signature?: (Uint8Array|null);
+    }
+
+    /** Represents a NoiseCertificate. */
+    class NoiseCertificate implements INoiseCertificate {
+
+        /**
+         * Constructs a new NoiseCertificate.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.INoiseCertificate);
+
+        /** NoiseCertificate details. */
+        public details?: (Uint8Array|null);
+
+        /** NoiseCertificate signature. */
+        public signature?: (Uint8Array|null);
+
+        /** NoiseCertificate _details. */
+        public _details?: "details";
+
+        /** NoiseCertificate _signature. */
+        public _signature?: "signature";
+
+        /**
+         * Creates a new NoiseCertificate instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns NoiseCertificate instance
+         */
+        public static create(properties?: proto.INoiseCertificate): proto.NoiseCertificate;
+
+        /**
+         * Encodes the specified NoiseCertificate message. Does not implicitly {@link proto.NoiseCertificate.verify|verify} messages.
+         * @param m NoiseCertificate message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.INoiseCertificate, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified NoiseCertificate message, length delimited. Does not implicitly {@link proto.NoiseCertificate.verify|verify} messages.
+         * @param message NoiseCertificate message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.INoiseCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a NoiseCertificate message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns NoiseCertificate
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NoiseCertificate;
+
+        /**
+         * Decodes a NoiseCertificate message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns NoiseCertificate
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.NoiseCertificate;
+
+        /**
+         * Verifies a NoiseCertificate message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a NoiseCertificate message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns NoiseCertificate
+         */
+        public static fromObject(d: { [k: string]: any }): proto.NoiseCertificate;
+
+        /**
+         * Creates a plain object from a NoiseCertificate message. Also converts values to other types if specified.
+         * @param m NoiseCertificate
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.NoiseCertificate, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this NoiseCertificate to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for NoiseCertificate
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    namespace NoiseCertificate {
+
+        /** Properties of a Details. */
+        interface IDetails {
+
+            /** Details serial */
+            serial?: (number|null);
+
+            /** Details issuer */
+            issuer?: (string|null);
+
+            /** Details expires */
+            expires?: (number|Long|null);
+
+            /** Details subject */
+            subject?: (string|null);
+
+            /** Details key */
+            key?: (Uint8Array|null);
+        }
+
+        /** Represents a Details. */
+        class Details implements IDetails {
+
+            /**
+             * Constructs a new Details.
+             * @param [p] Properties to set
+             */
+            constructor(p?: proto.NoiseCertificate.IDetails);
+
+            /** Details serial. */
+            public serial?: (number|null);
+
+            /** Details issuer. */
+            public issuer?: (string|null);
+
+            /** Details expires. */
+            public expires?: (number|Long|null);
+
+            /** Details subject. */
+            public subject?: (string|null);
+
+            /** Details key. */
+            public key?: (Uint8Array|null);
+
+            /** Details _serial. */
+            public _serial?: "serial";
+
+            /** Details _issuer. */
+            public _issuer?: "issuer";
+
+            /** Details _expires. */
+            public _expires?: "expires";
+
+            /** Details _subject. */
+            public _subject?: "subject";
+
+            /** Details _key. */
+            public _key?: "key";
+
+            /**
+             * Creates a new Details instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Details instance
+             */
+            public static create(properties?: proto.NoiseCertificate.IDetails): proto.NoiseCertificate.Details;
+
+            /**
+             * Encodes the specified Details message. Does not implicitly {@link proto.NoiseCertificate.Details.verify|verify} messages.
+             * @param m Details message or plain object to encode
+             * @param [w] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(m: proto.NoiseCertificate.IDetails, w?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Details message, length delimited. Does not implicitly {@link proto.NoiseCertificate.Details.verify|verify} messages.
+             * @param message Details message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: proto.NoiseCertificate.IDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Details message from the specified reader or buffer.
+             * @param r Reader or buffer to decode from
+             * @param [l] Message length if known beforehand
+             * @returns Details
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NoiseCertificate.Details;
+
+            /**
+             * Decodes a Details message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Details
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.NoiseCertificate.Details;
+
+            /**
+             * Verifies a Details message.
+             * @param m Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(m: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Details message from a plain object. Also converts values to their respective internal types.
+             * @param d Plain object
+             * @returns Details
+             */
+            public static fromObject(d: { [k: string]: any }): proto.NoiseCertificate.Details;
+
+            /**
+             * Creates a plain object from a Details message. Also converts values to other types if specified.
+             * @param m Details
+             * @param [o] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(m: proto.NoiseCertificate.Details, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Details to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Details
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+    }
+
     /** Properties of a ClientPayload. */
     interface IClientPayload {
 
@@ -89401,6 +90563,9 @@ export namespace proto {
 
             /** ClientHello extendedEphemeral */
             extendedEphemeral?: (Uint8Array|null);
+
+            /** ClientHello serverAuthProfile */
+            serverAuthProfile?: (proto.CertChain.NoiseCertificate.Details.CertificateProfile|null);
         }
 
         /** Represents a ClientHello. */
@@ -89442,6 +90607,9 @@ export namespace proto {
             /** ClientHello extendedEphemeral. */
             public extendedEphemeral?: (Uint8Array|null);
 
+            /** ClientHello serverAuthProfile. */
+            public serverAuthProfile?: (proto.CertChain.NoiseCertificate.Details.CertificateProfile|null);
+
             /** ClientHello _ephemeral. */
             public _ephemeral?: "ephemeral";
 
@@ -89471,6 +90639,9 @@ export namespace proto {
 
             /** ClientHello _extendedEphemeral. */
             public _extendedEphemeral?: "extendedEphemeral";
+
+            /** ClientHello _serverAuthProfile. */
+            public _serverAuthProfile?: "serverAuthProfile";
 
             /**
              * Creates a new ClientHello instance using the specified properties.
@@ -89703,614 +90874,6 @@ export namespace proto {
 
             /**
              * Gets the default type url for ServerHello
-             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-             * @returns The default type url
-             */
-            public static getTypeUrl(typeUrlPrefix?: string): string;
-        }
-    }
-
-    /** Properties of a CertChain. */
-    interface ICertChain {
-
-        /** CertChain leaf */
-        leaf?: (proto.CertChain.INoiseCertificate|null);
-
-        /** CertChain intermediate */
-        intermediate?: (proto.CertChain.INoiseCertificate|null);
-    }
-
-    /** Represents a CertChain. */
-    class CertChain implements ICertChain {
-
-        /**
-         * Constructs a new CertChain.
-         * @param [p] Properties to set
-         */
-        constructor(p?: proto.ICertChain);
-
-        /** CertChain leaf. */
-        public leaf?: (proto.CertChain.INoiseCertificate|null);
-
-        /** CertChain intermediate. */
-        public intermediate?: (proto.CertChain.INoiseCertificate|null);
-
-        /** CertChain _leaf. */
-        public _leaf?: "leaf";
-
-        /** CertChain _intermediate. */
-        public _intermediate?: "intermediate";
-
-        /**
-         * Creates a new CertChain instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns CertChain instance
-         */
-        public static create(properties?: proto.ICertChain): proto.CertChain;
-
-        /**
-         * Encodes the specified CertChain message. Does not implicitly {@link proto.CertChain.verify|verify} messages.
-         * @param m CertChain message or plain object to encode
-         * @param [w] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(m: proto.ICertChain, w?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified CertChain message, length delimited. Does not implicitly {@link proto.CertChain.verify|verify} messages.
-         * @param message CertChain message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.ICertChain, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a CertChain message from the specified reader or buffer.
-         * @param r Reader or buffer to decode from
-         * @param [l] Message length if known beforehand
-         * @returns CertChain
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain;
-
-        /**
-         * Decodes a CertChain message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns CertChain
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain;
-
-        /**
-         * Verifies a CertChain message.
-         * @param m Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(m: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a CertChain message from a plain object. Also converts values to their respective internal types.
-         * @param d Plain object
-         * @returns CertChain
-         */
-        public static fromObject(d: { [k: string]: any }): proto.CertChain;
-
-        /**
-         * Creates a plain object from a CertChain message. Also converts values to other types if specified.
-         * @param m CertChain
-         * @param [o] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(m: proto.CertChain, o?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this CertChain to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for CertChain
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    namespace CertChain {
-
-        /** Properties of a NoiseCertificate. */
-        interface INoiseCertificate {
-
-            /** NoiseCertificate details */
-            details?: (Uint8Array|null);
-
-            /** NoiseCertificate signature */
-            signature?: (Uint8Array|null);
-        }
-
-        /** Represents a NoiseCertificate. */
-        class NoiseCertificate implements INoiseCertificate {
-
-            /**
-             * Constructs a new NoiseCertificate.
-             * @param [p] Properties to set
-             */
-            constructor(p?: proto.CertChain.INoiseCertificate);
-
-            /** NoiseCertificate details. */
-            public details?: (Uint8Array|null);
-
-            /** NoiseCertificate signature. */
-            public signature?: (Uint8Array|null);
-
-            /** NoiseCertificate _details. */
-            public _details?: "details";
-
-            /** NoiseCertificate _signature. */
-            public _signature?: "signature";
-
-            /**
-             * Creates a new NoiseCertificate instance using the specified properties.
-             * @param [properties] Properties to set
-             * @returns NoiseCertificate instance
-             */
-            public static create(properties?: proto.CertChain.INoiseCertificate): proto.CertChain.NoiseCertificate;
-
-            /**
-             * Encodes the specified NoiseCertificate message. Does not implicitly {@link proto.CertChain.NoiseCertificate.verify|verify} messages.
-             * @param m NoiseCertificate message or plain object to encode
-             * @param [w] Writer to encode to
-             * @returns Writer
-             */
-            public static encode(m: proto.CertChain.INoiseCertificate, w?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Encodes the specified NoiseCertificate message, length delimited. Does not implicitly {@link proto.CertChain.NoiseCertificate.verify|verify} messages.
-             * @param message NoiseCertificate message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encodeDelimited(message: proto.CertChain.INoiseCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Decodes a NoiseCertificate message from the specified reader or buffer.
-             * @param r Reader or buffer to decode from
-             * @param [l] Message length if known beforehand
-             * @returns NoiseCertificate
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain.NoiseCertificate;
-
-            /**
-             * Decodes a NoiseCertificate message from the specified reader or buffer, length delimited.
-             * @param reader Reader or buffer to decode from
-             * @returns NoiseCertificate
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain.NoiseCertificate;
-
-            /**
-             * Verifies a NoiseCertificate message.
-             * @param m Plain object to verify
-             * @returns `null` if valid, otherwise the reason why it is not
-             */
-            public static verify(m: { [k: string]: any }): (string|null);
-
-            /**
-             * Creates a NoiseCertificate message from a plain object. Also converts values to their respective internal types.
-             * @param d Plain object
-             * @returns NoiseCertificate
-             */
-            public static fromObject(d: { [k: string]: any }): proto.CertChain.NoiseCertificate;
-
-            /**
-             * Creates a plain object from a NoiseCertificate message. Also converts values to other types if specified.
-             * @param m NoiseCertificate
-             * @param [o] Conversion options
-             * @returns Plain object
-             */
-            public static toObject(m: proto.CertChain.NoiseCertificate, o?: $protobuf.IConversionOptions): { [k: string]: any };
-
-            /**
-             * Converts this NoiseCertificate to JSON.
-             * @returns JSON object
-             */
-            public toJSON(): { [k: string]: any };
-
-            /**
-             * Gets the default type url for NoiseCertificate
-             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-             * @returns The default type url
-             */
-            public static getTypeUrl(typeUrlPrefix?: string): string;
-        }
-
-        namespace NoiseCertificate {
-
-            /** Properties of a Details. */
-            interface IDetails {
-
-                /** Details serial */
-                serial?: (number|null);
-
-                /** Details issuerSerial */
-                issuerSerial?: (number|null);
-
-                /** Details key */
-                key?: (Uint8Array|null);
-
-                /** Details notBefore */
-                notBefore?: (number|Long|null);
-
-                /** Details notAfter */
-                notAfter?: (number|Long|null);
-            }
-
-            /** Represents a Details. */
-            class Details implements IDetails {
-
-                /**
-                 * Constructs a new Details.
-                 * @param [p] Properties to set
-                 */
-                constructor(p?: proto.CertChain.NoiseCertificate.IDetails);
-
-                /** Details serial. */
-                public serial?: (number|null);
-
-                /** Details issuerSerial. */
-                public issuerSerial?: (number|null);
-
-                /** Details key. */
-                public key?: (Uint8Array|null);
-
-                /** Details notBefore. */
-                public notBefore?: (number|Long|null);
-
-                /** Details notAfter. */
-                public notAfter?: (number|Long|null);
-
-                /** Details _serial. */
-                public _serial?: "serial";
-
-                /** Details _issuerSerial. */
-                public _issuerSerial?: "issuerSerial";
-
-                /** Details _key. */
-                public _key?: "key";
-
-                /** Details _notBefore. */
-                public _notBefore?: "notBefore";
-
-                /** Details _notAfter. */
-                public _notAfter?: "notAfter";
-
-                /**
-                 * Creates a new Details instance using the specified properties.
-                 * @param [properties] Properties to set
-                 * @returns Details instance
-                 */
-                public static create(properties?: proto.CertChain.NoiseCertificate.IDetails): proto.CertChain.NoiseCertificate.Details;
-
-                /**
-                 * Encodes the specified Details message. Does not implicitly {@link proto.CertChain.NoiseCertificate.Details.verify|verify} messages.
-                 * @param m Details message or plain object to encode
-                 * @param [w] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encode(m: proto.CertChain.NoiseCertificate.IDetails, w?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Encodes the specified Details message, length delimited. Does not implicitly {@link proto.CertChain.NoiseCertificate.Details.verify|verify} messages.
-                 * @param message Details message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                public static encodeDelimited(message: proto.CertChain.NoiseCertificate.IDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                /**
-                 * Decodes a Details message from the specified reader or buffer.
-                 * @param r Reader or buffer to decode from
-                 * @param [l] Message length if known beforehand
-                 * @returns Details
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.CertChain.NoiseCertificate.Details;
-
-                /**
-                 * Decodes a Details message from the specified reader or buffer, length delimited.
-                 * @param reader Reader or buffer to decode from
-                 * @returns Details
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.CertChain.NoiseCertificate.Details;
-
-                /**
-                 * Verifies a Details message.
-                 * @param m Plain object to verify
-                 * @returns `null` if valid, otherwise the reason why it is not
-                 */
-                public static verify(m: { [k: string]: any }): (string|null);
-
-                /**
-                 * Creates a Details message from a plain object. Also converts values to their respective internal types.
-                 * @param d Plain object
-                 * @returns Details
-                 */
-                public static fromObject(d: { [k: string]: any }): proto.CertChain.NoiseCertificate.Details;
-
-                /**
-                 * Creates a plain object from a Details message. Also converts values to other types if specified.
-                 * @param m Details
-                 * @param [o] Conversion options
-                 * @returns Plain object
-                 */
-                public static toObject(m: proto.CertChain.NoiseCertificate.Details, o?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                /**
-                 * Converts this Details to JSON.
-                 * @returns JSON object
-                 */
-                public toJSON(): { [k: string]: any };
-
-                /**
-                 * Gets the default type url for Details
-                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                 * @returns The default type url
-                 */
-                public static getTypeUrl(typeUrlPrefix?: string): string;
-            }
-        }
-    }
-
-    /** Properties of a NoiseCertificate. */
-    interface INoiseCertificate {
-
-        /** NoiseCertificate details */
-        details?: (Uint8Array|null);
-
-        /** NoiseCertificate signature */
-        signature?: (Uint8Array|null);
-    }
-
-    /** Represents a NoiseCertificate. */
-    class NoiseCertificate implements INoiseCertificate {
-
-        /**
-         * Constructs a new NoiseCertificate.
-         * @param [p] Properties to set
-         */
-        constructor(p?: proto.INoiseCertificate);
-
-        /** NoiseCertificate details. */
-        public details?: (Uint8Array|null);
-
-        /** NoiseCertificate signature. */
-        public signature?: (Uint8Array|null);
-
-        /** NoiseCertificate _details. */
-        public _details?: "details";
-
-        /** NoiseCertificate _signature. */
-        public _signature?: "signature";
-
-        /**
-         * Creates a new NoiseCertificate instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns NoiseCertificate instance
-         */
-        public static create(properties?: proto.INoiseCertificate): proto.NoiseCertificate;
-
-        /**
-         * Encodes the specified NoiseCertificate message. Does not implicitly {@link proto.NoiseCertificate.verify|verify} messages.
-         * @param m NoiseCertificate message or plain object to encode
-         * @param [w] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(m: proto.INoiseCertificate, w?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified NoiseCertificate message, length delimited. Does not implicitly {@link proto.NoiseCertificate.verify|verify} messages.
-         * @param message NoiseCertificate message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.INoiseCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a NoiseCertificate message from the specified reader or buffer.
-         * @param r Reader or buffer to decode from
-         * @param [l] Message length if known beforehand
-         * @returns NoiseCertificate
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NoiseCertificate;
-
-        /**
-         * Decodes a NoiseCertificate message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns NoiseCertificate
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.NoiseCertificate;
-
-        /**
-         * Verifies a NoiseCertificate message.
-         * @param m Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(m: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a NoiseCertificate message from a plain object. Also converts values to their respective internal types.
-         * @param d Plain object
-         * @returns NoiseCertificate
-         */
-        public static fromObject(d: { [k: string]: any }): proto.NoiseCertificate;
-
-        /**
-         * Creates a plain object from a NoiseCertificate message. Also converts values to other types if specified.
-         * @param m NoiseCertificate
-         * @param [o] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(m: proto.NoiseCertificate, o?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this NoiseCertificate to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for NoiseCertificate
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    namespace NoiseCertificate {
-
-        /** Properties of a Details. */
-        interface IDetails {
-
-            /** Details serial */
-            serial?: (number|null);
-
-            /** Details issuer */
-            issuer?: (string|null);
-
-            /** Details expires */
-            expires?: (number|Long|null);
-
-            /** Details subject */
-            subject?: (string|null);
-
-            /** Details key */
-            key?: (Uint8Array|null);
-        }
-
-        /** Represents a Details. */
-        class Details implements IDetails {
-
-            /**
-             * Constructs a new Details.
-             * @param [p] Properties to set
-             */
-            constructor(p?: proto.NoiseCertificate.IDetails);
-
-            /** Details serial. */
-            public serial?: (number|null);
-
-            /** Details issuer. */
-            public issuer?: (string|null);
-
-            /** Details expires. */
-            public expires?: (number|Long|null);
-
-            /** Details subject. */
-            public subject?: (string|null);
-
-            /** Details key. */
-            public key?: (Uint8Array|null);
-
-            /** Details _serial. */
-            public _serial?: "serial";
-
-            /** Details _issuer. */
-            public _issuer?: "issuer";
-
-            /** Details _expires. */
-            public _expires?: "expires";
-
-            /** Details _subject. */
-            public _subject?: "subject";
-
-            /** Details _key. */
-            public _key?: "key";
-
-            /**
-             * Creates a new Details instance using the specified properties.
-             * @param [properties] Properties to set
-             * @returns Details instance
-             */
-            public static create(properties?: proto.NoiseCertificate.IDetails): proto.NoiseCertificate.Details;
-
-            /**
-             * Encodes the specified Details message. Does not implicitly {@link proto.NoiseCertificate.Details.verify|verify} messages.
-             * @param m Details message or plain object to encode
-             * @param [w] Writer to encode to
-             * @returns Writer
-             */
-            public static encode(m: proto.NoiseCertificate.IDetails, w?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Encodes the specified Details message, length delimited. Does not implicitly {@link proto.NoiseCertificate.Details.verify|verify} messages.
-             * @param message Details message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encodeDelimited(message: proto.NoiseCertificate.IDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Decodes a Details message from the specified reader or buffer.
-             * @param r Reader or buffer to decode from
-             * @param [l] Message length if known beforehand
-             * @returns Details
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.NoiseCertificate.Details;
-
-            /**
-             * Decodes a Details message from the specified reader or buffer, length delimited.
-             * @param reader Reader or buffer to decode from
-             * @returns Details
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.NoiseCertificate.Details;
-
-            /**
-             * Verifies a Details message.
-             * @param m Plain object to verify
-             * @returns `null` if valid, otherwise the reason why it is not
-             */
-            public static verify(m: { [k: string]: any }): (string|null);
-
-            /**
-             * Creates a Details message from a plain object. Also converts values to their respective internal types.
-             * @param d Plain object
-             * @returns Details
-             */
-            public static fromObject(d: { [k: string]: any }): proto.NoiseCertificate.Details;
-
-            /**
-             * Creates a plain object from a Details message. Also converts values to other types if specified.
-             * @param m Details
-             * @param [o] Conversion options
-             * @returns Plain object
-             */
-            public static toObject(m: proto.NoiseCertificate.Details, o?: $protobuf.IConversionOptions): { [k: string]: any };
-
-            /**
-             * Converts this Details to JSON.
-             * @returns JSON object
-             */
-            public toJSON(): { [k: string]: any };
-
-            /**
-             * Gets the default type url for Details
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */

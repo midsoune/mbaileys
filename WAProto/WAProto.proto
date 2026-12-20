@@ -385,7 +385,14 @@ message BotMetadata {
     optional BotInterjectionMetadata interjectionMetadata = 45;
     optional BotResponsePartMetadata responsePartMetadata = 46;
     optional BotPromptTemplateMetadata promptTemplateMetadata = 47;
+    optional StreamPhase streamPhase = 48;
     optional bytes internalMetadata = 999;
+    enum StreamPhase {
+        UNSPECIFIED = 0;
+        FIRST = 1;
+        INNER = 2;
+        LAST = 3;
+    }
 }
 
 message BotPromptTemplateMetadata {
@@ -686,6 +693,8 @@ message BotCapabilityMetadata {
         RICH_RESPONSE_SIDE_BY_SIDE_PARALLEL_STREAMING = 97;
         AI_MUSE_WALLET_SETUP_UR_ENABLED = 98;
         AI_MUSE_WALLET_SETUP_ADD_CARD_ENABLED = 99;
+        AI_MUSE_CONNECTOR_RECONNECT_CARD_ENABLED = 100;
+        HATCH_SECURE_CREDENTIAL_PROVIDERS_ENABLED = 101;
     }
 }
 
@@ -2373,6 +2382,7 @@ message Message {
     optional VideoMessage instantVideoMessage = 140;
     optional PaymentDetailsMessage paymentDetailsMessage = 141;
     optional FutureProofMessage audioStickerPackMessage = 142;
+    optional UpiQrImageMessage upiQrImageMessage = 143;
     message AlbumMessage {
         optional uint32 expectedImageCount = 2;
         optional uint32 expectedVideoCount = 3;
@@ -2562,10 +2572,15 @@ message Message {
     }
     message ChatModeFutureProof {
         optional ChatMode chatMode = 1;
+        oneof trigger {
+            Message.ChatModeFutureProof.InternalPilotTrigger internalPilot = 20;
+        }
         enum ChatMode {
             NOTIFIED = 0;
             READ_ONLY = 1;
             BLOCKED = 2;
+        }
+        message InternalPilotTrigger {
         }
     }
     message ChatSolidColorWallpaper {
@@ -4082,6 +4097,10 @@ message Message {
     message URLMetadata {
         optional uint32 fbExperimentId = 1;
     }
+    message UpiQrImageMessage {
+        optional Message.ImageMessage imageMessage = 1;
+        optional bool isPaymentRequest = 2;
+    }
     message VideoEndCard {
         optional string username = 1;
         optional string caption = 2;
@@ -4717,6 +4736,7 @@ message SyncActionValue {
     optional BusinessFolderChatPreferenceAction businessFolderChatPreferenceAction = 102;
     optional TeeClusterAssignmentAction teeClusterAssignmentAction = 103;
     optional ChannelsFolderChatPreferenceAction channelsFolderChatPreferenceAction = 104;
+    optional LabelScheduleAction labelScheduleAction = 105;
     message AgentAction {
         optional string name = 1;
         optional int32 deviceId = 2;
@@ -4994,6 +5014,19 @@ message SyncActionValue {
     }
     message LabelReorderingAction {
         repeated int32 sortedLabelIds = 1;
+    }
+    message LabelScheduleAction {
+        optional bool notificationScheduleEnabled = 1;
+        repeated ScheduleWindow windows = 2;
+        optional bool muteOutside = 3;
+        optional bool hideOutside = 4;
+        optional int64 unmutedUntilMs = 5;
+        optional int64 unhiddenUntilMs = 6;
+        message ScheduleWindow {
+            optional int32 days = 1;
+            optional int32 startMinutes = 2;
+            optional int32 endMinutes = 3;
+        }
     }
     message LabelSublistAction {
         optional int32 subListId = 1;
@@ -5558,6 +5591,7 @@ enum MutationProps {
     BUSINESS_FOLDER_CHAT_PREFERENCE_ACTION = 102;
     TEE_CLUSTER_ASSIGNMENT_ACTION = 103;
     CHANNELS_FOLDER_CHAT_PREFERENCE_ACTION = 104;
+    LABEL_SCHEDULE_ACTION = 105;
     SHARE_OWN_PN = 10001;
     BUSINESS_BROADCAST_ACTION = 10002;
     AI_THREAD_DELETE_ACTION = 10003;
@@ -6608,6 +6642,46 @@ message EphemeralSetting {
     optional sfixed64 timestamp = 2;
 }
 
+message CertChain {
+    optional NoiseCertificate leaf = 1;
+    optional NoiseCertificate intermediate = 2;
+    message NoiseCertificate {
+        optional bytes details = 1;
+        optional bytes signature = 2;
+        optional bytes altSignature = 3;
+        message Details {
+            optional uint32 serial = 1;
+            optional uint32 issuerSerial = 2;
+            optional bytes key = 3;
+            optional uint64 notBefore = 4;
+            optional uint64 notAfter = 5;
+            optional bytes altKey = 6;
+            optional CertificateProfile certificateProfile = 8;
+            enum CertificateProfile {
+                CERTIFICATE_PROFILE_UNSPECIFIED = 0;
+                XED25519_X25519 = 1;
+                P_384_X25519_ML_KEM_512 = 2;
+                RSA_3072_X25519_ML_KEM_512 = 3;
+                XED25519_ML_DSA_44_X25519_ML_KEM_512 = 4;
+                XED25519_ML_DSA_65_X25519_ML_KEM_512 = 5;
+                XED25519_X25519_ML_KEM_512 = 6;
+            }
+        }
+    }
+}
+
+message NoiseCertificate {
+    optional bytes details = 1;
+    optional bytes signature = 2;
+    message Details {
+        optional uint32 serial = 1;
+        optional string issuer = 2;
+        optional uint64 expires = 3;
+        optional string subject = 4;
+        optional bytes key = 5;
+    }
+}
+
 message ClientPayload {
     optional uint64 username = 1;
     optional bool passive = 3;
@@ -6874,6 +6948,7 @@ message HandshakeMessage {
         optional bool simulateXxkemFs = 8;
         optional HandshakeMessage.HandshakePqMode pqMode = 9;
         optional bytes extendedEphemeral = 10;
+        optional CertChain.NoiseCertificate.Details.CertificateProfile serverAuthProfile = 12;
     }
     enum HandshakePqMode {
         HANDSHAKE_PQ_MODE_UNKNOWN = 0;
@@ -6894,34 +6969,6 @@ message HandshakeMessage {
         optional bytes extendedStatic = 4;
         optional bytes paddingBytes = 5;
         optional bytes extendedCiphertext = 6;
-    }
-}
-
-message CertChain {
-    optional NoiseCertificate leaf = 1;
-    optional NoiseCertificate intermediate = 2;
-    message NoiseCertificate {
-        optional bytes details = 1;
-        optional bytes signature = 2;
-        message Details {
-            optional uint32 serial = 1;
-            optional uint32 issuerSerial = 2;
-            optional bytes key = 3;
-            optional uint64 notBefore = 4;
-            optional uint64 notAfter = 5;
-        }
-    }
-}
-
-message NoiseCertificate {
-    optional bytes details = 1;
-    optional bytes signature = 2;
-    message Details {
-        optional uint32 serial = 1;
-        optional string issuer = 2;
-        optional uint64 expires = 3;
-        optional string subject = 4;
-        optional bytes key = 5;
     }
 }
 
