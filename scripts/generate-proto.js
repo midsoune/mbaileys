@@ -18,6 +18,9 @@ if (!fs.existsSync(protoFile)) { console.error('WAProto.proto not found'); proce
 let content = fs.readFileSync(protoFile, 'utf8');
 content = /syntax\s*=/.test(content) ? content.replace(/syntax\s*=\s*"[^"]+"/i, 'syntax = "proto3";') : `syntax = "proto3";\n${content}`;
 content = content.replace(/;;+/g, ';').replace(/\brequired\s+/g, 'optional ');
+// Extractor emits bare 'enum' when it cannot resolve a nested enum alias
+// (HandshakeMessage.ClientHello.serverAuthProfile -> CertChain profile enum)
+content = content.replace(/\boptional enum serverAuthProfile\b/g, 'optional CertChain.NoiseCertificate.Details.CertificateProfile serverAuthProfile');
 fs.writeFileSync(protoFile, content, 'utf8');
 
 // Generate ESM static module + declarations (mbaileys WAProto/index.js layout)
