@@ -903,7 +903,8 @@ console.log(res?.exists, res?.jid)
 
 ```js
 const pic = await sock.profilePictureUrl(jid, 'image')
-const about = await sock.fetchStatus(jid)
+const [user] = await sock.fetchStatus(jid)
+console.log(user?.status) // { status, setAt, emoji?, duration? }
 ```
 
 </div>
@@ -1104,6 +1105,7 @@ await sock.updateProfileName('New name')
 
 // About
 await sock.updateProfileStatus('My about text')
+await sock.updateProfileStatus('At the beach', { emoji: '🏖️', duration: 86400 })
 ```
 
 </div>
