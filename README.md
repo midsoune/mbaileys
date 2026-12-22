@@ -812,6 +812,41 @@ await sock.sendMessage(jid, {
 
 </div>
 
+**صيغة زر النسخ وبطاقة العرض**
+
+<div dir="ltr">
+
+```js
+// Default copyButtonFormat: 'auto' — in 1:1 chats the primary phone gets a
+// limited_time_offer copy card (no media needed), linked devices such as
+// WhatsApp Web keep the cta_copy button. Explicit formats: 'offer',
+// 'wrapped', 'interactive'. With 'auto' and no body/caption, an invisible
+// zero-width body is added so WhatsApp does not show it as unsupported.
+await sock.sendMessage(jid, {
+    interactive: {
+        header: { title: 'Copy code' },
+        body: 'Your code is ready',
+        nativeFlow: {
+            buttons: [{ type: 'cta_copy', text: 'Copy code', code: 'ABC123' }],
+            copyButtonFormat: 'auto'
+        }
+    }
+})
+
+// Offer card without a copy button:
+await sock.sendMessage(jid, {
+    interactive: {
+        body: 'Special offer',
+        nativeFlow: {
+            buttons: [{ type: 'cta_url', text: 'Open', url: 'https://example.com' }],
+            limitedTimeOffer: { text: 'ABC123', copyCode: 'ABC123' }
+        }
+    }
+})
+```
+
+</div>
+
 **أزرار رابط واتصال ورد سريع**
 
 <div dir="ltr">
