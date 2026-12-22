@@ -1986,12 +1986,14 @@ sock.ev.on('limit-sharing.update', (update) => {})
 
 </div>
 
-**كايجيب تقييد الحساب من واتساب**
+**كايجيب تقييد الحساب من واتساب، وكيجدد حالة timelock بعد خطأ 463**
 
 <div dir="ltr">
 
 ```js
 sock.ev.on('account.restricted', (info) => {})
+sock.ev.on('connection.update', ({ reachoutTimeLock }) => {})
+const reachoutTimeLock = await sock.fetchAccountReachoutTimelock()
 ```
 
 </div>
