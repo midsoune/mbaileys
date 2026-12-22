@@ -24,6 +24,8 @@ export interface NewsletterMetadata {
     /** undefined when the reply carries no usable count (never NaN). */
     subscribers?: number;
     verification?: unknown;
+    /** 'ON' | 'OFF' when reported (viewer mute or MUTE_ADMIN_ACTIVITY setting) */
+    mute_state?: 'ON' | 'OFF';
     viewer_metadata: { mute: string; view_role: string };
 }
 
@@ -66,7 +68,8 @@ export interface NewsletterSocket {
     newsletterDemote(jid: string, userJid: string): Promise<RawMexPayload>;
     newsletterDelete(jid: string): Promise<RawMexPayload>;
     newsletterReactMessage(jid: string, serverId: string | number, reaction?: string): Promise<void>;
-    newsletterFetchMessages(type: 'jid' | 'invite', key: string, count?: number, after?: string | number): Promise<Array<{
+    /** Latest posts unless a cursor is given; after/before are server ids (0 = no cursor), never both. Invite key may be a full whatsapp.com/channel link. */
+    newsletterFetchMessages(type: 'jid' | 'invite', key: string, count?: number, after?: string | number, before?: string | number): Promise<Array<{
         server_id?: string; views?: number;
         reactions: Array<{ count: number; code: string }>;
         /** undefined when the server does not report it (unknown, not 0). */

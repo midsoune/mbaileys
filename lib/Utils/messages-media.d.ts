@@ -32,6 +32,8 @@ export interface DownloadMediaOptions {
     onProgress?: (progress: MediaProgress) => void
     /** verify plaintext against message fileSha256 on full downloads (default true) */
     verifyFileSha256?: boolean
+    /** download media without a mediaKey as-is (channel media); false requires a mediaKey. downloadMediaMessage sets it for channels. */
+    allowUnencrypted?: boolean
     /** called on 410/404 to request a re-upload; returns the updated message */
     reuploadRequest?: (message: any) => Promise<any>
     updateMediaMessage?: (message: any) => Promise<any>

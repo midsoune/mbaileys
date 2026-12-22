@@ -939,6 +939,17 @@ const history = await sock.fetchMessageHistory(50, msg.key, msg.messageTimestamp
 
 </div>
 
+**آخر المحادثات مع آخر رسائلها (مثلا بعد مدة طويلة بلا اتصال) — الجواب كايوصل فـ `messaging-history.set`، والهاتف خاصو يكون متصل**
+
+<div dir="ltr">
+
+```js
+// 10 chats with 10 messages each, which is also the default
+await sock.fetchRecentConversations(10, 10)
+```
+
+</div>
+
 **قائمة المحظورين وإعدادات الخصوصية الحالية**
 
 <div dir="ltr">
@@ -1798,6 +1809,36 @@ sock.ev.on('chats.delete', (jids) => {})
 
 </div>
 
+**كايجيب مسح محادثة من جهاز آخر: الرسائل حتى لآخر `messageRange` تمسحو، والنجوم كايبقاو إلا كان `keepStarred`**
+
+<div dir="ltr">
+
+```js
+sock.ev.on('chats.clear', ({ id, keepStarred, messageRange }) => {})
+```
+
+</div>
+
+**كايجيب إعدادات مجلد المحادثات المقفلة من جهاز آخر (بلا الكود السري نفسو)**
+
+<div dir="ltr">
+
+```js
+sock.ev.on('chats.lock-settings', ({ hideLockedChats, hasSecretCode }) => {})
+```
+
+</div>
+
+**كايجيب قائمة المحادثات المفضلة كاملة ومرتبة**
+
+<div dir="ltr">
+
+```js
+sock.ev.on('favorites.update', ({ ids }) => {})
+```
+
+</div>
+
 **كايجيب جهات اتصال جديدة**
 
 <div dir="ltr">
@@ -2009,6 +2050,26 @@ sock.ev.on('community-owner.update', (update) => {})
 ```
 
 </div>
+
+**Selecting an incoming business menu option**
+
+<div dir="ltr">
+
+```js
+const { getMenuOptions, selectMenuOption } = require('mbaileys')
+
+sock.ev.on('messages.upsert', async ({ messages }) => {
+    const menu = messages[0]
+    const options = getMenuOptions(menu) // [{ kind, id, label, description? }]
+    if (!options.length) return
+    const chosen = options.find(option => option.id === 'support') || options[0]
+    await selectMenuOption(sock, menu, chosen.id) // real selection, quoted in the original chat
+})
+```
+
+</div>
+
+Supported: classic list rows (`listReply`), plain/template quick replies (`buttonReply`), and native-flow `quick_reply` / `single_select` rows. CTA URL/call/copy, catalog, payment and Galaxy/flow form buttons are not selections and are omitted; complete those through their own flow. Verify the business reply from the next incoming `messages.upsert` in the same chat; sending the label as plain text is not equivalent.
 
 ---
 
