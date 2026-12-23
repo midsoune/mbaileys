@@ -1059,6 +1059,16 @@ await sock.productUpdate(product.id, { price: 2 })
 await sock.productDelete([product.id])
 ```
 
+Quick replies (Business):
+
+```js
+const replies = await sock.getQuickReplies()
+// [{ shortcut: 'hello', message: '...', timestamp: '1', keywords: [], count: 0, deleted: false }]
+const all = await sock.getQuickReplies({ includeDeleted: true })
+await sock.addOrEditQuickReply({ shortcut: 'hello', message: 'Hi!', timestamp: '1' })
+await sock.removeQuickReply('1')
+```
+
 </div>
 
 **كتالوج ديال حساب آخر / تفاصيل طلب: خاص توكن GraphQL ديال الكتالوج فالإعدادات (الكتالوج ديالك كيخدم بتوكن حساب الإعلانات بوحدو)**
