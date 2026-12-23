@@ -40,6 +40,8 @@ npm install mbaileys
 
 </div>
 
+كيخدم بـ Node.js 20+، وكيتعرف على Bun (>=1.0): `useSqliteAuthState` كيستعمل `bun:sqlite` تلقائياً تحت Bun بلا حتى dependency زايدة.
+
 أو التثبيت من GitHub:
 
 <div dir="ltr">
@@ -1012,6 +1014,18 @@ const blockedMe = await sock.isBlocked(jid)
 ```js
 const biz = await sock.getBusinessProfile(jid)
 const catalog = await sock.getCatalog({ jid })
+const collections = await sock.getCollections(jid)
+const order = await sock.getOrderDetails(orderId, orderToken, sellerJid)
+```
+
+</div>
+
+**كتالوج ديال حساب آخر / تفاصيل طلب: خاص توكن GraphQL ديال الكتالوج فالإعدادات (الكتالوج ديالك كيخدم بتوكن حساب الإعلانات بوحدو)**
+
+<div dir="ltr">
+
+```js
+const sock = makeWASocket({ catalogGraphQLAccessToken: '...' })
 ```
 
 </div>
