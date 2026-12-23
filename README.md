@@ -315,6 +315,30 @@ await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     caption: 'Caption'
 })
+
+// Annotation on the image/video, not necessarily a channel: without
+// polygonVertices it covers the full frame; pass [{ x, y }, ...] for a region
+await sock.sendMessage(jid, {
+    image: { url: 'https://example.com/a.jpg' },
+    caption: 'Caption',
+    annotation: { url: 'https://example.com/product-1', title: 'Open' }
+})
+await sock.sendMessage(jid, {
+    image: { url: 'https://example.com/a.jpg' },
+    annotation: { location: { latitude: 33.5731, longitude: -7.5898, name: 'Casablanca' } }
+})
+await sock.sendMessage(jid, {
+    image: { url: 'https://example.com/a.jpg' },
+    annotation: {
+        newsletterJid: '120363000000000000@newsletter',
+        serverMessageId: 123,
+        newsletterName: 'Channel name'
+    }
+})
+await sock.sendMessage(jid, {
+    image: { url: 'https://example.com/a.jpg' },
+    annotation: { accessibilityText: 'A test image' }
+})
 ```
 
 </div>
