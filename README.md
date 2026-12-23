@@ -25,6 +25,7 @@
 11. [الستوريات والحالة](#الستوريات-والحالة)
 12. [التسميات Labels](#التسميات-labels)
 13. [الأحداث Events](#الأحداث-events)
+14. [مرجع كامل لباقي دوال sock](#مرجع-كامل-لباقي-دوال-sock)
 
 ---
 
@@ -247,6 +248,7 @@ const sock = makeWASocket({
 <div dir="ltr">
 
 ```js
+// browser: "chrome" - "android" - "iphone"
 const sock = makeWASocket({ auth: state, browser: 'android' })
 ```
 
@@ -986,6 +988,7 @@ console.log(res?.exists, res?.jid)
 <div dir="ltr">
 
 ```js
+// "image" - "preview"
 const pic = await sock.profilePictureUrl(jid, 'image')
 const [user] = await sock.fetchStatus(jid)
 console.log(user?.status) // { status, setAt, emoji?, duration? }
@@ -1127,6 +1130,7 @@ await sock.presenceSubscribe(jid)
 <div dir="ltr">
 
 ```js
+// "all" - "contacts" - "contact_blacklist" - "none"
 await sock.updateLastSeenPrivacy('contacts')
 ```
 
@@ -1137,8 +1141,8 @@ await sock.updateLastSeenPrivacy('contacts')
 <div dir="ltr">
 
 ```js
+// name: "messages" - "call" - "lastSeen" - "online" - "profilePicture" - "status" - "readReceipts" - "groupsAdd"
 await sock.updatePrivacySetting('lastSeen', 'contacts')
-// names: messages, call, lastSeen, online, profilePicture, status, readReceipts, groupsAdd
 // 'defense' may be primary-device only
 ```
 
@@ -1161,6 +1165,7 @@ const pairs = await sock.resolveJids(['212600000000@s.whatsapp.net', '123456789@
 <div dir="ltr">
 
 ```js
+// "all" - "contacts" - "contact_blacklist" - "none"
 await sock.updateProfilePicturePrivacy('all')
 ```
 
@@ -1171,6 +1176,7 @@ await sock.updateProfilePicturePrivacy('all')
 <div dir="ltr">
 
 ```js
+// "all" - "contacts" - "contact_blacklist" - "none"
 await sock.updateStatusPrivacy('contacts')
 ```
 
@@ -1181,6 +1187,7 @@ await sock.updateStatusPrivacy('contacts')
 <div dir="ltr">
 
 ```js
+// "all" - "none"
 await sock.updateReadReceiptsPrivacy('all')
 ```
 
@@ -1191,6 +1198,7 @@ await sock.updateReadReceiptsPrivacy('all')
 <div dir="ltr">
 
 ```js
+// "all" - "contacts" - "contact_blacklist"
 await sock.updateGroupsAddPrivacy('contacts')
 ```
 
@@ -1201,6 +1209,7 @@ await sock.updateGroupsAddPrivacy('contacts')
 <div dir="ltr">
 
 ```js
+// "all" - "match_last_seen"
 await sock.updateOnlinePrivacy('match_last_seen')
 ```
 
@@ -1211,6 +1220,7 @@ await sock.updateOnlinePrivacy('match_last_seen')
 <div dir="ltr">
 
 ```js
+// "all" - "known"
 await sock.updateCallPrivacy('all')
 ```
 
@@ -1221,6 +1231,7 @@ await sock.updateCallPrivacy('all')
 <div dir="ltr">
 
 ```js
+// "all" - "contacts"
 await sock.updateMessagesPrivacy('all')
 ```
 
@@ -1285,6 +1296,7 @@ await sock.removeCoverPhoto(fbid)
 <div dir="ltr">
 
 ```js
+// "block" - "unblock"
 await sock.updateBlockStatus(jid, 'block')
 ```
 
@@ -1295,6 +1307,7 @@ await sock.updateBlockStatus(jid, 'block')
 <div dir="ltr">
 
 ```js
+// 0 (off) - 86400 (24h) - 604800 (7d) - 7776000 (90d)
 await sock.updateDefaultDisappearingMode(86400)
 ```
 
@@ -1378,6 +1391,7 @@ await sock.readMessages([msg.key])
 <div dir="ltr">
 
 ```js
+// "available" - "unavailable" - "composing" - "recording" - "paused"
 await sock.sendPresenceUpdate('composing', jid)
 ```
 
@@ -1404,7 +1418,8 @@ await sock.newsletterUnfollow(channelJid)
 <div dir="ltr">
 
 ```js
-const info = await sock.newsletterMetadata('jid', channelJid)
+// type: "JID" - "INVITE" - "HANDLE" / role: "GUEST" - "FOLLOWER" - "ADMIN" - "OWNER"
+const info = await sock.newsletterMetadata('JID', channelJid)
 const subs = await sock.newsletterSubscribers(channelJid)
 const mine = await sock.newsletterFetchAllParticipating()
 ```
@@ -1484,6 +1499,7 @@ const group = await sock.groupCreate(
 
 ```js
 // add / remove / promote / demote
+// "add" - "remove" - "promote" - "demote"
 await sock.groupParticipantsUpdate(groupJid, [jid], 'add')
 ```
 
@@ -1536,8 +1552,7 @@ await sock.groupUpdateDescription(groupJid, 'New description')
 <div dir="ltr">
 
 ```js
-// announcement / not_announcement
-// locked / unlocked
+// "announcement" - "not_announcement" - "locked" - "unlocked"
 await sock.groupSettingUpdate(groupJid, 'announcement')
 ```
 
@@ -1548,6 +1563,7 @@ await sock.groupSettingUpdate(groupJid, 'announcement')
 <div dir="ltr">
 
 ```js
+// 0 (off) - 86400 (24h) - 604800 (7d) - 7776000 (90d)
 await sock.groupToggleEphemeral(groupJid, 86400)
 ```
 
@@ -1558,6 +1574,7 @@ await sock.groupToggleEphemeral(groupJid, 86400)
 <div dir="ltr">
 
 ```js
+// "on" - "off"
 await sock.groupJoinApprovalMode(groupJid, 'on')
 ```
 
@@ -1579,6 +1596,7 @@ const requests =
 <div dir="ltr">
 
 ```js
+// "approve" - "reject"
 await sock.groupRequestParticipantsUpdate(
     groupJid, [jid], 'approve'
 )
@@ -1607,6 +1625,7 @@ sock.ev.on('call', async ([call]) => {
 <div dir="ltr">
 
 ```js
+// "audio" - "video"
 const link = await sock.createCallLink('audio')
 ```
 
@@ -2191,6 +2210,720 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
 </div>
 
 Supported: classic list rows (`listReply`), plain/template quick replies (`buttonReply`), and native-flow `quick_reply` / `single_select` rows. CTA URL/call/copy, catalog, payment and Galaxy/flow form buttons are not selections and are omitted; complete those through their own flow. Verify the business reply from the next incoming `messages.upsert` in the same chat; sending the label as plain text is not equivalent.
+
+---
+
+## مرجع كامل لباقي دوال sock
+
+**كل الدوال والخصائص المصدرة من sock اللي ما تذكرتش فالأقسام اللي فوق، بمثال لكل وحدة. المتغيرات المستعملة فالأمثلة:**
+
+<div dir="ltr">
+
+```js
+const jid = '212600000000@s.whatsapp.net'
+const groupJid = '120363000000000000@g.us'
+const newsletterJid = '120363000000000000@newsletter'
+const key = { remoteJid: jid, fromMe: false, id: 'MESSAGE_ID' }
+```
+
+</div>
+
+### الاتصال والمستوى المنخفض
+
+**خصائص الاتصال الداخلية وحالة الصحة**
+
+<div dir="ltr">
+
+```js
+sock.ws // underlying WebSocket client
+sock.signalRepository // Signal protocol repository (sessions, LID mapping)
+sock.logger // the logger passed in config
+console.log(sock.connectionHealth) // { lastMessageReceived, consecutivePingFailures }
+console.log(sock.getStatus()) // 'connecting' | 'open' | 'close'
+console.log(sock.decodeJid('212600000000:12@s.whatsapp.net')) // strips the device part
+console.log(sock.generateMessageTag())
+```
+
+</div>
+
+**انتظار الاتصال والرسائل**
+
+<div dir="ltr">
+
+```js
+await sock.waitForSocketOpen()
+await sock.waitForConnectionUpdate(update => update.connection === 'open')
+const node = await sock.waitForMessage('TAG_ID', 10000)
+```
+
+</div>
+
+**إرسال واستعلام منخفض المستوى**
+
+<div dir="ltr">
+
+```js
+// type: "get" - "set"
+const result = await sock.query({ tag: 'iq', attrs: { type: 'get', xmlns: 'w:p' } })
+// type: "available" - "unavailable"
+await sock.sendNode({ tag: 'presence', attrs: { type: 'available' } })
+await sock.sendRawMessage(Buffer.from([])) // raw encrypted frame, advanced use
+await sock.executeUSyncQuery(usyncQuery) // a WAUSync.USyncQuery instance
+await sock.sendWAMBuffer(wamBuffer) // WAM analytics buffer
+```
+
+</div>
+
+**إغلاق الجلسة ومفاتيح Signal**
+
+<div dir="ltr">
+
+```js
+await sock.uploadPreKeys(30)
+await sock.uploadPreKeysToServerIfRequired()
+sock.onUnexpectedError(new Error('boom'), 'context') // internal error handler
+await sock.logout() // unlinks this device
+sock.end(new Error('done')) // closes the socket without unlinking
+```
+
+</div>
+
+### المحادثات وApp-State
+
+**خصائص الخادم والمخازن الداخلية**
+
+<div dir="ltr">
+
+```js
+console.log(sock.serverProps) // server props, filled by fetchProps
+await sock.fetchProps()
+sock.messageSecretStore // store of message secrets (polls, edits)
+sock.processingMutex // mutex serialising incoming message processing
+```
+
+</div>
+
+**إدخال رسائل يدوياً فخط المعالجة**
+
+<div dir="ltr">
+
+```js
+// "notify" - "append"
+await sock.upsertMessage(message, 'notify')
+// "notify" - "append"
+await sock.upsertInboundMessage(message, 'notify')
+```
+
+</div>
+
+**App-State: جلب، إعادة مزامنة، وكتابة patch**
+
+<div dir="ltr">
+
+```js
+// "critical_block" - "critical_unblock_low" - "regular_high" - "regular_low" - "regular"
+const snapshot = await sock.getAppStateSnapshot(['regular'])
+// "critical_block" - "critical_unblock_low" - "regular_high" - "regular_low" - "regular"
+await sock.resyncAppState(['regular'], false)
+await sock.appPatch(patchCreate) // a SyncdPatchCreate object
+await sock.cleanDirtyBits('account_sync', Date.now())
+```
+
+</div>
+
+**جهات الاتصال والبوتات وLID**
+
+<div dir="ltr">
+
+```js
+await sock.addOrEditContact(jid, { fullName: 'Ahmed', firstName: 'Ahmed' })
+await sock.removeContact(jid)
+const bots = await sock.getBotListV2()
+const lidUser = await sock.getLidUser(jid)
+```
+
+</div>
+
+**النجمة ومسح رسالة**
+
+<div dir="ltr">
+
+```js
+await sock.star(jid, [{ id: 'MESSAGE_ID', fromMe: false }], true)
+await sock.clearMessage(jid, key, Date.now())
+```
+
+</div>
+
+**الحالة النصية وAbout والاختفاء**
+
+<div dir="ltr">
+
+```js
+await sock.updateStatusText('Busy', '🔥')
+await sock.updateTextStatus('Busy', '🔥')
+const textStatuses = await sock.fetchTextStatus([jid])
+const about = await sock.fetchAbout(jid)
+const durations = await sock.fetchDisappearingDuration(jid)
+await sock.updateDisableLinkPreviewsPrivacy(true)
+```
+
+</div>
+
+**سجل المجموعة**
+
+<div dir="ltr">
+
+```js
+await sock.toggleGroupHistory(groupJid, true)
+```
+
+</div>
+
+**المفضلة وإخفاء الستوري وقفل المحادثة**
+
+<div dir="ltr">
+
+```js
+await sock.setFavorites([jid])
+await sock.muteStatus(jid, true) // hide this person's statuses; false to unhide
+await sock.lockChat(jid, true) // chat lock; false to unlock
+```
+
+</div>
+
+**محادثات Meta AI**
+
+<div dir="ltr">
+
+```js
+await sock.pinAiThread(jid, true)
+await sock.renameAiThread(jid, 'My AI chat')
+await sock.deleteAiThread(jid, [lastMessage])
+```
+
+</div>
+
+**قوائم خصوصية الستوري**
+
+<div dir="ltr">
+
+```js
+const lists = await sock.getCloseFriends()
+// mode: "ALLOW_LIST" - "DENY_LIST" - "CONTACTS" - "CLOSE_FRIENDS" - "CUSTOM_LIST"
+await sock.setCloseFriends({ mode: 'CUSTOM_LIST', customLists: [{ listId: 'close_friends', name: 'Close friends', emoji: '💜', isSelected: true, userJid: [jid] }] })
+const sameLists = await sock.getStatusPrivacyLists() // alias of getCloseFriends
+// mode: "ALLOW_LIST" - "DENY_LIST" - "CONTACTS" - "CLOSE_FRIENDS" - "CUSTOM_LIST"
+await sock.setStatusPrivacyLists({ mode: 'CONTACTS' }) // alias of setCloseFriends
+```
+
+</div>
+
+### المجموعات والمجتمعات
+
+**استعلام مجموعة منخفض المستوى وكاش البيانات**
+
+<div dir="ltr">
+
+```js
+// "get" - "set"
+const groupNode = await sock.groupQuery(groupJid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }])
+sock.clearGroupMetadataCache(groupJid)
+```
+
+</div>
+
+**دعوات V4 ومعلومات رابط الدعوة**
+
+<div dir="ltr">
+
+```js
+await sock.groupRevokeInviteV4(groupJid, jid)
+await sock.groupAcceptInviteV4(key, inviteMessage)
+const inviteInfo = await sock.groupGetInviteInfo('INVITE_CODE')
+```
+
+</div>
+
+**إعدادات المجموعة**
+
+<div dir="ltr">
+
+```js
+// "admin_add" - "all_member_add"
+await sock.groupMemberAddMode(groupJid, 'admin_add')
+await sock.groupAdminReports(groupJid, true)
+// "admin_share" - "all_member_share"
+await sock.groupMemberShareHistoryMode(groupJid, 'admin_share')
+```
+
+</div>
+
+**المجتمعات**
+
+<div dir="ltr">
+
+```js
+const community = await sock.communityCreate('My community', { description: 'Hello' })
+await sock.communityLinkGroup(community.id, groupJid)
+await sock.communityUnlinkGroup(community.id, groupJid)
+```
+
+</div>
+
+### القنوات Newsletter
+
+**استعلامات منخفضة المستوى**
+
+<div dir="ltr">
+
+```js
+// "get" - "set"
+const nlNode = await sock.newsletterQuery(newsletterJid, 'get', [{ tag: 'metadata', attrs: {} }])
+const mexResult = await sock.newsletterWMexQuery(newsletterJid, queryId, { newsletter_id: newsletterJid })
+await sock.newsletterUpdate(newsletterJid, { name: 'New name' })
+// "follow" - "unfollow" - "mute" - "unmute"
+await sock.newsletterAction(newsletterJid, 'follow')
+```
+
+</div>
+
+**كتم، تفاعلات، وصورة القناة**
+
+<div dir="ltr">
+
+```js
+await sock.newsletterUnmute(newsletterJid)
+// "ALL" - "BASIC" - "NONE"
+await sock.newsletterReactionMode(newsletterJid, 'ALL')
+await sock.newsletterRemovePicture(newsletterJid)
+```
+
+</div>
+
+**الإدارة والملكية**
+
+<div dir="ltr">
+
+```js
+const adminCount = await sock.newsletterAdminCount(newsletterJid)
+await sock.newsletterChangeOwner(newsletterJid, jid)
+await sock.newsletterDemote(newsletterJid, jid)
+const capabilities = await sock.newsletterAdminCapabilities(newsletterJid)
+const canPostStatus = await sock.newsletterCanPostStatus(newsletterJid)
+const adminInfo = await sock.newsletterAdminInfo(newsletterJid)
+```
+
+</div>
+
+**منشورات القناة وتحديثاتها**
+
+<div dir="ltr">
+
+```js
+// "JID" - "INVITE"
+const posts = await sock.newsletterFetchMessages('JID', newsletterJid, 20)
+const updates = await sock.newsletterFetchUpdates(newsletterJid, 20)
+await sock.subscribeNewsletterUpdates(newsletterJid)
+const subscribed = await sock.newsletterSubscribed()
+const messageUpdates = await sock.newsletterFetchMessageUpdates(newsletterJid)
+// "FOLLOWER_NOTIFICATIONS" - "ADMIN_NOTIFICATIONS"
+await sock.newsletterUpdateUserSetting(newsletterJid, 'FOLLOWER_NOTIFICATIONS', true)
+```
+
+</div>
+
+**أسئلة واستطلاعات وتفاعلات المنشورات**
+
+<div dir="ltr">
+
+```js
+const responses = await sock.newsletterQuestionResponses(newsletterJid, '123')
+const voters = await sock.newsletterPollVoters(newsletterJid, '123')
+const senders = await sock.newsletterReactionSenderList(newsletterJid, '123')
+await sock.newsletterQuestionResponseState(newsletterJid, '123')
+```
+
+</div>
+
+**تثبيت منشورات القناة**
+
+<div dir="ltr">
+
+```js
+await sock.newsletterPinMessages(newsletterJid, ['123'])
+await sock.newsletterUnpinMessages(newsletterJid, ['123'])
+```
+
+</div>
+
+**دعوات مشرفي القناة**
+
+<div dir="ltr">
+
+```js
+await sock.newsletterCreateAdminInvite(newsletterJid, jid)
+await sock.newsletterRevokeAdminInvite(newsletterJid, jid)
+await sock.newsletterAcceptAdminInvite(newsletterJid, jid)
+const pendingInvites = await sock.newsletterPendingAdminInvites(newsletterJid)
+```
+
+</div>
+
+**وسوم المحتوى**
+
+<div dir="ltr">
+
+```js
+await sock.newsletterLabelAiContent(newsletterJid, '123')
+await sock.newsletterLabelPaidPartnership(newsletterJid, '123')
+```
+
+</div>
+
+**اكتشاف القنوات**
+
+<div dir="ltr">
+
+```js
+const found = await sock.newsletterDirectorySearch('football')
+const followers = await sock.newsletterFollowers(newsletterJid)
+const recommended = await sock.newsletterRecommended()
+const similar = await sock.newsletterSimilar(newsletterJid)
+const directory = await sock.newsletterDirectoryList({ view: 'RECOMMENDED' })
+const categories = await sock.newsletterDirectoryCategories({ categories: ['NEWS'] })
+const myAddOns = await sock.newsletterMyAddOns()
+```
+
+</div>
+
+**تقارير القناة ومعاينة الروابط**
+
+<div dir="ltr">
+
+```js
+const enforcements = await sock.newsletterEnforcements(newsletterJid)
+const reports = await sock.newsletterReports(newsletterJid)
+await sock.newsletterCreateReportAppeal(newsletterJid)
+const linkPreview = await sock.newsletterLinkPreview(newsletterJid, { url: 'https://example.com' })
+```
+
+</div>
+
+### أسماء المستخدمين Username
+
+**التحقق والاقتراحات**
+
+<div dir="ltr">
+
+```js
+const check = await sock.checkUsername('myname')
+const checks = await sock.checkUsernameMulti(['myname', 'othername'])
+const suggestions = await sock.getUsernameRecommendations()
+console.log(sock.USERNAME_QUERY_IDS, sock.USERNAME_CHECK_RESULT, sock.USERNAME_SOURCE)
+```
+
+</div>
+
+**تعيين وحذف اسم المستخدم**
+
+<div dir="ltr">
+
+```js
+await sock.setUsername('myname')
+const mine = await sock.getUsername()
+const myName = await sock.getMyUsername()
+await sock.deleteUsername()
+await sock.removeUsername() // alias of deleteUsername
+```
+
+</div>
+
+**مفتاح اسم المستخدم PIN**
+
+<div dir="ltr">
+
+```js
+await sock.setUsernamePin('1234')
+await sock.setUsernameKey('1234') // alias of setUsernamePin
+console.log(sock.isUsernameKey('1234'))
+await sock.removeUsernamePin()
+await sock.removeUsernameKey() // alias of removeUsernamePin
+```
+
+</div>
+
+**حل الأسماء والبحث بها**
+
+<div dir="ltr">
+
+```js
+const resolved = await sock.resolveUsername('myname')
+const resolvedMany = await sock.resolveUsernames(['myname', 'othername'])
+const onWhatsApp = await sock.onWhatsAppUsername('myname')
+const foundUser = await sock.findUserByUsername('myname', '1234')
+const contactNames = await sock.fetchContactUsernames(jid)
+const sameNames = await sock.fetchUsernames(jid) // alias of fetchContactUsernames
+```
+
+</div>
+
+**كاش الأسماء**
+
+<div dir="ltr">
+
+```js
+sock.usernameCache // NodeCache of resolved usernames
+console.log(sock.getKnownUsername(jid))
+sock.learnUsernames([{ id: jid, username: 'myname' }])
+await sock.invalidateUsername('myname')
+await sock.refreshUsername('myname')
+```
+
+</div>
+
+### الإرسال والمكالمات والرسائل الغنية
+
+**المكالمات**
+
+<div dir="ltr">
+
+```js
+await sock.endCall(callId, jid, 'rejected')
+await sock.raiseHand(callId, jid, creatorJid, true)
+await sock.screenShare(callId, jid, creatorJid, true)
+await sock.setCallStanzaHandler(node => {})
+```
+
+</div>
+
+**الجلسات والإيصالات والأجهزة**
+
+<div dir="ltr">
+
+```js
+await sock.assertSessions([jid], false)
+const tokens = await sock.getPrivacyTokens([jid])
+// undefined (delivery) - "read" - "read-self" - "played"
+await sock.sendReceipt(jid, undefined, ['MESSAGE_ID'], 'read')
+// undefined (delivery) - "read" - "read-self" - "played"
+await sock.sendReceipts([key], 'read')
+const devices = await sock.getUSyncDevices([jid])
+sock.forgetGroupSenderKey(groupJid, jid)
+```
+
+</div>
+
+**الترحيل المباشر وPeer Data**
+
+<div dir="ltr">
+
+```js
+await sock.relayMessage(jid, message, { messageId: 'ID' })
+const nodes = await sock.createParticipantNodes([jid], message, {}, undefined)
+await sock.sendPeerDataOperationMessage(pdoMessage)
+await sock.sendPrivateRelay(groupJid, [jid], { text: 'Hello' })
+```
+
+</div>
+
+**الميديا والرفع**
+
+<div dir="ltr">
+
+```js
+await sock.refreshMediaConn(true)
+// mediaType: "image" - "video" - "audio" - "ptt" - "document" - "sticker" - "gif" - "ptv" - "product"
+const uploaded = await sock.waUploadToServer(encFilePath, { fileEncSha256, mediaType: 'image' })
+await sock.updateMediaMessage(message)
+const file = await sock.getFile('https://example.com/file.jpg')
+await sock.sendFile(jid, './file.pdf', 'file.pdf', 'caption')
+// "image" - "video" - "audio" - "ptt" - "document" - "sticker" - "gif" - "ptv"
+const downloaded = await sock.downloadM(message, 'image', './out.jpg')
+```
+
+</div>
+
+**سجل المجموعة**
+
+<div dir="ltr">
+
+```js
+await sock.uploadGroupHistory(encryptedFile, fileEncSha256)
+await sock.sendGroupHistory(groupJid, jid, { media, metadata })
+await sock.sendGroupHistoryToMembers(groupJid, [jid], messages)
+await sock.importGroupHistoryBundle(message)
+```
+
+</div>
+
+**ألبوم وملصق صوتي واسم ومنشن**
+
+<div dir="ltr">
+
+```js
+await sock.sendAlbum(jid, [{ image: { url: './1.jpg' } }, { image: { url: './2.jpg' } }])
+await sock.sendAudioSticker(jid, { url: './sticker.webp' }, { url: './audio.mp3' })
+await sock.sendAudioStickerNaked(jid, { url: './sticker.webp' }, { url: './audio.mp3' }) // alias
+console.log(sock.parseMention('Hello @212600000000'))
+console.log(sock.getName(jid))
+sock.messageSecurityStore // store used for message security state
+sock.messageRetryManager // manager of the recent-message retry cache
+```
+
+</div>
+
+**ثيم وخلفية المحادثة**
+
+<div dir="ltr">
+
+```js
+await sock.setChatTheme(jid, theme)
+await sock.setChatBubbles(jid, colorSchemeId)
+await sock.setChatWallpaper(jid, { url: './wallpaper.jpg' })
+const ephemeral = await sock.getEphemeralGroup(groupJid)
+```
+
+</div>
+
+**تسمية العضو وشارة المشرف ومشاركة الحدود**
+
+<div dir="ltr">
+
+```js
+await sock.updateMemberLabel(groupJid, 'VIP', true)
+await sock.addAdminTag(groupJid, true, 'Admin')
+await sock.setLimitSharing(jid, true) // alias of setAdvancedChatPrivacy
+const limitSharing = await sock.getLimitSharing(jid) // alias of getAdvancedChatPrivacy
+```
+
+</div>
+
+**رسائل غنية وMarkdown**
+
+<div dir="ltr">
+
+```js
+await sock.sendMarkdown(jid, '**bold** text')
+await sock.sendMarkdownQuote(jid, { text: 'quoted' })
+await sock.sendTable(jid, ['Name', 'Age'], [['Ahmed', '30']])
+await sock.sendList(jid, [{ title: 'One' }], null, { title: 'Menu' })
+await sock.sendCode(jid, 'console.log(1)')
+await sock.sendEquation(jid, 'x^2 + y^2 = z^2')
+await sock.sendHtml(jid, '<b>Hello</b>')
+await sock.sendRichMessage(jid, submessages)
+await sock.sendRichAIResponse(jid, { text: 'Hello' })
+await sock.sendRichMediaMessage(jid, { text: 'Hello' })
+await sock.sendMenuButtonCard(jid, { title: 'Menu' })
+```
+
+</div>
+
+**ردود موحدة وMeta AI**
+
+<div dir="ltr">
+
+```js
+const captured = sock.captureUnifiedResponse(message)
+await sock.sendUnifiedResponse(jid, quotedMessage, captured)
+await sock.sendMetaStep(jid, { text: 'Step' })
+await sock.fakeReply(jid, 'fake text', 'real text', jid)
+```
+
+</div>
+
+**أنواع خاصة**
+
+<div dir="ltr">
+
+```js
+await sock.sendInstantImage(jid, { url: './image.jpg' })
+await sock.sendInstantVideo(jid, { url: './video.mp4' })
+await sock.sendVpcRequest(jid, content)
+await sock.sendPaymentDetails(jid, content)
+await sock.sendGroupRootKeyRequest(jid, content)
+await sock.sendCarousel(jid, cards)
+await sock.sendStatusMentions({ text: 'Hello' }, [jid])
+```
+
+</div>
+
+**الجدولة**
+
+<div dir="ltr">
+
+```js
+const scheduled = await sock.scheduleMessage(jid, { text: 'Later' }, Date.now() + 3600000)
+await sock.unscheduleMessage(jid, scheduled.key)
+```
+
+</div>
+
+### الستوريات والحالة
+
+**الاستماع للستوريات**
+
+<div dir="ltr">
+
+```js
+sock.onStatusMessage(status => {})
+sock.onGroupStatusMessage(status => {})
+```
+
+</div>
+
+**التفاعل مع الستوريات**
+
+<div dir="ltr">
+
+```js
+await sock.likeStatus(status, '❤️')
+await sock.viewStatus(status)
+await sock.commentStatus(status, 'Nice!')
+const statusMedia = await sock.downloadStatus(status)
+await sock.deleteStory('STATUS_ID', [jid]) // alias of deleteStatus
+await sock.sendNewsletterStatus(newsletterJid, { text: 'Hello' })
+```
+
+</div>
+
+**ستوريات المجموعات**
+
+<div dir="ltr">
+
+```js
+await sock.likeGroupStatus(status, '❤️')
+await sock.viewGroupStatus(status)
+await sock.deleteGroupStatus(groupJid, key)
+```
+
+</div>
+
+### الاستقبال والأعمال
+
+**إيصالات وإعادة إرسال**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessageAck(node)
+await sock.sendRetryRequest(node)
+await sock.requestPlaceholderResend(key)
+await sock.requestRecentConversationsOnDemand({ conversationCount: 10, messagesPerConversation: 5 })
+```
+
+</div>
+
+**بروفايل الأعمال**
+
+<div dir="ltr">
+
+```js
+await sock.updateBussinesProfile({ description: 'My shop' })
+```
+
+</div>
+
 
 ---
 
