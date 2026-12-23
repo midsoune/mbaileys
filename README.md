@@ -190,6 +190,26 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 
 </div>
 
+- **515 restartRequired**: كيجي ديما مباشرة بعد الربط (pairing) — خاص إعادة إنشاء السوكيت بنفس auth والاتصال من جديد، ماشي خطأ. `withRestartRetry` كيديرها تلقائياً:
+
+<div dir="ltr">
+
+```js
+const { default: makeWASocket, useMultiFileAuthState, withRestartRetry } = require('baileys')
+const { state, saveCreds } = await useMultiFileAuthState('auth')
+const ctl = withRestartRetry(
+  () => makeWASocket({ auth: state }),
+  { onSocket: (sock) => {
+      sock.ev.on('creds.update', saveCreds)
+      sock.ev.on('connection.update', ({ connection }) => {
+        if (connection === 'open') console.log('Connected')
+      })
+  } }
+)
+```
+
+</div>
+
 - **428**: انقطاع مؤقت (شبكة/خادم) — عاود الاتصال بنفس الجلسة.
 - **401 loggedOut**: الجهاز تحيّد من الهاتف — مسح الجلسة واربط من جديد.
 - ما تخدمش **نفس الجلسة فجوج بلايص** فنفس الوقت: غادي يطيحو بجوج.
@@ -220,6 +240,7 @@ const sock = makeWASocket({
 |:---:|:---:|:---:|
 | الربط بكود، ردود MEX بـ JSON | `browser: 'chrome'` | Chrome |
 | هوية أندرويد، قنوات (Argo)، تفاعلات ستوري، كتالوج Business | `browser: 'android'` | Android (افتراضي) |
+| جهاز مرتبط iPhone | `browser: 'iphone'` | iPhone |
 
 &#x200F;**WhatsApp العادي**
 
