@@ -1016,6 +1016,21 @@ const biz = await sock.getBusinessProfile(jid)
 const catalog = await sock.getCatalog({ jid })
 const collections = await sock.getCollections(jid)
 const order = await sock.getOrderDetails(orderId, orderToken, sellerJid)
+
+// Add / edit / delete a product in your own catalog (Business account).
+// price is a normal amount: price: 1 shows as 1.00
+const product = await sock.productCreate({
+    name: 'Product name',
+    price: 1,
+    currency: 'MAD',
+    description: 'Product description',
+    images: [{ url: 'https://example.com/image.jpg' }],
+    url: 'https://example.com/product-1',
+    code: 'TEST-1',
+    isHidden: false
+})
+await sock.productUpdate(product.id, { price: 2 })
+await sock.productDelete([product.id])
 ```
 
 </div>
