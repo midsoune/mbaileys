@@ -318,6 +318,8 @@ await sock.sendMessage(jid, {
 
 // Annotation on the image/video, not necessarily a channel: without
 // polygonVertices it covers the full frame; pass [{ x, y }, ...] for a region
+// Live-tested: location, newsletter and add annotations work in chat;
+// url annotation did not render/tap in chat or status in our tests
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     caption: 'Caption',
