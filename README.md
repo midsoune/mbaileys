@@ -329,6 +329,8 @@ await sock.sendMessage(groupJid, {
 
 ### ميديا
 
+أي حقل ميديا (`image`/`video`/`audio`/`document`/`sticker`) كيقبل نفس الصيغ: **Buffer** (و`fs.readFileSync(...)` كيرجع Buffer)، ولا **`{ url }`** (رابط https ولا مسار ملف محلي)، ولا **`{ stream }`**. الأمثلة لتحت كتورّي الصيغ بجوج لكل نوع.
+
 **صورة**
 
 <div dir="ltr">
@@ -336,6 +338,14 @@ await sock.sendMessage(groupJid, {
 ```js
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
+    caption: 'Caption'
+})
+await sock.sendMessage(jid, {
+    image: fs.readFileSync('a.jpg'),
+    caption: 'Caption'
+})
+await sock.sendMessage(jid, {
+    image: buffer,
     caption: 'Caption'
 })
 
@@ -377,6 +387,14 @@ await sock.sendMessage(jid, {
     video: fs.readFileSync('v.mp4'),
     caption: 'Video caption'
 })
+await sock.sendMessage(jid, {
+    video: { url: 'https://example.com/v.mp4' },
+    caption: 'Video caption'
+})
+await sock.sendMessage(jid, {
+    video: buffer,
+    caption: 'Video caption'
+})
 ```
 
 </div>
@@ -388,6 +406,14 @@ await sock.sendMessage(jid, {
 ```js
 await sock.sendMessage(jid, {
     video: { url: 'https://example.com/a.mp4' },
+    gifPlayback: true
+})
+await sock.sendMessage(jid, {
+    video: fs.readFileSync('a.mp4'),
+    gifPlayback: true
+})
+await sock.sendMessage(jid, {
+    video: buffer,
     gifPlayback: true
 })
 ```
@@ -403,6 +429,14 @@ await sock.sendMessage(jid, {
     audio: { url: 'https://example.com/a.mp3' },
     mimetype: 'audio/mpeg'
 })
+await sock.sendMessage(jid, {
+    audio: fs.readFileSync('a.mp3'),
+    mimetype: 'audio/mpeg'
+})
+await sock.sendMessage(jid, {
+    audio: buffer,
+    mimetype: 'audio/mpeg'
+})
 ```
 
 </div>
@@ -414,6 +448,14 @@ await sock.sendMessage(jid, {
 ```js
 await sock.sendMessage(jid, {
     audio: buffer,
+    ptt: true
+})
+await sock.sendMessage(jid, {
+    audio: fs.readFileSync('voice.ogg'),
+    ptt: true
+})
+await sock.sendMessage(jid, {
+    audio: { url: 'https://example.com/voice.ogg' },
     ptt: true
 })
 ```
@@ -430,6 +472,16 @@ await sock.sendMessage(jid, {
     fileName: 'f.pdf',
     mimetype: 'application/pdf'
 })
+await sock.sendMessage(jid, {
+    document: fs.readFileSync('f.pdf'),
+    fileName: 'f.pdf',
+    mimetype: 'application/pdf'
+})
+await sock.sendMessage(jid, {
+    document: buffer,
+    fileName: 'f.pdf',
+    mimetype: 'application/pdf'
+})
 ```
 
 </div>
@@ -441,6 +493,12 @@ await sock.sendMessage(jid, {
 ```js
 await sock.sendMessage(jid, {
     sticker: fs.readFileSync('s.webp')
+})
+await sock.sendMessage(jid, {
+    sticker: { url: 'https://example.com/s.webp' }
+})
+await sock.sendMessage(jid, {
+    sticker: buffer
 })
 ```
 
@@ -454,6 +512,35 @@ await sock.sendMessage(jid, {
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     viewOnce: true
+})
+await sock.sendMessage(jid, {
+    image: fs.readFileSync('a.jpg'),
+    viewOnce: true
+})
+await sock.sendMessage(jid, {
+    video: buffer,
+    viewOnce: true
+})
+```
+
+</div>
+
+**فيديو دائري (PTV)**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    video: fs.readFileSync('note.mp4'),
+    ptv: true
+})
+await sock.sendMessage(jid, {
+    video: { url: 'https://example.com/note.mp4' },
+    ptv: true
+})
+await sock.sendMessage(jid, {
+    video: buffer,
+    ptv: true
 })
 ```
 
@@ -571,7 +658,7 @@ await sock.sendMessage(jid, {
         name: 'Choose one',
         values: [
             { name: 'Option A', image: { url: 'https://example.com/a.jpg' } },
-            { name: 'Option B', image: { url: 'https://example.com/b.jpg' } }
+            { name: 'Option B', image: fs.readFileSync('b.jpg') } // Buffer works too
         ],
         selectableCount: 1
     }
@@ -852,7 +939,9 @@ await sock.sendMessage(jid, {
 await sock.sendMessage(jid, {
     album: [
         { image: { url } },
-        { video: { url } }
+        { video: { url } },
+        { image: fs.readFileSync('a.jpg') },
+        { video: buffer }
     ]
 })
 ```
@@ -1091,7 +1180,7 @@ const product = await sock.productCreate({
     price: 1,
     currency: 'MAD',
     description: 'Product description',
-    images: [{ url: 'https://example.com/image.jpg' }],
+    images: [{ url: 'https://example.com/image.jpg' }], // or [fs.readFileSync('image.jpg')] / [buffer]
     url: 'https://example.com/product-1',
     code: 'TEST-1',
     isHidden: false
@@ -1118,6 +1207,12 @@ const favorites = await sock.getFavoriteStickers()
 const recents = await sock.getRecentStickers()
 // [{ fileHash, url, directPath, mimetype, width, height, fileLength, mediaKey, fileEncSha256, weight, lastStickerSentTs, isLottie }]
 const fresh = await sock.getRecentStickers({ refresh: true, timeoutMs: 15000 })
+// expired media URL? ask the phone to re-upload (UPLOAD_STICKER), like WA Web:
+const { stickers, missing } = await sock.requestStickerReupload(favorites)
+// or automatically, only for the expired ones:
+const favoritesFresh = await sock.getFavoriteStickers({ reuploadExpired: true, timeoutMs: 15000 })
+const recentsFresh = await sock.getRecentStickers({ reuploadExpired: true })
+sock.ev.on('stickers.reupload', ({ stanzaId, stickers }) => { /* fresh url/directPath/mediaKey */ })
 ```
 
 Favorites are read live from app-state `regular_low`; recents arrive in
@@ -1127,7 +1222,16 @@ session the phone may not answer it (live-tested: no answer), so recents
 are reliable from a fresh pairing. Both also arrive on
 `messaging-history.set` as `favoriteStickers` / `recentStickers`.
 Installed sticker packs are not synced to linked devices; a pack only
-arrives as a `stickerPackMessage` in a chat.
+arrives as a `stickerPackMessage` in a chat. When a sticker media URL
+expires (`oe=` in the past, or no url/directPath left), WA Web asks the
+phone to re-upload it with the `UPLOAD_STICKER` peer-data operation;
+`requestStickerReupload(stickers)` does the same manually (sticker
+objects or fileHash strings, phone must be online) and resolves with
+`{ requestId, requested, stickers, missing }`, while
+`{ reuploadExpired: true }` on `getFavoriteStickers()` /
+`getRecentStickers()` re-uploads only the expired ones automatically
+and returns the list with fresh media fields (unchanged if the phone
+does not answer).
 
 </div>
 
@@ -1298,6 +1402,8 @@ await sock.updateProfilePicture(
     sock.user.id,
     fs.readFileSync('me.jpg')
 )
+// or: await sock.updateProfilePicture(sock.user.id, { url: 'https://example.com/me.jpg' })
+// or: await sock.updateProfilePicture(sock.user.id, buffer)
 ```
 
 </div>
@@ -1319,6 +1425,7 @@ await sock.removeProfilePicture(sock.user.id)
 ```js
 const fbid = await sock.updateCoverPhoto(fs.readFileSync('cover.jpg'))
 // or: await sock.updateCoverPhoto({ url: 'https://example.com/cover.jpg' })
+// or: await sock.updateCoverPhoto(buffer)
 
 await sock.removeCoverPhoto(fbid)
 ```
@@ -1506,6 +1613,8 @@ const analytics = await sock.newsletterAdminInsights(channelJid)
 await sock.newsletterUpdateName(channelJid, 'New name')
 await sock.newsletterUpdateDescription(channelJid, 'New description')
 await sock.newsletterUpdatePicture(channelJid, fs.readFileSync('c.jpg'))
+// or: await sock.newsletterUpdatePicture(channelJid, { url: 'https://example.com/c.jpg' })
+// or: await sock.newsletterUpdatePicture(channelJid, buffer)
 await sock.newsletterMute(channelJid)
 await sock.newsletterDelete(channelJid)
 ```
@@ -1694,6 +1803,9 @@ await sock.sendMessage('status@broadcast', {
     image: { url },
     caption: 'Caption'
 }, { statusJidList })
+// same media forms as chat: image: fs.readFileSync('a.jpg') / image: buffer
+// video status: { video: { url: 'https://example.com/v.mp4' } } /
+// { video: fs.readFileSync('v.mp4') } / { video: buffer }
 ```
 
 </div>
@@ -1710,7 +1822,7 @@ await sock.sendMessage('status@broadcast', {
         musicContentMediaId: '1890829848757869',
         title: 'ROUTINE',
         author: 'Stormy, MC PH',
-        artwork: fs.readFileSync('album.jpg'), // or { url }
+        artwork: fs.readFileSync('album.jpg'), // or { url } or buffer
         overlapDurationInMs: 15000
     }
 }, { statusJidList })
@@ -2466,7 +2578,40 @@ const lists = await sock.getCloseFriends()
 await sock.setCloseFriends({ mode: 'CUSTOM_LIST', customLists: [{ listId: 'close_friends', name: 'Close friends', emoji: '💜', isSelected: true, userJid: [jid] }] })
 const sameLists = await sock.getStatusPrivacyLists() // alias of getCloseFriends
 // mode: "ALLOW_LIST" - "DENY_LIST" - "CONTACTS" - "CLOSE_FRIENDS" - "CUSTOM_LIST"
-await sock.setStatusPrivacyLists({ mode: 'CONTACTS' }) // alias of setCloseFriends
+await sock.setStatusPrivacyLists({ mode: 'CONTACTS', customLists: [] }) // alias of setCloseFriends
+```
+
+**قوائم الحالة: القراءة والتبديل والنشر (الأصلي #3365)**
+
+القراءة: القوائم كيوصلو فـ`settings.update` وفـ`status.privacy`، و`getCloseFriends()` كيرجع آخر قيمة معروفة.
+
+⚠️ `updateStatusAudience` كيبدل الإعداد كامل: واتساب كيخزنو كتلة وحدة، وأي لائحة ما دخلتيهاش غادي تتمسح حتى من الهاتف. ديما بدا من آخر قيمة وصلاتك، وبـ`expected` أي تبديل من جهاز آخر كيرجع خطأ 409 بلا ما يتكتب فوقو.
+
+<div dir="ltr">
+
+```js
+sock.ev.on('settings.update', ({ statusPrivacy }) => {
+    if (statusPrivacy) console.log(statusPrivacy.customLists)
+})
+sock.ev.on('status.privacy', (statusPrivacy) => {})
+
+const current = await sock.getCloseFriends()
+// mode: "ALLOW_LIST" - "DENY_LIST" - "CONTACTS" - "CLOSE_FRIENDS" - "CUSTOM_LIST"
+await sock.updateStatusAudience({
+    ...current,
+    mode: 'CUSTOM_LIST',
+    customLists: [{ listId: 'close_friends', name: 'Close friends', emoji: '💜', isSelected: true, userJid: [jid] }]
+}, { expected: current })
+
+// Purple ring + list name/emoji for viewers; statusJidList still
+// decides who gets it (omit it to use the stored list).
+await sock.sendMessage('status@broadcast', {
+    text: 'Close friends only',
+    statusAudience: { listId: 'close_friends', listName: 'Close friends', listEmoji: '💜' }
+}, { statusJidList: [jid] })
+
+// Group statuses have no custom-list audience: this throws 400.
+await sock.sendMessage(groupJid, { text: 'hi', groupStatus: true, statusAudience: true })
 ```
 
 </div>
@@ -2815,8 +2960,10 @@ await sock.importGroupHistoryBundle(message)
 
 ```js
 await sock.sendAlbum(jid, [{ image: { url: './1.jpg' } }, { image: { url: './2.jpg' } }])
-await sock.sendAudioSticker(jid, { url: './sticker.webp' }, { url: './audio.mp3' })
-await sock.sendAudioStickerNaked(jid, { url: './sticker.webp' }, { url: './audio.mp3' }) // alias
+await sock.sendAlbum(jid, [{ image: fs.readFileSync('./1.jpg') }, { video: buffer }])
+// audio sticker: sticker takes Buffer/{ url }; audio takes a Buffer (or an audioMessage object)
+await sock.sendAudioSticker(jid, { url: './sticker.webp' }, fs.readFileSync('./audio.mp3'))
+await sock.sendAudioStickerNaked(jid, fs.readFileSync('./sticker.webp'), buffer) // alias
 console.log(sock.parseMention('Hello @212600000000'))
 console.log(sock.getName(jid))
 sock.messageSecurityStore // store used for message security state
@@ -2854,6 +3001,8 @@ await sock.setChatWallpaper(jid, null) // back to default wallpaper
 // Same thing through sendMessage (customImage upload included); false clears
 await sock.sendMessage(jid, { chatTheme: { colorSchemeId: 'Emerald@Tonal' } })
 await sock.sendMessage(jid, { chatTheme: { wallpaper: { url: './wallpaper.jpg' }, dimLevel: 0.3 } })
+await sock.sendMessage(jid, { chatTheme: { wallpaper: fs.readFileSync('./wallpaper.jpg'), dimLevel: 0.3 } })
+await sock.sendMessage(jid, { chatTheme: { wallpaper: buffer, dimLevel: 0.3 } })
 await sock.sendMessage(jid, { chatTheme: false })
 // Reuse an uploaded wallpaper in many chats without re-uploading:
 // upload once, then pass the returned object anywhere a custom image goes.
@@ -2932,7 +3081,9 @@ await sock.fakeReply(jid, 'fake text', 'real text', jid)
 
 ```js
 await sock.sendInstantImage(jid, { url: './image.jpg' })
+await sock.sendInstantImage(jid, fs.readFileSync('./image.jpg'))
 await sock.sendInstantVideo(jid, { url: './video.mp4' })
+await sock.sendInstantVideo(jid, buffer)
 await sock.sendVpcRequest(jid, content)
 await sock.sendPaymentDetails(jid, content)
 await sock.sendGroupRootKeyRequest(jid, content)
@@ -3017,6 +3168,9 @@ const { BUSINESS_CATEGORIES, searchBusinessCategories } = require('mbaileys')
 const found = searchBusinessCategories('travel') // [{ id: '128232937246338', name: 'Travel Transportation' }, ...]
 const alsoOnSock = sock.searchBusinessCategories('bakery')
 await sock.updateBussinesProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs
+const features = await sock.getBusinessFeatures() // { bbPro: { status, eligible }, marketingMessages: { status, eligible } }
+const onlyMarketing = await sock.getBusinessFeatures({ bbPro: false })
+const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [{ jid, ... }] }
 ```
 
 </div>
