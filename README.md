@@ -2886,10 +2886,21 @@ await sock.refreshUsername('myname')
 <div dir="ltr">
 
 ```js
+await sock.rejectCall(callId, jid)
+// Signaling only: acceptCall does not carry VoIP audio.
+await sock.acceptCall(callId, jid, creatorJid)
+// true - false
+await sock.muteCall(callId, jid, creatorJid, true)
 await sock.endCall(callId, jid, 'rejected')
+// With duration: terminate carries duration/audio_duration in ms, then
+// the same duration is reported to @call like WA Web.
+await sock.endCall(callId, jid, { durationMs: 9673, audioDurationMs: 9673, creator: creatorJid })
+await sock.reportCallDuration(callId, jid, creatorJid, { audioDurationMs: 9693 })
 await sock.raiseHand(callId, jid, creatorJid, true)
 await sock.screenShare(callId, jid, creatorJid, true)
 await sock.setCallStanzaHandler(node => {})
+// Incoming call events: mute_v2 gives muted/muteState; terminate and
+// duration give durationMs/audioDurationMs.
 ```
 
 </div>
@@ -2901,6 +2912,11 @@ await sock.setCallStanzaHandler(node => {})
 ```js
 await sock.assertSessions([jid], false)
 const tokens = await sock.getPrivacyTokens([jid])
+// trusted_contact token: issued to the peer automatically after a 1:1
+// send, at most once per 7-day bucket; call it yourself only to force:
+// true - false (already issued this bucket, or not a regular user)
+const issued = await sock.issueTcTokenIfNeeded(jid)
+const forced = await sock.issueTcTokenIfNeeded(jid, { force: true })
 // undefined (delivery) - "read" - "read-self" - "played"
 await sock.sendReceipt(jid, undefined, ['MESSAGE_ID'], 'read')
 // undefined (delivery) - "read" - "read-self" - "played"
