@@ -587,12 +587,25 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-await sock.sendMessage(jid, {
-    pollUpdate: {
-        pollCreationMessageKey: pollMsg.key,
-        votes: ['Option A']
-    }
-})
+await sock.votePoll(pollMsg, ['Option A'])
+// alias: sock.sendPollVote(pollMsg, 'Option A')
+// withdraw: sock.votePoll(pollMsg, [])
+// quiz (exactly one answer, cannot withdraw):
+await sock.voteQuiz(quizMsg, 'Yes')
+// alias: sock.sendQuizVote(quizMsg, 'Yes')
+```
+
+</div>
+
+**كود الأمان والتحقق من التشفير**
+
+كيجيب كود الأمان ديال 60 رقم لمحادثة فردية، مع payload ديال QR (بايتات protobuf ترسمها QR ثنائي). كيجلب مفاتيح هوية جميع أجهزة الطرفين بلا ما يخلق جلسة.
+
+<div dir="ltr">
+
+```js
+const { code, groups, qrPayload, qrBase64 } = await sock.getSecurityCode('212637350161@s.whatsapp.net')
+console.log(groups.join(' '))
 ```
 
 </div>
@@ -1063,6 +1076,10 @@ const blockedMe = await sock.isBlocked(jid)
 
 ```js
 const biz = await sock.getBusinessProfile(jid)
+// biz: wid, tag, address, description, website[], categories[], categoriesDetailed[{id,name}],
+// email, category, business_hours{timezone,business_config[]}, commerceExperience, cartEnabled,
+// botTypingIndicatorEnabled, memberSinceText, memberSinceTs, automatedType, callingAutomatedType,
+// bizIdentityInfo{display_name,is_signed,phone_number,revoked,serial,type,vlevel}, pills[]
 const catalog = await sock.getCatalog({ jid })
 const collections = await sock.getCollections(jid)
 const order = await sock.getOrderDetails(orderId, orderToken, sellerJid)
@@ -1092,6 +1109,25 @@ const all = await sock.getQuickReplies({ includeDeleted: true })
 await sock.addOrEditQuickReply({ shortcut: 'hello', message: 'Hi!', timestamp: '1' })
 await sock.removeQuickReply('1')
 ```
+
+Stickers of the account (favorite + recent):
+
+```js
+const favorites = await sock.getFavoriteStickers()
+// [{ fileHash, url, directPath, mimetype, width, height, fileLength, mediaKey, fileEncSha256, isFavorite: true, isLottie, timestamp }]
+const recents = await sock.getRecentStickers()
+// [{ fileHash, url, directPath, mimetype, width, height, fileLength, mediaKey, fileEncSha256, weight, lastStickerSentTs, isLottie }]
+const fresh = await sock.getRecentStickers({ refresh: true, timeoutMs: 15000 })
+```
+
+Favorites are read live from app-state `regular_low`; recents arrive in
+history sync at pairing. `getRecentStickers()` also asks the phone for a
+recent-sticker bootstrap when it has no cache, but on an established
+session the phone may not answer it (live-tested: no answer), so recents
+are reliable from a fresh pairing. Both also arrive on
+`messaging-history.set` as `favoriteStickers` / `recentStickers`.
+Installed sticker packs are not synced to linked devices; a pack only
+arrives as a `stickerPackMessage` in a chat.
 
 </div>
 
@@ -2365,7 +2401,23 @@ await sock.updateTextStatus('Busy', '🔥')
 const textStatuses = await sock.fetchTextStatus([jid])
 const about = await sock.fetchAbout(jid)
 const durations = await sock.fetchDisappearingDuration(jid)
-await sock.updateDisableLinkPreviewsPrivacy(true)
+// true = turn off link previews - false = turn them back on
+await sock.disableLinkPreview(true)
+```
+
+</div>
+
+**تقرير بيانات الحساب والقنوات (GDPR)**
+
+<div dir="ltr">
+
+```js
+// request: WhatsApp prepares the report over days, then notifies you
+await sock.requestAccountReport()
+await sock.requestNewsletterReport()
+// status: read the current state of each report ('none' if never requested)
+const accountReport = await sock.getAccountReportStatus()
+const newsletterReport = await sock.getNewsletterReportStatus()
 ```
 
 </div>
@@ -2778,9 +2830,50 @@ sock.messageRetryManager // manager of the recent-message retry cache
 <div dir="ltr">
 
 ```js
-await sock.setChatTheme(jid, theme)
-await sock.setChatBubbles(jid, colorSchemeId)
-await sock.setChatWallpaper(jid, { url: './wallpaper.jpg' })
+// Built-in color scheme: 'Name@Tonal' / 'Name@Minimal' (chatThemeId: 'Emerald' means 'Emerald@Tonal')
+await sock.setChatTheme(jid, { colorSchemeId: 'Emerald@Tonal' })
+await sock.setChatBubbles(jid, 'Emerald@Minimal')
+// Solid background: '#RRGGBB' / '#AARRGGBB' string or ARGB integer (0xff112233)
+await sock.setChatTheme(jid, { solidColor: { colorLight: '#e7f6ec', colorDark: '#0b141a', isDoodleEnabled: true } })
+// Stock / animated wallpaper by id; dimLevel is 0..1 (opacity 0..100 also works)
+await sock.setChatTheme(jid, { stockImage: { stockImageId: 'stock-id', dimLevel: 0.3 } })
+await sock.setChatTheme(jid, { animatedWallpaper: { animatedWallpaperId: 'anim-id', opacity: 30 } })
+// Custom wallpaper, Baileys media style like { image: Buffer } / { image: { url } }:
+// wallpaper is a Buffer, { url } (URL or local path), or an uploaded object (below).
+// wallpaper.type: "custom" - "solid" - "stock" - "animated" - "default"
+await sock.setChatWallpaper(jid, { url: './wallpaper.jpg' }, { dimLevel: 0.3 })
+await sock.setChatWallpaper(jid, fs.readFileSync('./wallpaper.jpg'))
+await sock.setChatTheme(jid, { wallpaper: { url: './wallpaper.jpg' }, dimLevel: 0.3 })
+await sock.setChatTheme(jid, { wallpaper: { type: 'solid', colorLight: '#e7f6ec', colorDark: '#0b141a' } })
+await sock.setChatTheme(jid, { wallpaper: { type: 'stock', id: 'stock-id', dimLevel: 0.3 } })
+// customImage/solidColor/stockImage/animatedWallpaper/defaultWallpaper still work as aliases
+// Default wallpaper / clear the shared theme
+await sock.setChatTheme(jid, { defaultWallpaper: true })
+await sock.setChatTheme(jid, false) // clearTheme
+await sock.setChatWallpaper(jid, null) // back to default wallpaper
+// Same thing through sendMessage (customImage upload included); false clears
+await sock.sendMessage(jid, { chatTheme: { colorSchemeId: 'Emerald@Tonal' } })
+await sock.sendMessage(jid, { chatTheme: { wallpaper: { url: './wallpaper.jpg' }, dimLevel: 0.3 } })
+await sock.sendMessage(jid, { chatTheme: false })
+// Reuse an uploaded wallpaper in many chats without re-uploading:
+// upload once, then pass the returned object anywhere a custom image goes.
+// mediaKey/fileEncSha256/fileSha256 may be Buffer/Uint8Array or base64
+// strings, so the object can be JSON-persisted and reused later.
+const wallpaper = await sock.uploadChatWallpaper({ url: './wallpaper.jpg' }, { dimLevel: 0.3 })
+// wallpaper = { directPath, mediaKey, fileEncSha256, fileSha256, dimLevel }
+await sock.setChatWallpaper(groupJid, wallpaper)
+await sock.setChatTheme(jid, { wallpaper })
+await sock.sendMessage(jid, { chatTheme: { wallpaper, dimLevel: 0.5 } })
+// Receiving: emitted for 1:1/group changes; newsletter/status/broadcast,
+// malformed settings, and timestamps >5min in the future are ignored.
+// Sending to newsletter/status/broadcast throws a 400 error.
+sock.ev.on('chat-theme.update', change => {
+    // { id, jid, author, fromMe, key, settingTimestampMs, clearTheme,
+    //   colorSchemeId, defaultWallpaper, solidColor, stockImage,
+    //   animatedWallpaper, customImage, wallpaper, chatThemeSetting, message }
+    console.log(change.jid, change.author, change.colorSchemeId, change.clearTheme)
+})
+const change = sock.getChatThemeChange(message) // same parse, or null
 const ephemeral = await sock.getEphemeralGroup(groupJid)
 ```
 
@@ -2792,6 +2885,7 @@ const ephemeral = await sock.getEphemeralGroup(groupJid)
 
 ```js
 await sock.updateMemberLabel(groupJid, 'VIP', true)
+await sock.updateMemberLabel(groupJid, 'VIP', { showAdminBadge: true }) // original #3363 options form
 await sock.addAdminTag(groupJid, true, 'Admin')
 await sock.setLimitSharing(jid, true) // alias of setAdvancedChatPrivacy
 const limitSharing = await sock.getLimitSharing(jid) // alias of getAdvancedChatPrivacy
@@ -2919,7 +3013,10 @@ await sock.requestRecentConversationsOnDemand({ conversationCount: 10, messagesP
 <div dir="ltr">
 
 ```js
-await sock.updateBussinesProfile({ description: 'My shop' })
+const { BUSINESS_CATEGORIES, searchBusinessCategories } = require('mbaileys')
+const found = searchBusinessCategories('travel') // [{ id: '128232937246338', name: 'Travel Transportation' }, ...]
+const alsoOnSock = sock.searchBusinessCategories('bakery')
+await sock.updateBussinesProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs
 ```
 
 </div>
