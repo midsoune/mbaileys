@@ -1141,6 +1141,10 @@ console.log(res?.exists, res?.jid)
 ```js
 // "image" - "preview"
 const pic = await sock.profilePictureUrl(jid, 'image')
+// "image" - "preview"; commonGid: a group you share with them, for a picture only visible through it
+const picViaGroup = await sock.profilePictureUrl(jid, 'preview', { commonGid: groupJid })
+const verified = await sock.fetchVerifiedName(jid) // [{ id, verifiedName, verifiedLevel, serial, issuer }]
+await sock.reportSpam(jid) // flow: "overflow_menu_report" (default)
 const [user] = await sock.fetchStatus(jid)
 console.log(user?.status) // { status, setAt, emoji?, duration? }
 ```
@@ -2986,6 +2990,8 @@ const posts = await sock.newsletterFetchMessages('JID', newsletterJid, 20)
 const updates = await sock.newsletterFetchUpdates(newsletterJid, 20)
 await sock.subscribeNewsletterUpdates(newsletterJid)
 const subscribed = await sock.newsletterSubscribed()
+await sock.newsletterRecordExposures([{ newsletter_id: newsletterJid }]) // exposure objects as WA Web sends them
+const mexData = await sock.newsletterMexQuery('26944199458535748', { input: { key: newsletterJid } }) // captured ids: 26944199458535748 - 27456920720571478 - 29854140540934001
 const messageUpdates = await sock.newsletterFetchMessageUpdates(newsletterJid)
 // "FOLLOWER_NOTIFICATIONS" - "ADMIN_NOTIFICATIONS"
 await sock.newsletterUpdateUserSetting(newsletterJid, 'FOLLOWER_NOTIFICATIONS', true)
