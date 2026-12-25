@@ -729,7 +729,7 @@ await sock.voteQuiz(quizMsg, 'Yes')
 <div dir="ltr">
 
 ```js
-const { code, groups, qrPayload, qrBase64 } = await sock.getSecurityCode('212637350161@s.whatsapp.net')
+const { code, groups, qrPayload, qrBase64 } = await sock.getSecurityCode('212600000009@s.whatsapp.net')
 console.log(groups.join(' '))
 ```
 

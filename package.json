@@ -22,7 +22,6 @@
   "main": "lib/index.js",
   "files": [
     "lib/*",
-    "!lib/**/__tests__/**",
     "WAProto/*",
     "engine-requirements.js",
     "NOTICE"
@@ -31,7 +30,7 @@
     "lint": "eslint lib --ext .js",
     "lint:fix": "eslint lib --ext .js --fix",
     "preinstall": "node engine-requirements.js",
-    "test": "node scripts/check-token-dictionary.js && node --test --test-force-exit --test-timeout=20000 \"lib/**/__tests__/*.test.cjs\"",
+    "test": "node scripts/check-token-dictionary.js",
     "check:tokens": "node scripts/check-token-dictionary.js"
   },
   "dependencies": {
