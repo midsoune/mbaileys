@@ -1,5 +1,5 @@
 {
-  "name": "baileys",
+  "name": "mbaileys",
   "version": "7.4.7",
   "description": "WhatsApp API Modification By MidSoune",
   "keywords": [
@@ -12,10 +12,10 @@
     "automation",
     "multi-device"
   ],
-  "homepage": "https://github.com/midsoune/Baileys",
+  "homepage": "https://github.com/midsoune/mbaileys",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/midsoune/Baileys.git"
+    "url": "git+https://github.com/midsoune/mbaileys.git"
   },
   "license": "MIT",
   "author": "MidSoune",
@@ -33,7 +33,7 @@
     "lint:fix": "yarn lint --fix",
     "preinstall": "node engine-requirements.js",
     "release": "release-it",
-    "test": "node scripts/check-token-dictionary.js && jest",
+    "test": "node scripts/check-token-dictionary.js && node --test --test-force-exit --test-timeout=20000 \"lib/**/__tests__/*.test.cjs\"",
     "update:version": "node scripts/update-version.js",
     "check:tokens": "node scripts/check-token-dictionary.js"
   },
@@ -51,64 +51,47 @@
   "devDependencies": {
     "conventional-changelog-cli": "^5.0.0",
     "eslint": "^8.57.1",
-    "jest": "^30.1.1",
     "jimp": "^0.22.12",
     "release-it": "^19.0.0"
   },
   "peerDependencies": {
     "audio-decode": "^2.2.2 || ^3.0.0 || ^4.0.0",
-    "@roamhq/wrtc": "^0.10.0",
-    "cache-manager": "^5.7.6",
     "jimp": "^0.22.12",
-    "link-preview-js": "^5.0.0",
     "music-metadata": "^11.0.0 || ^12.2.0 || ^13.0.0",
-    "mathjax-full": "^3.2.2",
     "pino": "^9.6",
-    "qrcode-terminal": "^0.12.0",
-    "sharp": "^0.35.1"
+    "sharp": "^0.35.1",
+    "better-sqlite3": "^11.0.0 || ^12.0.0"
   },
   "peerDependenciesMeta": {
     "audio-decode": {
       "optional": true
     },
-    "@roamhq/wrtc": {
-      "optional": true
-    },
-    "cache-manager": {
-      "optional": true
-    },
     "jimp": {
-      "optional": true
-    },
-    "link-preview-js": {
       "optional": true
     },
     "music-metadata": {
       "optional": true
     },
-    "mathjax-full": {
-      "optional": true
-    },
     "pino": {
       "optional": true
     },
-    "qrcode-terminal": {
+    "sharp": {
       "optional": true
     },
-    "sharp": {
+    "better-sqlite3": {
       "optional": true
     }
   },
   "packageManager": "yarn@1.22.19",
   "engines": {
-    "node": ">=20.0.0",
+    "node": "^20.19.0 || >=22.12.0",
     "bun": ">=1.0.0"
   },
   "directories": {
     "lib": "lib"
   },
   "bugs": {
-    "url": "https://github.com/midsoune/Baileys/issues"
+    "url": "https://github.com/midsoune/mbaileys/issues"
   },
   "resolutions": {
     "glob": "^10.0.0",

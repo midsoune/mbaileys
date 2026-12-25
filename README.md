@@ -3441,7 +3441,7 @@ await sock.requestRecentConversationsOnDemand({ conversationCount: 10, messagesP
 const { BUSINESS_CATEGORIES, searchBusinessCategories } = require('mbaileys')
 const found = searchBusinessCategories('travel') // [{ id: '128232937246338', name: 'Travel Transportation' }, ...]
 const alsoOnSock = sock.searchBusinessCategories('bakery')
-await sock.updateBussinesProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs
+await sock.updateBussinesProfile({ description: 'My shop', categories: ['128232937246338'] }) // categories: category IDs, e.g. found.map(c => c.id)
 const features = await sock.getBusinessFeatures() // { bbPro: { status, eligible }, marketingMessages: { status, eligible } }
 const onlyMarketing = await sock.getBusinessFeatures({ bbPro: false })
 const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [{ jid, ... }] }

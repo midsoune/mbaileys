@@ -1,0 +1,5 @@
+{
+  "env": { "node": true, "es2022": true },
+  "parserOptions": { "ecmaVersion": 2022 },
+  "rules": { "no-undef": "error", "no-dupe-keys": "error", "no-unreachable": "error" }
+}
