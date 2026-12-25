@@ -1,0 +1,17 @@
+mbaileys
+Copyright (c) 2026 MidSoune
+
+This product is a fork of Baileys (https://github.com/WhiskeySockets/Baileys),
+which is licensed under the MIT License. The upstream copyright and
+permission notices must be retained in copies of the upstream code; see the
+LICENSE file in the upstream repository for the exact upstream notice, and
+the LICENSE file in this repository for the terms covering this fork.
+
+The WAProto extraction scripts in scripts/ are adapted from
+innovatorssoft/Baileys (Copyright 2026 Innovatorssoft) and are licensed
+under the Apache License, Version 2.0; see scripts/LICENSE and
+scripts/README.md.
+
+WAProto/ contains protocol definitions generated from WhatsApp Web by the
+scripts in scripts/. WhatsApp is a trademark of its respective owner; this
+project is not affiliated with or endorsed by WhatsApp or Meta.

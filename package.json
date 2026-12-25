@@ -22,19 +22,16 @@
   "main": "lib/index.js",
   "files": [
     "lib/*",
+    "!lib/**/__tests__/**",
     "WAProto/*",
-    "engine-requirements.js"
+    "engine-requirements.js",
+    "NOTICE"
   ],
   "scripts": {
-    "changelog:last": "conventional-changelog -p angular -r 2",
-    "changelog:preview": "conventional-changelog -p angular -u",
-    "changelog:update": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
     "lint": "eslint lib --ext .js",
-    "lint:fix": "yarn lint --fix",
+    "lint:fix": "eslint lib --ext .js --fix",
     "preinstall": "node engine-requirements.js",
-    "release": "release-it",
     "test": "node scripts/check-token-dictionary.js && node --test --test-force-exit --test-timeout=20000 \"lib/**/__tests__/*.test.cjs\"",
-    "update:version": "node scripts/update-version.js",
     "check:tokens": "node scripts/check-token-dictionary.js"
   },
   "dependencies": {
@@ -49,10 +46,8 @@
     "ws": "^8.21.0"
   },
   "devDependencies": {
-    "conventional-changelog-cli": "^5.0.0",
     "eslint": "^8.57.1",
-    "jimp": "^0.22.12",
-    "release-it": "^19.0.0"
+    "jimp": "^0.22.12"
   },
   "peerDependencies": {
     "audio-decode": "^2.2.2 || ^3.0.0 || ^4.0.0",
@@ -60,7 +55,11 @@
     "music-metadata": "^11.0.0 || ^12.2.0 || ^13.0.0",
     "pino": "^9.6",
     "sharp": "^0.35.1",
-    "better-sqlite3": "^11.0.0 || ^12.0.0"
+    "better-sqlite3": "^11.0.0 || ^12.0.0",
+    "cache-manager": "^5.7.6",
+    "link-preview-js": "^5.0.0",
+    "mathjax-full": "^3.2.2",
+    "qrcode-terminal": "^0.12.0"
   },
   "peerDependenciesMeta": {
     "audio-decode": {
@@ -79,6 +78,18 @@
       "optional": true
     },
     "better-sqlite3": {
+      "optional": true
+    },
+    "cache-manager": {
+      "optional": true
+    },
+    "link-preview-js": {
+      "optional": true
+    },
+    "mathjax-full": {
+      "optional": true
+    },
+    "qrcode-terminal": {
       "optional": true
     }
   },

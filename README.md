@@ -41,7 +41,7 @@ npm install mbaileys
 
 </div>
 
-كيخدم بـ Node.js 20+، وكيتعرف على Bun (>=1.0): `useSqliteAuthState` كيستعمل `bun:sqlite` تلقائياً تحت Bun بلا حتى dependency زايدة.
+كيخدم بـ Node.js ‏`^20.19.0 || >=22.12.0` (نفس `engines` فـ `package.json`؛ Node أقدم من هادا كيترفض فـ `preinstall` حيت `WAProto` كيتحمّل بـ `require(esm)`). Bun ماشي runtime مدعوم رسمياً وماشي مختبر فـ CI، ولكن `useSqliteAuthState` كيتعرف عليه وكيستعمل `bun:sqlite` تلقائياً إلا خدمتي بيه.
 
 أو التثبيت من GitHub:
 
@@ -60,7 +60,7 @@ npm install github:midsoune/mbaileys
 ```json
 {
   "dependencies": {
-    "baileys": "github:midsoune/mbaileys"
+    "mbaileys": "github:midsoune/mbaileys"
   }
 }
 ```
@@ -72,7 +72,7 @@ npm install github:midsoune/mbaileys
 <div dir="ltr">
 
 ```js
-const { default: makeWASocket, useMultiFileAuthState } = require('baileys')
+const { default: makeWASocket, useMultiFileAuthState } = require('mbaileys')
 
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('auth')
@@ -107,7 +107,7 @@ start()
 - **أنواع إضافية**: ألبوم، حدث Event، استطلاع بصور، ملصق صوتي، جدولة إرسال.
 - **أمان**: إصلاح GHSA ديال تسميم LID→PN عبر مكالمات مزيفة.
 
-> كل مثال فهاد الملف مؤكد من كود المكتبة.
+> الأمثلة مأخوذة من كود المكتبة ومراجعة معاه، ولكن ماشي كل توقيع دالة مختبر حياً؛ إلا لقيتي مثال ما خدامش، فتح issue.
 
 ---
 
@@ -126,12 +126,14 @@ const sock = makeWASocket({ auth: state })
 
 </div>
 
-**الجلسة فـ SQLite (بديل المجلد، كيخدم فـ Termux بلا بناء)**
+**الجلسة فـ SQLite (بديل المجلد)**
+
+كيستعمل `node:sqlite` المدمج إلا كان Node ‏`>=22.5` (بلا حتى dependency وبلا بناء، حتى فـ Termux)، وإلا كيحاول `better-sqlite3` الاختياري (خاصك تثبتو بنفسك: `npm install better-sqlite3`، وهو native module كيتبنى عند التثبيت). فـ Node 20.19 بلا `better-sqlite3` هاد المثال ما غاديش يخدم.
 
 <div dir="ltr">
 
 ```js
-const { useSqliteAuthState } = require('baileys')
+const { useSqliteAuthState } = require('mbaileys')
 
 const { state, saveCreds } = useSqliteAuthState('auth.db')
 const sock = makeWASocket({ auth: state })
@@ -160,7 +162,7 @@ sock.ev.on('creds.update', saveCreds)
 <div dir="ltr">
 
 ```js
-const { Browsers } = require('baileys')
+const { Browsers } = require('mbaileys')
 const sock = makeWASocket({ auth: state, browser: Browsers.ubuntu('Chrome') })
 if (!sock.authState.creds.registered) {
   const code = await sock.requestPairingCode('212600000000', 'MIDSOUNE')
@@ -175,7 +177,7 @@ if (!sock.authState.creds.registered) {
 <div dir="ltr">
 
 ```js
-const { DisconnectReason } = require('baileys')
+const { DisconnectReason } = require('mbaileys')
 sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
   if (connection === 'close') {
     const code = lastDisconnect?.error?.output?.statusCode
@@ -196,7 +198,7 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 <div dir="ltr">
 
 ```js
-const { default: makeWASocket, useMultiFileAuthState, withRestartRetry } = require('baileys')
+const { default: makeWASocket, useMultiFileAuthState, withRestartRetry } = require('mbaileys')
 const { state, saveCreds } = await useMultiFileAuthState('auth')
 const ctl = withRestartRetry(
   () => makeWASocket({ auth: state }),
@@ -259,6 +261,7 @@ const sock = makeWASocket({ auth: state, browser: 'android' })
 <div dir="ltr">
 
 ```js
+// نفس النداء: الفرق كيجي من creds.platform (smba = Business، android = العادي)
 const sockBiz = makeWASocket({ auth: state, browser: 'android' })
 ```
 
@@ -1324,7 +1327,9 @@ stickers of 1 MB); a damaged or oversized pack throws Boom 400.
 <div dir="ltr">
 
 ```js
+// إما فالإعدادات، إما بمتغير بيئة WHATSAPP_CATALOG_GRAPHQL_ACCESS_TOKEN
 const sock = makeWASocket({ catalogGraphQLAccessToken: '...' })
+// أو: WHATSAPP_CATALOG_GRAPHQL_ACCESS_TOKEN=... node bot.js
 ```
 
 </div>
@@ -3441,7 +3446,7 @@ await sock.requestRecentConversationsOnDemand({ conversationCount: 10, messagesP
 const { BUSINESS_CATEGORIES, searchBusinessCategories } = require('mbaileys')
 const found = searchBusinessCategories('travel') // [{ id: '128232937246338', name: 'Travel Transportation' }, ...]
 const alsoOnSock = sock.searchBusinessCategories('bakery')
-await sock.updateBussinesProfile({ description: 'My shop', categories: ['128232937246338'] }) // categories: category IDs, e.g. found.map(c => c.id)
+await sock.updateBussinesProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs
 const features = await sock.getBusinessFeatures() // { bbPro: { status, eligible }, marketingMessages: { status, eligible } }
 const onlyMarketing = await sock.getBusinessFeatures({ bbPro: false })
 const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [{ jid, ... }] }
@@ -3451,5 +3456,63 @@ const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [
 
 
 ---
+
+
+---
+
+## الاعتماديات الاختيارية ومتغيرات البيئة والتطوير
+
+المكتبة كتخدم بلا حتى peer dependency. هادو اختيارية (`peerDependenciesMeta.optional`)، كتثبت غير اللي محتاج، والميزة اللي كتعتمد عليها كتطيح بخطأ واضح إلا ما كانتش:
+
+<div dir="ltr">
+
+| Package | Needed for |
+|---|---|
+| `sharp` or `jimp` | image thumbnails / resizing, PDF & document previews |
+| `qrcode-terminal` | printing the pairing QR in the terminal |
+| `link-preview-js` | link previews in text messages |
+| `music-metadata` | audio duration / metadata |
+| `audio-decode` | audio waveform generation (plus system `ffmpeg` for some audio paths) |
+| `mathjax-full` | LaTeX rendering (`renderLatexToPng` etc.) |
+| `cache-manager` | `makeCacheManagerStore` |
+| `better-sqlite3` | `useSqliteAuthState` on Node < 22.5 (Node >= 22.5 uses built-in `node:sqlite`; Bun uses `bun:sqlite`) |
+
+```bash
+npm install sharp qrcode-terminal   # example: only what you use
+```
+
+Environment variables:
+
+| Variable | Effect |
+|---|---|
+| `WHATSAPP_CATALOG_GRAPHQL_ACCESS_TOKEN` | Catalog GraphQL access token, used when `catalogGraphQLAccessToken` is not set in the socket config |
+| `WA_PROTO_OUTPUT_DIR` | Maintainers only: dry-run output directory for `scripts/` proto generation |
+
+There are no bundled TypeScript declarations for the library itself
+(`WAProto/index.d.ts` is the generated protobuf surface only), so
+TypeScript users need their own declarations or `// @ts-ignore` on import.
+
+Developing / verifying a checkout (Node `^20.19.0 || >=22.12.0`):
+
+```bash
+npm ci          # exact install from package-lock.json
+npm test        # token-dictionary check + node --test suite
+npm run lint    # ESLint 8 over lib/ (bug-catching rules, no formatting rules)
+```
+
+
+Security defaults (phase-2 audit): fetching media from a URL refuses
+non-public addresses (localhost/LAN/link-local, revalidated on every
+redirect) unless the caller explicitly passes `allowNonPublicUrl: true`
+in the media options; local file paths and `file://` inputs remain
+supported. Private-relay (SPR) sends verify targets are group members
+and persist the retry-audience restriction before sending; pass
+`skipMembershipCheck: true` only if you intentionally relay to
+non-members.
+
+Releases are manual: the GitHub release and GitHub Packages workflows run
+only from `workflow_dispatch` and are gated on `npm test` + `npm run lint`.
+There is no `release`/`changelog` npm script.
+</div>
 
 </div>

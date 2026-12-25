@@ -4,3 +4,12 @@ node_modules/
 auth_info*
 *.session/
 coverage/
+*.tgz
+auth/
+creds.json
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example

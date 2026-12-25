@@ -9,13 +9,16 @@
     "generate": "node generate-proto.js"
   },
   "dependencies": {
-    "long": "latest",
+    "long": "5.3.2",
     "protobufjs": "7.6.6"
   },
   "devDependencies": {
-    "acorn": "latest",
-    "acorn-walk": "latest",
+    "acorn": "8.19.2",
+    "acorn-walk": "8.3.5",
     "protobufjs-cli": "1.1.3",
     "terser": "^5.51.4"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
