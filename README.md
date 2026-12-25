@@ -458,6 +458,29 @@ await sock.sendMessage(jid, {
     audio: { url: 'https://example.com/voice.ogg' },
     ptt: true
 })
+// convertAudio: any format (mp3/wav/m4a/...) becomes a WhatsApp phone
+// voice note: mono Ogg Opus 16 kHz, several frames per packet.
+// Already-correct audio is sent as-is; single-frame Ogg Opus is
+// repacked in JS; anything else needs the system ffmpeg installed.
+// Damaged audio or a missing ffmpeg throws and nothing is sent.
+await sock.sendMessage(jid, {
+    audio: { url: './hello.mp3' },
+    ptt: true,
+    convertAudio: true
+})
+```
+
+</div>
+
+**فحص رسالة صوتية قبل الإرسال: شنو مختلف فيها على صوتيات واتساب**
+
+<div dir="ltr">
+
+```js
+const { getVoiceNoteIssues, convertToVoiceNote } = require('mbaileys')
+// issues: "not-ogg-opus" - "not-mono" - "not-16khz" - "single-frame-packets" - "damaged"
+const issues = await getVoiceNoteIssues('./hello.mp3') // ['not-ogg-opus']
+const voiceNote = await convertToVoiceNote(fs.readFileSync('./hello.mp3')) // Buffer, ready to send with ptt: true
 ```
 
 </div>
@@ -481,6 +504,18 @@ await sock.sendMessage(jid, {
     document: buffer,
     fileName: 'f.pdf',
     mimetype: 'application/pdf'
+})
+// previewImage: a picture of the first page. Baileys makes the inline
+// jpegThumbnail (<=1300 bytes) and uploads a sharp <=480px preview,
+// like WhatsApp Web for a PDF. Needs optional sharp or jimp; channels
+// only get the inline one. If the preview fails, the document is
+// still sent without it.
+await sock.sendMessage(jid, {
+    document: { url: './report.pdf' },
+    fileName: 'report.pdf',
+    mimetype: 'application/pdf',
+    previewImage: { url: './report-page-1.png' },
+    pageCount: 12
 })
 ```
 
@@ -798,6 +833,17 @@ await sock.sendMessage(jid, {
 await sock.sendMessage(jid, {
     text: 'Edited text',
     edit: msg.key
+})
+```
+
+**تعديل تعليق صورة/فيديو/ملف بلا إعادة رفع**
+
+<div dir="ltr">
+
+```js
+// "image" - "video" - "document"
+await sock.sendMessage(jid, {
+    editCaption: { key: msg.key, mediaType: 'image', caption: 'New caption' }
 })
 ```
 
@@ -1148,6 +1194,22 @@ const blocked = await sock.fetchBlocklist()
 const privacy = await sock.fetchPrivacySettings()
 ```
 
+**استثناءات الخصوصية («جهات اتصالي إلا...»): قراءة القائمة وتعديلها، والـ dhash كايحمي من تعديل جهاز آخر**
+
+<div dir="ltr">
+
+```js
+// "last" - "profile" - "status" - "groupadd" - "calladd" - "messages" - "online" - "readreceipts"
+const exceptions = await sock.fetchPrivacyExceptions('last')
+// exceptions: { category, addressingMode, dhash, users: [{ id, lid, phoneNumber, username }] }
+const updated = await sock.updatePrivacyExceptions(exceptions, {
+    add: ['212600000000@s.whatsapp.net'],
+    remove: ['123456789012345@lid']
+})
+```
+
+</div>
+
 **واش هاد الشخص بلوكاني؟ (فحص صامت، بلا ما يتصيفط ميساج)**
 
 <div dir="ltr">
@@ -1195,8 +1257,10 @@ Quick replies (Business):
 const replies = await sock.getQuickReplies()
 // [{ shortcut: 'hello', message: '...', timestamp: '1', keywords: [], count: 0, deleted: false }]
 const all = await sock.getQuickReplies({ includeDeleted: true })
-await sock.addOrEditQuickReply({ shortcut: 'hello', message: 'Hi!', timestamp: '1' })
+await sock.addOrEditQuickReply({ shortcut: 'hello', message: 'Hi!', timestamp: '1', keywords: ['hi'], associatedLabelIds: ['7'] })
 await sock.removeQuickReply('1')
+// edits/deletions from another device, by id (pass id back as timestamp):
+sock.ev.on('quick-replies.update', ({ id, deleted, action }) => {})
 ```
 
 Stickers of the account (favorite + recent):
@@ -1232,6 +1296,26 @@ objects or fileHash strings, phone must be online) and resolves with
 `getRecentStickers()` re-uploads only the expired ones automatically
 and returns the list with fresh media fields (unchanged if the phone
 does not answer).
+
+Reading a sticker pack that arrived in a chat:
+
+```js
+const { normalizeMessageContent, readStickerPack } = require('mbaileys')
+sock.ev.on('messages.upsert', async ({ messages }) => {
+    for (const msg of messages) {
+        const received = normalizeMessageContent(msg.message)?.stickerPackMessage
+        if (!received) continue
+        const archive = await sock.downloadMediaMessage(msg, 'buffer', {})
+        const pack = await readStickerPack(archive, received)
+        // pack: { packId, name, publisher, description, cover, stickers:
+        //   [{ data, mimetype, emojis, accessibilityLabel, isAnimated, isLottie }] }
+        console.log(pack.name, pack.stickers.length)
+    }
+})
+```
+
+The archive is unpacked in memory with WA Web's limits (at most 60
+stickers of 1 MB); a damaged or oversized pack throws Boom 400.
 
 </div>
 
@@ -1454,6 +1538,17 @@ await sock.updateBlockStatus(jid, 'block')
 await sock.updateDefaultDisappearingMode(86400)
 ```
 
+**قراءة الاختفاء الافتراضي الحالي من الخادم**
+
+<div dir="ltr">
+
+```js
+const mode = await sock.fetchDefaultDisappearingMode()
+// mode: { duration, timestamp }
+```
+
+</div>
+
 </div>
 
 ### المحادثة: كتم، أرشفة، تثبيت، قراءة
@@ -1525,6 +1620,14 @@ await sock.deleteChatNote(jid, noteId)
 
 ```js
 await sock.readMessages([msg.key])
+```
+
+**علامة تشغيل صوتية**
+
+<div dir="ltr">
+
+```js
+await sock.markPlayed(msg.key)
 ```
 
 </div>
@@ -1634,6 +1737,20 @@ const group = await sock.groupCreate(
     'Group name',
     ['212600000000@s.whatsapp.net']
 )
+
+// with initial settings (original #3395); a participant WhatsApp
+// could not add carries `error` in group.participants
+const group2 = await sock.groupCreate('Announcements', [jid], {
+    description: 'News from the team',
+    announce: true, // only admins can send messages
+    restrict: true, // only admins can change the settings
+    joinApprovalMode: true,
+    // "admin_add" - "all_member_add"
+    memberAddMode: 'admin_add',
+    // "admin_link" - "all_member_link"
+    memberLinkMode: 'admin_link',
+    ephemeralDuration: 7 * 24 * 60 * 60
+})
 ```
 
 </div>
@@ -1645,7 +1762,10 @@ const group = await sock.groupCreate(
 ```js
 // add / remove / promote / demote
 // "add" - "remove" - "promote" - "demote"
-await sock.groupParticipantsUpdate(groupJid, [jid], 'add')
+const results = await sock.groupParticipantsUpdate(groupJid, [jid], 'add')
+// add only: results[0].addOutcome is 'invite_required' (send them an
+// invite instead) or 'pending' (an admin has to approve them);
+// results[0].requestError is set when the request itself failed
 ```
 
 </div>
@@ -1668,6 +1788,10 @@ await sock.groupLeave(groupJid)
 const code = await sock.groupInviteCode(groupJid)
 await sock.groupRevokeInvite(groupJid)
 await sock.groupAcceptInvite(code)
+
+// tell admission apart from a pending approval request (#3395)
+// outcome: "joined" - "pending"
+const { jid: joinedJid, outcome } = await sock.groupJoinByCode(code)
 ```
 
 </div>
@@ -1732,6 +1856,18 @@ await sock.groupJoinApprovalMode(groupJid, 'on')
 ```js
 const requests =
     await sock.groupRequestParticipantsList(groupJid)
+
+// same requests as fixed-field objects: who asked, who submitted
+// them (addedBy), when, and how
+// method: "invite_link" - "linked_group_join" - "non_admin_add"
+const pending = await sock.groupMembershipRequests(groupJid)
+for (const { jid, addedBy, method, requestTime } of pending) {
+    console.log(jid, method, addedBy, new Date(requestTime * 1000))
+}
+
+// withdraw requests you sent (for yourself or someone you suggested);
+// status '200' = withdrawn, a missing person got no answer
+const withdrawn = await sock.groupCancelMembershipRequests(groupJid, [jid])
 ```
 
 </div>
@@ -1745,6 +1881,25 @@ const requests =
 await sock.groupRequestParticipantsUpdate(
     groupJid, [jid], 'approve'
 )
+```
+
+</div>
+
+**بيانات بزاف ديال المجموعات فطلب واحد، وشكون يقدر يشارك رابط الدعوة**
+
+<div dir="ltr">
+
+```js
+// up to 10000 groups in one query; errors = refused, truncated =
+// very large (read with groupMetadata), missing = left out
+const { groups, errors, truncated, missing } =
+    await sock.groupMetadataBatch([groupJid1, groupJid2])
+
+// "admin_link" - "all_member_link"
+await sock.groupMemberLinkMode(groupJid, 'admin_link')
+// block frequently forwarded messages: true - false
+await sock.groupRestrictForwarded(groupJid, true)
+// current values: metadata.memberLinkMode / metadata.noFrequentlyForwarded
 ```
 
 </div>
@@ -1965,6 +2120,19 @@ await sock.removeMessageLabel(jid, msgId, labelId)
 sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {})
 ```
 
+**سبب رفض تسجيل الدخول بوضوح (حظر مؤقت، خروج، نسخة قديمة...)، كايجي قبل حدث الإغلاق**
+
+<div dir="ltr">
+
+```js
+sock.ev.on('connection.update', ({ loginFailure }) => {
+    // kind: "server-error" - "logged-out" - "temporarily-banned" - "locked" - "client-outdated" - "banned" - "bad-client" - "unknown"
+    // loginFailure: { kind, reason, code, expiresAt, message, url, noticeTitle, noticeText }
+})
+```
+
+</div>
+
 </div>
 
 **كايجيب تحديثات الاعتماد، خاص تحفظها بـ saveCreds**
@@ -2063,6 +2231,17 @@ sock.ev.on('message-receipt.update', (receipts) => {})
 
 ```js
 sock.ev.on('messaging-history.set', ({ chats, contacts, messages, isLatest }) => {})
+
+// statuses from before you linked (not expired yet), oldest first;
+// post.ignore = hide it. They are not in messages.upsert.
+sock.ev.on('messaging-history.set', ({ statuses = [] }) => {
+    for (const post of statuses) {
+        if (!post.ignore) console.log(post.key.participant, post.message)
+    }
+})
+// a history chunk that could not be downloaded/decoded (the initial
+// bootstrap download is retried 3 times on network errors first):
+sock.ev.on('messaging-history.error', ({ syncType, chunkOrder, retriable, attempts }) => {})
 ```
 
 </div>
@@ -2093,6 +2272,36 @@ sock.ev.on('chats.update', (updates) => {})
 
 ```js
 sock.ev.on('chats.delete', (jids) => {})
+```
+
+</div>
+
+**أحداث المجموعات الجديدة**
+
+<div dir="ltr">
+
+```js
+// WhatsApp deleted a group/community
+sock.ev.on('groups.delete', ({ id, reason, author, timestamp }) => {})
+// these groups changed, WhatsApp did not say how: re-read them
+sock.ev.on('groups.dirty', async (jids) => {
+    const { groups } = await sock.groupMetadataBatch(jids)
+})
+// your account asked to join and waits for approval
+sock.ev.on('group.membership-request', ({ id, method, timestamp }) => {})
+// an admin cancelled a private invite
+sock.ev.on('group.invite-revoked', ({ id, participant, expiration }) => {})
+// a member reported a message to the admins
+sock.ev.on('group.admin-report', ({ id, timestamp }) => {})
+// groups linked to / unlinked from a community
+// action: "link" - "unlink"
+// direction: "sub_group" - "parent_group" - "sibling_group"
+sock.ev.on('community.groups.update', ({ id, action, direction, groups }) => {})
+// someone promoted/demoted in a linked group
+// action: "promote" - "demote"
+sock.ev.on('community-participants.update', ({ id, linkedGroupJid, action, participants }) => {})
+// you muted/unmuted someone's statuses (also from your phone)
+sock.ev.on('status-mute.update', ({ id, muted }) => {})
 ```
 
 </div>
@@ -2144,6 +2353,18 @@ sock.ev.on('contacts.upsert', (contacts) => {})
 ```js
 sock.ev.on('contacts.update', (updates) => {})
 ```
+
+**تغيير رقم جهة اتصال، تغيير LID، وطلب مزامنة جهات الاتصال**
+
+<div dir="ltr">
+
+```js
+sock.ev.on('contacts.number-change', ({ oldJid, newJid, oldLid, newLid, timestamp }) => {})
+sock.ev.on('contacts.lid-change', ({ oldLid, newLid }) => {})
+sock.ev.on('contacts.sync-request', ({ after }) => {})
+```
+
+</div>
 
 </div>
 
@@ -2429,6 +2650,7 @@ await sock.sendWAMBuffer(wamBuffer) // WAM analytics buffer
 ```js
 await sock.uploadPreKeys(30)
 await sock.uploadPreKeysToServerIfRequired()
+await sock.digestKeyBundle() // checks server keys after login, repairs a mismatch; runs by itself on open
 sock.onUnexpectedError(new Error('boom'), 'context') // internal error handler
 await sock.logout() // unlinks this device
 sock.end(new Error('done')) // closes the socket without unlinking
@@ -2550,7 +2772,11 @@ await sock.toggleGroupHistory(groupJid, true)
 
 ```js
 await sock.setFavorites([jid])
+// guard against overwriting a change from another device: pass the
+// last favorites.update list as expected; a mismatch rejects with 409
+await sock.setFavorites([jid, groupJid], { expected: lastFavoriteIds })
 await sock.muteStatus(jid, true) // hide this person's statuses; false to unhide
+await sock.updateStatusMute(jid, true) // same thing, original #3394 name; true - false
 await sock.lockChat(jid, true) // chat lock; false to unlock
 ```
 
@@ -2614,6 +2840,26 @@ await sock.sendMessage('status@broadcast', {
 await sock.sendMessage(groupJid, { text: 'hi', groupStatus: true, statusAudience: true })
 ```
 
+**النشر لجمهور الإعدادات المحفوظة**
+
+`resolveStatusAudience` كيحول الإعداد المحفوظ (من `settings.update` / `getCloseFriends()`) للائحة `statusJidList`، باش الستوري من هنا يوصل لنفس الناس بحال من الهاتف. ما كيسول واتساب على والو: خاصك تعطيه جهات الاتصال كاملة والروابط LID/PN، وإلا رمى خطأ بدل ما ينشر للناس الغلط.
+
+<div dir="ltr">
+
+```js
+const { resolveStatusAudience } = require('mbaileys')
+
+const current = await sock.getCloseFriends()
+// mode: "ALLOW_LIST" - "DENY_LIST" - "CONTACTS" - "CLOSE_FRIENDS" - "CUSTOM_LIST"
+const statusJidList = resolveStatusAudience(current, {
+    isCurrent: true, // setting + contacts + mappings are up to date
+    contacts: [jid1, jid2], // whole address book, without yourself
+    contactsComplete: true,
+    mappings: [{ lid, pn }] // LID of every phone number in the lists
+})
+await sock.sendMessage('status@broadcast', { text: 'hi' }, { statusJidList })
+```
+
 </div>
 
 ### المجموعات والمجتمعات
@@ -2638,6 +2884,15 @@ sock.clearGroupMetadataCache(groupJid)
 await sock.groupRevokeInviteV4(groupJid, jid)
 await sock.groupAcceptInviteV4(key, inviteMessage)
 const inviteInfo = await sock.groupGetInviteInfo('INVITE_CODE')
+
+// preview a private invite without joining, then join knowing
+// whether you got in or wait for approval (#3395)
+// outcome: "joined" - "pending"
+// picture type: "preview" - "image"
+const preview = await sock.groupGetInviteInfoV4(inviteMessage, inviterJid)
+const picture = await sock.groupInvitePicture({ invite: inviteMessage, inviter: inviterJid })
+const picture2 = await sock.groupInvitePicture({ jid: preview.id, code: 'INVITE_CODE' }, 'image')
+const { outcome } = await sock.groupJoinByInvite(inviteMessage, key)
 ```
 
 </div>
@@ -2649,6 +2904,9 @@ const inviteInfo = await sock.groupGetInviteInfo('INVITE_CODE')
 ```js
 // "admin_add" - "all_member_add"
 await sock.groupMemberAddMode(groupJid, 'admin_add')
+// "admin_link" - "all_member_link"
+await sock.groupMemberLinkMode(groupJid, 'admin_link')
+await sock.groupRestrictForwarded(groupJid, true) // true - false
 await sock.groupAdminReports(groupJid, true)
 // "admin_share" - "all_member_share"
 await sock.groupMemberShareHistoryMode(groupJid, 'admin_share')
