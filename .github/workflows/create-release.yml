@@ -1,20 +1,68 @@
-name: Create Release v7.4.10
+name: Create Release
+
+# Manual only. This workflow used to run (and publish a GitHub release)
+# whenever this file itself was edited on push, with the version and notes
+# hardcoded. It now runs only from workflow_dispatch, takes the version as
+# an input, and is gated on the test suite + lint passing first.
+# Edit the default notes below before dispatching, or pass notes as input.
 on:
-  push:
-    paths: ['.github/workflows/create-release.yml']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag, e.g. v7.4.10 (no default: set it deliberately)'
+        required: true
+        type: string
+      title:
+        description: 'Release title (default: "mbaileys <version>")'
+        required: false
+        type: string
+      notes:
+        description: 'Release notes in Markdown (default: notes in this workflow)'
+        required: false
+        type: string
+
 permissions:
   contents: write
+
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version against package.json
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          echo "package.json version: $PKG_VERSION"
+          echo "requested release:    $VERSION"
+          if [ "$VERSION" != "$PKG_VERSION" ]; then
+            echo "::warning::Release tag $VERSION does not match package.json $PKG_VERSION. Continuing because this is a manual dispatch; bump package.json first if this was not intended."
+          fi
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
         run: |
-          cat > /tmp/notes.md <<'EOF'
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > /tmp/notes.md
+          else
+            cat > /tmp/notes.md <<'EOF'
           ## Close Friends 💜
 
           - Publish Close Friends status with the official format: `closeFriends: true` (CUSTOM_LIST, purple ring), no manual `statusJidList` needed.
@@ -23,7 +71,7 @@ jobs:
           - `sock.deleteStatus(id)` deletes for the original audience (cached, survives restart).
 
           ```js
-          await sock.setStatusPrivacy({ name: 'Close friends', emoji: '💜', list: ['212637350161'] })
+          await sock.setStatusPrivacy({ name: 'Close friends', emoji: '💜', list: ['212600000000'] })
           await sock.sendMessage('status@broadcast', { text: '💜', closeFriends: true })
           ```
 
@@ -40,7 +88,8 @@ jobs:
           - cstoken/nctSalt, peer messages no longer wrapped in deviceSentMessage, sticker pack download fixed.
           - Removed unused `lodash` and `fflate` dependencies.
           - README: Arabic prose RTL, code blocks LTR.
-
-          npm: `mbaileys@7.4.8` · GitHub Packages: `@midsoune/mbaileys@7.4.10`
           EOF
-          gh release create v7.4.10 --title "mbaileys v7.4.10 — Close Friends & app-state" --notes-file /tmp/notes.md --latest || gh release edit v7.4.10 --title "mbaileys v7.4.10 — Close Friends & app-state" --notes-file /tmp/notes.md --latest
+          fi
+          TITLE="${TITLE:-mbaileys $VERSION}"
+          gh release create "$VERSION" --title "$TITLE" --notes-file /tmp/notes.md --latest \
+            || gh release edit "$VERSION" --title "$TITLE" --notes-file /tmp/notes.md --latest
