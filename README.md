@@ -1162,7 +1162,7 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// step type: "choice" - "text"
+// step type: "choice" - "pills" - "text"
 // shortcut:
 await sock.sendForm(jid, {
     body: 'Survey',
@@ -1184,6 +1184,22 @@ await sock.sendForm(jid, {
             default: 's',
             options: [{ id: 's', title: 'Small' }, { id: 'l', title: 'Large' }]
         },
+        {
+            type: 'pills', id: 'item', label: 'Item?', // 1 to 14 pills
+            multiple: false, allowCustomAnswer: false, default: 'shirt',
+            options: [
+                { id: 'shirt', title: 'Shirt', followUps: [ // 1 to 3, not with multiple
+                    { id: 'psize', label: 'Size?', multiple: false, allowCustomAnswer: false,
+                      default: 's', options: [{ id: 's', title: 'Small' }, { id: 'l', title: 'Large' }] }
+                ] },
+                { id: 'mug', title: 'Mug' }
+            ]
+        }
+    ]
+})
+await sock.sendForm(jid, {
+    body: 'Info', button: 'Open',
+    steps: [
         {
             type: 'text', label: 'Info', button: 'Send',
             fields: [ // 1 to 5
@@ -1208,6 +1224,24 @@ await sock.sendMessage(jid, {
 })
 const answers = getInteractiveResponse(msg)?.answers
 // { color: 'red', name: '...' }
+```
+
+</div>
+
+**التفاعل بستيكر stickerReaction**
+
+<div dir="ltr">
+
+```js
+const sent = await sock.sendMessage(jid, {
+    stickerReaction: {
+        key: message.key, // group: key.participant required
+        sticker: { url: './heart.webp' }, // Buffer - { url } - { stream }
+        isAnimated: false // true if animated
+    }
+})
+if (sent) await sock.sendMessage(jid, { delete: sent.key }) // remove it
+const reaction = getStickerReaction(msg.message) // { key, sticker } or undefined
 ```
 
 </div>
