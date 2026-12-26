@@ -2823,6 +2823,12 @@ export namespace proto {
 
         /** BotAgentDeepLinkMetadata clientPublicKey */
         clientPublicKey?: (Uint8Array|null);
+
+        /** BotAgentDeepLinkMetadata pqPairingCiphertext */
+        pqPairingCiphertext?: (Uint8Array|null);
+
+        /** BotAgentDeepLinkMetadata pairingSuite */
+        pairingSuite?: (proto.WasaPairingSuite|null);
     }
 
     /** Represents a BotAgentDeepLinkMetadata. */
@@ -2840,11 +2846,23 @@ export namespace proto {
         /** BotAgentDeepLinkMetadata clientPublicKey. */
         public clientPublicKey?: (Uint8Array|null);
 
+        /** BotAgentDeepLinkMetadata pqPairingCiphertext. */
+        public pqPairingCiphertext?: (Uint8Array|null);
+
+        /** BotAgentDeepLinkMetadata pairingSuite. */
+        public pairingSuite?: (proto.WasaPairingSuite|null);
+
         /** BotAgentDeepLinkMetadata _token. */
         public _token?: "token";
 
         /** BotAgentDeepLinkMetadata _clientPublicKey. */
         public _clientPublicKey?: "clientPublicKey";
+
+        /** BotAgentDeepLinkMetadata _pqPairingCiphertext. */
+        public _pqPairingCiphertext?: "pqPairingCiphertext";
+
+        /** BotAgentDeepLinkMetadata _pairingSuite. */
+        public _pairingSuite?: "pairingSuite";
 
         /**
          * Creates a new BotAgentDeepLinkMetadata instance using the specified properties.
@@ -2918,6 +2936,375 @@ export namespace proto {
 
         /**
          * Gets the default type url for BotAgentDeepLinkMetadata
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a WasaPairingConfirm. */
+    interface IWasaPairingConfirm {
+
+        /** WasaPairingConfirm pairingSuite */
+        pairingSuite?: (proto.WasaPairingSuite|null);
+
+        /** WasaPairingConfirm pairingRoutingToken */
+        pairingRoutingToken?: (string|null);
+
+        /** WasaPairingConfirm offerDigest */
+        offerDigest?: (Uint8Array|null);
+
+        /** WasaPairingConfirm confirmTag */
+        confirmTag?: (Uint8Array|null);
+    }
+
+    /** Represents a WasaPairingConfirm. */
+    class WasaPairingConfirm implements IWasaPairingConfirm {
+
+        /**
+         * Constructs a new WasaPairingConfirm.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.IWasaPairingConfirm);
+
+        /** WasaPairingConfirm pairingSuite. */
+        public pairingSuite?: (proto.WasaPairingSuite|null);
+
+        /** WasaPairingConfirm pairingRoutingToken. */
+        public pairingRoutingToken?: (string|null);
+
+        /** WasaPairingConfirm offerDigest. */
+        public offerDigest?: (Uint8Array|null);
+
+        /** WasaPairingConfirm confirmTag. */
+        public confirmTag?: (Uint8Array|null);
+
+        /** WasaPairingConfirm _pairingSuite. */
+        public _pairingSuite?: "pairingSuite";
+
+        /** WasaPairingConfirm _pairingRoutingToken. */
+        public _pairingRoutingToken?: "pairingRoutingToken";
+
+        /** WasaPairingConfirm _offerDigest. */
+        public _offerDigest?: "offerDigest";
+
+        /** WasaPairingConfirm _confirmTag. */
+        public _confirmTag?: "confirmTag";
+
+        /**
+         * Creates a new WasaPairingConfirm instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WasaPairingConfirm instance
+         */
+        public static create(properties?: proto.IWasaPairingConfirm): proto.WasaPairingConfirm;
+
+        /**
+         * Encodes the specified WasaPairingConfirm message. Does not implicitly {@link proto.WasaPairingConfirm.verify|verify} messages.
+         * @param m WasaPairingConfirm message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.IWasaPairingConfirm, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WasaPairingConfirm message, length delimited. Does not implicitly {@link proto.WasaPairingConfirm.verify|verify} messages.
+         * @param message WasaPairingConfirm message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IWasaPairingConfirm, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WasaPairingConfirm message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns WasaPairingConfirm
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingConfirm;
+
+        /**
+         * Decodes a WasaPairingConfirm message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns WasaPairingConfirm
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.WasaPairingConfirm;
+
+        /**
+         * Verifies a WasaPairingConfirm message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WasaPairingConfirm message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns WasaPairingConfirm
+         */
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingConfirm;
+
+        /**
+         * Creates a plain object from a WasaPairingConfirm message. Also converts values to other types if specified.
+         * @param m WasaPairingConfirm
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.WasaPairingConfirm, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WasaPairingConfirm to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for WasaPairingConfirm
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a WasaPairingOffer. */
+    interface IWasaPairingOffer {
+
+        /** WasaPairingOffer version */
+        version?: (number|null);
+
+        /** WasaPairingOffer pairingRoutingToken */
+        pairingRoutingToken?: (string|null);
+
+        /** WasaPairingOffer suites */
+        suites?: (proto.IWasaPairingSuiteOffer[]|null);
+    }
+
+    /** Represents a WasaPairingOffer. */
+    class WasaPairingOffer implements IWasaPairingOffer {
+
+        /**
+         * Constructs a new WasaPairingOffer.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.IWasaPairingOffer);
+
+        /** WasaPairingOffer version. */
+        public version?: (number|null);
+
+        /** WasaPairingOffer pairingRoutingToken. */
+        public pairingRoutingToken?: (string|null);
+
+        /** WasaPairingOffer suites. */
+        public suites: proto.IWasaPairingSuiteOffer[];
+
+        /** WasaPairingOffer _version. */
+        public _version?: "version";
+
+        /** WasaPairingOffer _pairingRoutingToken. */
+        public _pairingRoutingToken?: "pairingRoutingToken";
+
+        /**
+         * Creates a new WasaPairingOffer instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WasaPairingOffer instance
+         */
+        public static create(properties?: proto.IWasaPairingOffer): proto.WasaPairingOffer;
+
+        /**
+         * Encodes the specified WasaPairingOffer message. Does not implicitly {@link proto.WasaPairingOffer.verify|verify} messages.
+         * @param m WasaPairingOffer message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.IWasaPairingOffer, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WasaPairingOffer message, length delimited. Does not implicitly {@link proto.WasaPairingOffer.verify|verify} messages.
+         * @param message WasaPairingOffer message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IWasaPairingOffer, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WasaPairingOffer message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns WasaPairingOffer
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingOffer;
+
+        /**
+         * Decodes a WasaPairingOffer message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns WasaPairingOffer
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.WasaPairingOffer;
+
+        /**
+         * Verifies a WasaPairingOffer message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WasaPairingOffer message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns WasaPairingOffer
+         */
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingOffer;
+
+        /**
+         * Creates a plain object from a WasaPairingOffer message. Also converts values to other types if specified.
+         * @param m WasaPairingOffer
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.WasaPairingOffer, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WasaPairingOffer to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for WasaPairingOffer
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a WasaPairingSuiteOffer. */
+    interface IWasaPairingSuiteOffer {
+
+        /** WasaPairingSuiteOffer suite */
+        suite?: (proto.WasaPairingSuite|null);
+
+        /** WasaPairingSuiteOffer classicalPublicKey */
+        classicalPublicKey?: (Uint8Array|null);
+
+        /** WasaPairingSuiteOffer pqPublicKey */
+        pqPublicKey?: (Uint8Array|null);
+
+        /** WasaPairingSuiteOffer pqKeyHash */
+        pqKeyHash?: (Uint8Array|null);
+    }
+
+    /** Represents a WasaPairingSuiteOffer. */
+    class WasaPairingSuiteOffer implements IWasaPairingSuiteOffer {
+
+        /**
+         * Constructs a new WasaPairingSuiteOffer.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.IWasaPairingSuiteOffer);
+
+        /** WasaPairingSuiteOffer suite. */
+        public suite?: (proto.WasaPairingSuite|null);
+
+        /** WasaPairingSuiteOffer classicalPublicKey. */
+        public classicalPublicKey?: (Uint8Array|null);
+
+        /** WasaPairingSuiteOffer pqPublicKey. */
+        public pqPublicKey?: (Uint8Array|null);
+
+        /** WasaPairingSuiteOffer pqKeyHash. */
+        public pqKeyHash?: (Uint8Array|null);
+
+        /** WasaPairingSuiteOffer _suite. */
+        public _suite?: "suite";
+
+        /** WasaPairingSuiteOffer _classicalPublicKey. */
+        public _classicalPublicKey?: "classicalPublicKey";
+
+        /** WasaPairingSuiteOffer _pqPublicKey. */
+        public _pqPublicKey?: "pqPublicKey";
+
+        /** WasaPairingSuiteOffer _pqKeyHash. */
+        public _pqKeyHash?: "pqKeyHash";
+
+        /**
+         * Creates a new WasaPairingSuiteOffer instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WasaPairingSuiteOffer instance
+         */
+        public static create(properties?: proto.IWasaPairingSuiteOffer): proto.WasaPairingSuiteOffer;
+
+        /**
+         * Encodes the specified WasaPairingSuiteOffer message. Does not implicitly {@link proto.WasaPairingSuiteOffer.verify|verify} messages.
+         * @param m WasaPairingSuiteOffer message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.IWasaPairingSuiteOffer, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WasaPairingSuiteOffer message, length delimited. Does not implicitly {@link proto.WasaPairingSuiteOffer.verify|verify} messages.
+         * @param message WasaPairingSuiteOffer message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IWasaPairingSuiteOffer, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WasaPairingSuiteOffer message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns WasaPairingSuiteOffer
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.WasaPairingSuiteOffer;
+
+        /**
+         * Decodes a WasaPairingSuiteOffer message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns WasaPairingSuiteOffer
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.WasaPairingSuiteOffer;
+
+        /**
+         * Verifies a WasaPairingSuiteOffer message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WasaPairingSuiteOffer message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns WasaPairingSuiteOffer
+         */
+        public static fromObject(d: { [k: string]: any }): proto.WasaPairingSuiteOffer;
+
+        /**
+         * Creates a plain object from a WasaPairingSuiteOffer message. Also converts values to other types if specified.
+         * @param m WasaPairingSuiteOffer
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.WasaPairingSuiteOffer, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WasaPairingSuiteOffer to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for WasaPairingSuiteOffer
          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns The default type url
          */
@@ -9943,7 +10330,8 @@ export namespace proto {
             AI_MUSE_WALLET_SETUP_UR_ENABLED = 98,
             AI_MUSE_WALLET_SETUP_ADD_CARD_ENABLED = 99,
             AI_MUSE_CONNECTOR_RECONNECT_CARD_ENABLED = 100,
-            HATCH_SECURE_CREDENTIAL_PROVIDERS_ENABLED = 101
+            HATCH_SECURE_CREDENTIAL_PROVIDERS_ENABLED = 101,
+            AI_MUSE_WALLET_CHECKOUT_APPROVAL_ENABLED = 102
         }
     }
 
@@ -11846,7 +12234,8 @@ export namespace proto {
             WA_TEE_BOT_MSG = 2,
             P2P_PILLS = 3,
             WA_WAFFLE = 4,
-            WA_FEATURE_PKI = 5
+            WA_FEATURE_PKI = 5,
+            WA_CAPI_CARD = 6
         }
 
         /** Properties of a CertificateSKI. */
@@ -13045,6 +13434,19 @@ export namespace proto {
             GOOGLE = 2,
             SUPPORT = 3
         }
+    }
+
+    /** WasaPairingSuite enum. */
+    enum WasaPairingSuite {
+        WASA_PAIRING_SUITE_UNSPECIFIED = 0,
+        WASA_PAIRING_SUITE_X25519 = 1,
+        WASA_PAIRING_SUITE_P384 = 2,
+        WASA_PAIRING_SUITE_MLKEM_768 = 3,
+        WASA_PAIRING_SUITE_MLKEM_1024 = 4,
+        WASA_PAIRING_SUITE_XWING_MLKEM768_X25519 = 5,
+        WASA_PAIRING_SUITE_MLKEM1024_P384 = 6,
+        WASA_PAIRING_SUITE_MLKEM768_P384 = 7,
+        WASA_PAIRING_SUITE_MLKEM1024_X25519 = 8
     }
 
     /** SessionTransparencyType enum. */
@@ -27682,6 +28084,9 @@ export namespace proto {
 
             /** BusinessMessageForwardInfo businessOwnerJid */
             businessOwnerJid?: (string|null);
+
+            /** BusinessMessageForwardInfo originalMessageId */
+            originalMessageId?: (string|null);
         }
 
         /** Represents a BusinessMessageForwardInfo. */
@@ -27696,8 +28101,14 @@ export namespace proto {
             /** BusinessMessageForwardInfo businessOwnerJid. */
             public businessOwnerJid?: (string|null);
 
+            /** BusinessMessageForwardInfo originalMessageId. */
+            public originalMessageId?: (string|null);
+
             /** BusinessMessageForwardInfo _businessOwnerJid. */
             public _businessOwnerJid?: "businessOwnerJid";
+
+            /** BusinessMessageForwardInfo _originalMessageId. */
+            public _originalMessageId?: "originalMessageId";
 
             /**
              * Creates a new BusinessMessageForwardInfo instance using the specified properties.
@@ -29928,6 +30339,9 @@ export namespace proto {
 
         /** Message upiQrImageMessage */
         upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
+
+        /** Message forwardedInteractiveA2UiMessage */
+        forwardedInteractiveA2UiMessage?: (proto.Message.IFutureProofMessage|null);
     }
 
     /** Represents a Message. */
@@ -30305,6 +30719,9 @@ export namespace proto {
         /** Message upiQrImageMessage. */
         public upiQrImageMessage?: (proto.Message.IUpiQrImageMessage|null);
 
+        /** Message forwardedInteractiveA2UiMessage. */
+        public forwardedInteractiveA2UiMessage?: (proto.Message.IFutureProofMessage|null);
+
         /** Message _conversation. */
         public _conversation?: "conversation";
 
@@ -30670,6 +31087,9 @@ export namespace proto {
 
         /** Message _upiQrImageMessage. */
         public _upiQrImageMessage?: "upiQrImageMessage";
+
+        /** Message _forwardedInteractiveA2UiMessage. */
+        public _forwardedInteractiveA2UiMessage?: "forwardedInteractiveA2UiMessage";
 
         /**
          * Creates a new Message instance using the specified properties.
@@ -32810,6 +33230,9 @@ export namespace proto {
 
             /** Call reasonForCalling */
             reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
+
+            /** Call serviceCallContext */
+            serviceCallContext?: (proto.Message.Call.IServiceCallContext|null);
         }
 
         /** Represents a Call. */
@@ -32860,6 +33283,9 @@ export namespace proto {
             /** Call reasonForCalling. */
             public reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
 
+            /** Call serviceCallContext. */
+            public serviceCallContext?: (proto.Message.Call.IServiceCallContext|null);
+
             /** Call _callKey. */
             public _callKey?: "callKey";
 
@@ -32898,6 +33324,9 @@ export namespace proto {
 
             /** Call _reasonForCalling. */
             public _reasonForCalling?: "reasonForCalling";
+
+            /** Call _serviceCallContext. */
+            public _serviceCallContext?: "serviceCallContext";
 
             /**
              * Creates a new Call instance using the specified properties.
@@ -33091,6 +33520,133 @@ export namespace proto {
 
                 /**
                  * Gets the default type url for ReasonForCalling
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ServiceCallContext. */
+            interface IServiceCallContext {
+
+                /** ServiceCallContext version */
+                version?: (number|null);
+
+                /** ServiceCallContext businessLid */
+                businessLid?: (string|null);
+
+                /** ServiceCallContext callerDeviceJid */
+                callerDeviceJid?: (string|null);
+
+                /** ServiceCallContext nativeCallId */
+                nativeCallId?: (string|null);
+            }
+
+            /** Represents a ServiceCallContext. */
+            class ServiceCallContext implements IServiceCallContext {
+
+                /**
+                 * Constructs a new ServiceCallContext.
+                 * @param [p] Properties to set
+                 */
+                constructor(p?: proto.Message.Call.IServiceCallContext);
+
+                /** ServiceCallContext version. */
+                public version?: (number|null);
+
+                /** ServiceCallContext businessLid. */
+                public businessLid?: (string|null);
+
+                /** ServiceCallContext callerDeviceJid. */
+                public callerDeviceJid?: (string|null);
+
+                /** ServiceCallContext nativeCallId. */
+                public nativeCallId?: (string|null);
+
+                /** ServiceCallContext _version. */
+                public _version?: "version";
+
+                /** ServiceCallContext _businessLid. */
+                public _businessLid?: "businessLid";
+
+                /** ServiceCallContext _callerDeviceJid. */
+                public _callerDeviceJid?: "callerDeviceJid";
+
+                /** ServiceCallContext _nativeCallId. */
+                public _nativeCallId?: "nativeCallId";
+
+                /**
+                 * Creates a new ServiceCallContext instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ServiceCallContext instance
+                 */
+                public static create(properties?: proto.Message.Call.IServiceCallContext): proto.Message.Call.ServiceCallContext;
+
+                /**
+                 * Encodes the specified ServiceCallContext message. Does not implicitly {@link proto.Message.Call.ServiceCallContext.verify|verify} messages.
+                 * @param m ServiceCallContext message or plain object to encode
+                 * @param [w] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(m: proto.Message.Call.IServiceCallContext, w?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ServiceCallContext message, length delimited. Does not implicitly {@link proto.Message.Call.ServiceCallContext.verify|verify} messages.
+                 * @param message ServiceCallContext message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: proto.Message.Call.IServiceCallContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ServiceCallContext message from the specified reader or buffer.
+                 * @param r Reader or buffer to decode from
+                 * @param [l] Message length if known beforehand
+                 * @returns ServiceCallContext
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.Message.Call.ServiceCallContext;
+
+                /**
+                 * Decodes a ServiceCallContext message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ServiceCallContext
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.Message.Call.ServiceCallContext;
+
+                /**
+                 * Verifies a ServiceCallContext message.
+                 * @param m Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(m: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ServiceCallContext message from a plain object. Also converts values to their respective internal types.
+                 * @param d Plain object
+                 * @returns ServiceCallContext
+                 */
+                public static fromObject(d: { [k: string]: any }): proto.Message.Call.ServiceCallContext;
+
+                /**
+                 * Creates a plain object from a ServiceCallContext message. Also converts values to other types if specified.
+                 * @param m ServiceCallContext
+                 * @param [o] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(m: proto.Message.Call.ServiceCallContext, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ServiceCallContext to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ServiceCallContext
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */
@@ -36403,6 +36959,9 @@ export namespace proto {
 
             /** EventInviteMessage status */
             status?: (proto.Message.EventInviteMessage.EventStatus|null);
+
+            /** EventInviteMessage coverImageOrigin */
+            coverImageOrigin?: (proto.Message.EventInviteMessage.CoverImageOrigin|null);
         }
 
         /** Represents an EventInviteMessage. */
@@ -36453,6 +37012,9 @@ export namespace proto {
             /** EventInviteMessage status. */
             public status?: (proto.Message.EventInviteMessage.EventStatus|null);
 
+            /** EventInviteMessage coverImageOrigin. */
+            public coverImageOrigin?: (proto.Message.EventInviteMessage.CoverImageOrigin|null);
+
             /** EventInviteMessage _contextInfo. */
             public _contextInfo?: "contextInfo";
 
@@ -36491,6 +37053,9 @@ export namespace proto {
 
             /** EventInviteMessage _status. */
             public _status?: "status";
+
+            /** EventInviteMessage _coverImageOrigin. */
+            public _coverImageOrigin?: "coverImageOrigin";
 
             /**
              * Creates a new EventInviteMessage instance using the specified properties.
@@ -36571,6 +37136,14 @@ export namespace proto {
         }
 
         namespace EventInviteMessage {
+
+            /** CoverImageOrigin enum. */
+            enum CoverImageOrigin {
+                COVER_IMAGE_ORIGIN_UNKNOWN = 0,
+                COVER_IMAGE_ORIGIN_USER_IMAGE = 1,
+                COVER_IMAGE_ORIGIN_AI_GENERATED = 2,
+                COVER_IMAGE_ORIGIN_PRESET_LIBRARY = 3
+            }
 
             /** EventStatus enum. */
             enum EventStatus {
@@ -51615,6 +52188,9 @@ export namespace proto {
 
             /** ProtocolMessage companionRecoveryKeyDistribution */
             companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
+
+            /** ProtocolMessage wasaPairingConfirm */
+            wasaPairingConfirm?: (proto.IWasaPairingConfirm|null);
         }
 
         /** Represents a ProtocolMessage. */
@@ -51746,6 +52322,9 @@ export namespace proto {
             /** ProtocolMessage companionRecoveryKeyDistribution. */
             public companionRecoveryKeyDistribution?: (proto.Message.ICompanionRecoveryKeyDistribution|null);
 
+            /** ProtocolMessage wasaPairingConfirm. */
+            public wasaPairingConfirm?: (proto.IWasaPairingConfirm|null);
+
             /** ProtocolMessage _key. */
             public _key?: "key";
 
@@ -51862,6 +52441,9 @@ export namespace proto {
 
             /** ProtocolMessage _companionRecoveryKeyDistribution. */
             public _companionRecoveryKeyDistribution?: "companionRecoveryKeyDistribution";
+
+            /** ProtocolMessage _wasaPairingConfirm. */
+            public _wasaPairingConfirm?: "wasaPairingConfirm";
 
             /**
              * Creates a new ProtocolMessage instance using the specified properties.
@@ -51990,7 +52572,8 @@ export namespace proto {
                 MEMBERSHIP_FORM_KEY_FINGERPRINT_VERIFICATION = 43,
                 GROUP_ROOT_KEY_SHARE = 44,
                 DRAFT_MESSAGE_SYNC = 45,
-                COMPANION_RECOVERY_KEY_DISTRIBUTION = 46
+                COMPANION_RECOVERY_KEY_DISTRIBUTION = 46,
+                WASA_PAIRING_CONFIRM = 47
             }
         }
 
@@ -87174,6 +87757,230 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
+    /** Properties of a ChatModeFutureProofRecord. */
+    interface IChatModeFutureProofRecord {
+
+        /** ChatModeFutureProofRecord fpVersion */
+        fpVersion?: (number|null);
+
+        /** ChatModeFutureProofRecord fpType */
+        fpType?: (number|null);
+
+        /** ChatModeFutureProofRecord fpBlob */
+        fpBlob?: (Uint8Array|null);
+    }
+
+    /** Represents a ChatModeFutureProofRecord. */
+    class ChatModeFutureProofRecord implements IChatModeFutureProofRecord {
+
+        /**
+         * Constructs a new ChatModeFutureProofRecord.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.IChatModeFutureProofRecord);
+
+        /** ChatModeFutureProofRecord fpVersion. */
+        public fpVersion?: (number|null);
+
+        /** ChatModeFutureProofRecord fpType. */
+        public fpType?: (number|null);
+
+        /** ChatModeFutureProofRecord fpBlob. */
+        public fpBlob?: (Uint8Array|null);
+
+        /** ChatModeFutureProofRecord _fpVersion. */
+        public _fpVersion?: "fpVersion";
+
+        /** ChatModeFutureProofRecord _fpType. */
+        public _fpType?: "fpType";
+
+        /** ChatModeFutureProofRecord _fpBlob. */
+        public _fpBlob?: "fpBlob";
+
+        /**
+         * Creates a new ChatModeFutureProofRecord instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatModeFutureProofRecord instance
+         */
+        public static create(properties?: proto.IChatModeFutureProofRecord): proto.ChatModeFutureProofRecord;
+
+        /**
+         * Encodes the specified ChatModeFutureProofRecord message. Does not implicitly {@link proto.ChatModeFutureProofRecord.verify|verify} messages.
+         * @param m ChatModeFutureProofRecord message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.IChatModeFutureProofRecord, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatModeFutureProofRecord message, length delimited. Does not implicitly {@link proto.ChatModeFutureProofRecord.verify|verify} messages.
+         * @param message ChatModeFutureProofRecord message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IChatModeFutureProofRecord, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatModeFutureProofRecord message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns ChatModeFutureProofRecord
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.ChatModeFutureProofRecord;
+
+        /**
+         * Decodes a ChatModeFutureProofRecord message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns ChatModeFutureProofRecord
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.ChatModeFutureProofRecord;
+
+        /**
+         * Verifies a ChatModeFutureProofRecord message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatModeFutureProofRecord message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns ChatModeFutureProofRecord
+         */
+        public static fromObject(d: { [k: string]: any }): proto.ChatModeFutureProofRecord;
+
+        /**
+         * Creates a plain object from a ChatModeFutureProofRecord message. Also converts values to other types if specified.
+         * @param m ChatModeFutureProofRecord
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.ChatModeFutureProofRecord, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatModeFutureProofRecord to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for ChatModeFutureProofRecord
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a ChatModeFutureProofState. */
+    interface IChatModeFutureProofState {
+
+        /** ChatModeFutureProofState chatId */
+        chatId?: (string|null);
+
+        /** ChatModeFutureProofState records */
+        records?: (proto.IChatModeFutureProofRecord[]|null);
+    }
+
+    /** Represents a ChatModeFutureProofState. */
+    class ChatModeFutureProofState implements IChatModeFutureProofState {
+
+        /**
+         * Constructs a new ChatModeFutureProofState.
+         * @param [p] Properties to set
+         */
+        constructor(p?: proto.IChatModeFutureProofState);
+
+        /** ChatModeFutureProofState chatId. */
+        public chatId?: (string|null);
+
+        /** ChatModeFutureProofState records. */
+        public records: proto.IChatModeFutureProofRecord[];
+
+        /** ChatModeFutureProofState _chatId. */
+        public _chatId?: "chatId";
+
+        /**
+         * Creates a new ChatModeFutureProofState instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatModeFutureProofState instance
+         */
+        public static create(properties?: proto.IChatModeFutureProofState): proto.ChatModeFutureProofState;
+
+        /**
+         * Encodes the specified ChatModeFutureProofState message. Does not implicitly {@link proto.ChatModeFutureProofState.verify|verify} messages.
+         * @param m ChatModeFutureProofState message or plain object to encode
+         * @param [w] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(m: proto.IChatModeFutureProofState, w?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatModeFutureProofState message, length delimited. Does not implicitly {@link proto.ChatModeFutureProofState.verify|verify} messages.
+         * @param message ChatModeFutureProofState message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IChatModeFutureProofState, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatModeFutureProofState message from the specified reader or buffer.
+         * @param r Reader or buffer to decode from
+         * @param [l] Message length if known beforehand
+         * @returns ChatModeFutureProofState
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(r: ($protobuf.Reader|Uint8Array), l?: number): proto.ChatModeFutureProofState;
+
+        /**
+         * Decodes a ChatModeFutureProofState message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns ChatModeFutureProofState
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.ChatModeFutureProofState;
+
+        /**
+         * Verifies a ChatModeFutureProofState message.
+         * @param m Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(m: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatModeFutureProofState message from a plain object. Also converts values to their respective internal types.
+         * @param d Plain object
+         * @returns ChatModeFutureProofState
+         */
+        public static fromObject(d: { [k: string]: any }): proto.ChatModeFutureProofState;
+
+        /**
+         * Creates a plain object from a ChatModeFutureProofState message. Also converts values to other types if specified.
+         * @param m ChatModeFutureProofState
+         * @param [o] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(m: proto.ChatModeFutureProofState, o?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatModeFutureProofState to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for ChatModeFutureProofState
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
     /** Properties of a HistorySync. */
     interface IHistorySync {
 
@@ -87248,6 +88055,9 @@ export namespace proto {
 
         /** HistorySync spieKey */
         spieKey?: (Uint8Array|null);
+
+        /** HistorySync chatModeFutureProofStates */
+        chatModeFutureProofStates?: (proto.IChatModeFutureProofState[]|null);
     }
 
     /** Represents a HistorySync. */
@@ -87330,6 +88140,9 @@ export namespace proto {
 
         /** HistorySync spieKey. */
         public spieKey?: (Uint8Array|null);
+
+        /** HistorySync chatModeFutureProofStates. */
+        public chatModeFutureProofStates: proto.IChatModeFutureProofState[];
 
         /** HistorySync _syncType. */
         public _syncType?: "syncType";
