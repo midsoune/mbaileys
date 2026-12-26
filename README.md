@@ -256,7 +256,7 @@ const sock = makeWASocket({ auth: state, browser: 'android' })
 
 </div>
 
-&#x200F;**WhatsApp Business أي SMBA**
+&#x200F;**WhatsApp Business أي SMBA** — نفس النداء: الفرق كيجي من creds.platform (smba = Business، android = العادي)، ولا حددو بـ isBusiness
 
 <div dir="ltr">
 
