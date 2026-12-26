@@ -1,15 +1,16 @@
 name: Publish to GitHub Packages
 
+# Manual only. This workflow used to also publish whenever this file itself
+# was edited on push to main, with a hardcoded default version. It now runs
+# only from workflow_dispatch, defaults to the version in package.json, and
+# is gated on the test suite + lint passing before anything is published.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish as @midsoune/mbaileys"
-        required: true
-        default: "7.4.10"
-  push:
-    branches: [main]
-    paths: [".github/workflows/publish-github-packages.yml"]
+        description: 'Version to publish as @midsoune/mbaileys (empty = version from package.json)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,19 +24,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
+          cache: npm
           registry-url: https://npm.pkg.github.com
-          scope: "@midsoune"
+          scope: '@midsoune'
+      - name: Install (exact lockfile)
+        run: npm ci
+      - name: Test
+        run: npm test
+      - name: Lint
+        run: npm run lint
       - name: Prepare scoped package
         env:
-          VERSION: ${{ inputs.version || '7.4.10' }}
+          VERSION: ${{ inputs.version }}
         run: |
-          rm -f lib/B.tar.gz
           node -e "
             const fs = require('fs');
             const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
             p.name = '@midsoune/mbaileys';
-            p.version = process.env.VERSION;
+            if (process.env.VERSION) p.version = process.env.VERSION;
             p.homepage = 'https://github.com/midsoune/mbaileys';
             p.repository = { type: 'git', url: 'https://github.com/midsoune/mbaileys.git' };
             p.publishConfig = { registry: 'https://npm.pkg.github.com' };
