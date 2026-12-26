@@ -4,8 +4,7 @@
 
 # Mbaileys
 
-مكتبة WhatsApp API بـ Node.js — فورك مطوّر من [Baileys](https://github.com/WhiskeySockets/Baileys) كيبقى متوافق مع API الأصلي وكيزيد فوقو أزرار تفاعلية، قنوات كاملة، ستوريات ومجموعات ومكالمات، وأنواع رسائل إضافية بحال الألبوم والاستطلاع والجدولة.
-مصممة للإنتاج: إصلاحات أمان واستقرار مجرّبة حياً، كاش إعادة إرسال كيسترجع بعد إعادة الاتصال، ودعم LID وusername، مع أمثلة واضحة لكل دالة مفيدة.
+مكتبة WhatsApp API بـ Node.js — فورك مطوّر من [Baileys](https://github.com/WhiskeySockets/Baileys) بهوية أندرويد، أزرار تفاعلية، قنوات كاملة، وإصلاحات إنتاج مجرّبة حياً.
 
 **الترخيص: MIT**
 
@@ -26,18 +25,13 @@
 11. [الستوريات والحالة](#الستوريات-والحالة)
 12. [التسميات Labels](#التسميات-labels)
 13. [الأحداث Events](#الأحداث-events)
-14. [مرجع دوال sock المفيدة](#مرجع-دوال-sock-المفيدة)
-15. [أنواع JID](#أنواع-jid-وكيفاش-تفرق-بيناتهم)
-16. [تحميل الميديا وStore](#تحميل-الميديا-من-رسالة-واردة)
-17. [أخطاء الاتصال و428](#أخطاء-الاتصال-وإعادة-الاتصال-428-وغيرها)
-18. [الأمان والخصوصية](#الأمان-والخصوصية)
-19. [FAQ وحل المشاكل](#faq-وحل-المشاكل)
+14. [مرجع كامل لباقي دوال sock](#مرجع-كامل-لباقي-دوال-sock)
 
 ---
 
 ## تقديم سريع
 
-التثبيت من [npmjs](https://www.npmjs.com/package/mbaileys):
+التثبيت من npm:
 
 <div dir="ltr">
 
@@ -267,8 +261,8 @@ const sock = makeWASocket({ auth: state, browser: 'android' })
 <div dir="ltr">
 
 ```js
-// نفس النداء: الفرق كيجي من creds.platform (smba = Business، android = العادي)
-const sockBiz = makeWASocket({ auth: state, browser: 'android' })
+// isBusiness: true - false (undefined = from creds.platform)
+const sockBiz = makeWASocket({ auth: state, browser: 'android', isBusiness: true })
 ```
 
 </div>
@@ -277,6 +271,20 @@ const sockBiz = makeWASocket({ auth: state, browser: 'android' })
 - فهوية أندرويد ردود MEX كتجي **Argo ثنائية**؛ المكتبة كتفكها داخلياً للقنوات (بيانات/مشتركين/اشتراكات).
 - `browser: 'android'` كيتبع `creds.platform`: ‏`smba` كيتصل **Business**، و`android` كيتصل بالعادي. الربط الأول ديما Chrome تلقائياً.
 - الكتالوج والمنتجات خاصهم حساب **Business** حقيقي؛ بحساب عادي الطلبات كترجع خاوية أو خطأ.
+
+&#x200F;**شكل ID الرسالة بـ sendAs**
+
+<div dir="ltr">
+
+```js
+// sendAs: "baileys" - "android" - "iphone" - "web"
+const sock = makeWASocket({ auth: state, sendAs: 'android' })
+const id = generateMessageID(sock.user.id, 'iphone')
+```
+
+</div>
+
+- `sendAs` كيبدل غير شكل ID الرسالة بحال `getDevice`: ‏Android ‏32 حرف، iPhone كيبدا `3A`، Web كيبدا `3E`، Baileys كيسالي `ME2`.
 
 ---
 
@@ -345,17 +353,14 @@ await sock.sendMessage(groupJid, {
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     caption: 'Caption'
 })
-// Path
 await sock.sendMessage(jid, {
     image: fs.readFileSync('a.jpg'),
     caption: 'Caption'
 })
-// Buffer
 await sock.sendMessage(jid, {
     image: buffer,
     caption: 'Caption'
@@ -365,18 +370,15 @@ await sock.sendMessage(jid, {
 // polygonVertices it covers the full frame; pass [{ x, y }, ...] for a region
 // Live-tested: location, newsletter and add annotations work in chat;
 // url annotation did not render/tap in chat or status in our tests
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     caption: 'Caption',
     annotation: { url: 'https://example.com/product-1', title: 'Open' }
 })
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     annotation: { location: { latitude: 33.5731, longitude: -7.5898, name: 'Casablanca' } }
 })
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     annotation: {
@@ -385,7 +387,6 @@ await sock.sendMessage(jid, {
         newsletterName: 'Channel name'
     }
 })
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     annotation: { accessibilityText: 'A test image' }
@@ -399,17 +400,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// Path
 await sock.sendMessage(jid, {
     video: fs.readFileSync('v.mp4'),
     caption: 'Video caption'
 })
-// URL
 await sock.sendMessage(jid, {
     video: { url: 'https://example.com/v.mp4' },
     caption: 'Video caption'
 })
-// Buffer
 await sock.sendMessage(jid, {
     video: buffer,
     caption: 'Video caption'
@@ -423,17 +421,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     video: { url: 'https://example.com/a.mp4' },
     gifPlayback: true
 })
-// Path
 await sock.sendMessage(jid, {
     video: fs.readFileSync('a.mp4'),
     gifPlayback: true
 })
-// Buffer
 await sock.sendMessage(jid, {
     video: buffer,
     gifPlayback: true
@@ -447,17 +442,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     audio: { url: 'https://example.com/a.mp3' },
     mimetype: 'audio/mpeg'
 })
-// Path
 await sock.sendMessage(jid, {
     audio: fs.readFileSync('a.mp3'),
     mimetype: 'audio/mpeg'
 })
-// Buffer
 await sock.sendMessage(jid, {
     audio: buffer,
     mimetype: 'audio/mpeg'
@@ -471,17 +463,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// Buffer
 await sock.sendMessage(jid, {
     audio: buffer,
     ptt: true
 })
-// Path
 await sock.sendMessage(jid, {
     audio: fs.readFileSync('voice.ogg'),
     ptt: true
 })
-// URL
 await sock.sendMessage(jid, {
     audio: { url: 'https://example.com/voice.ogg' },
     ptt: true
@@ -518,19 +507,16 @@ const voiceNote = await convertToVoiceNote(fs.readFileSync('./hello.mp3')) // Bu
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     document: { url: 'https://example.com/f.pdf' },
     fileName: 'f.pdf',
     mimetype: 'application/pdf'
 })
-// Path
 await sock.sendMessage(jid, {
     document: fs.readFileSync('f.pdf'),
     fileName: 'f.pdf',
     mimetype: 'application/pdf'
 })
-// Buffer
 await sock.sendMessage(jid, {
     document: buffer,
     fileName: 'f.pdf',
@@ -557,15 +543,12 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// Path
 await sock.sendMessage(jid, {
     sticker: fs.readFileSync('s.webp')
 })
-// URL
 await sock.sendMessage(jid, {
     sticker: { url: 'https://example.com/s.webp' }
 })
-// Buffer
 await sock.sendMessage(jid, {
     sticker: buffer
 })
@@ -578,17 +561,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     image: { url: 'https://example.com/a.jpg' },
     viewOnce: true
 })
-// Path
 await sock.sendMessage(jid, {
     image: fs.readFileSync('a.jpg'),
     viewOnce: true
 })
-// Buffer
 await sock.sendMessage(jid, {
     video: buffer,
     viewOnce: true
@@ -602,17 +582,14 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// Path
 await sock.sendMessage(jid, {
     video: fs.readFileSync('note.mp4'),
     ptv: true
 })
-// URL
 await sock.sendMessage(jid, {
     video: { url: 'https://example.com/note.mp4' },
     ptv: true
 })
-// Buffer
 await sock.sendMessage(jid, {
     video: buffer,
     ptv: true
@@ -728,7 +705,6 @@ await sock.sendMessage(jid, {
 <div dir="ltr">
 
 ```js
-// URL
 await sock.sendMessage(jid, {
     photoPoll: {
         name: 'Choose one',
@@ -1350,8 +1326,7 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const msg of messages) {
         const received = normalizeMessageContent(msg.message)?.stickerPackMessage
         if (!received) continue
-        const { downloadMediaMessage } = require('mbaileys')
-        const archive = await downloadMediaMessage(msg, 'buffer', {}, { reuploadRequest: sock.updateMediaMessage })
+        const archive = await sock.downloadMediaMessage(msg, 'buffer', {})
         const pack = await readStickerPack(archive, received)
         // pack: { packId, name, publisher, description, cover, stickers:
         //   [{ data, mimetype, emojis, accessibilityLabel, isAnimated, isLottie }] }
@@ -2018,7 +1993,6 @@ await sock.sendMessage('status@broadcast', {
 <div dir="ltr">
 
 ```js
-// Path
 await sock.sendMessage('status@broadcast', {
     video: fs.readFileSync('status-with-audio.mp4'),
     statusMusic: {
@@ -2631,9 +2605,9 @@ Supported: classic list rows (`listReply`), plain/template quick replies (`butto
 
 ---
 
-## مرجع دوال sock المفيدة
+## مرجع كامل لباقي دوال sock
 
-**غير الدوال المفيدة اللي ممكن تستعملها بنفسك، واللي ما تذكرتش فالأقسام اللي فوق، بمثال لكل وحدة. الدوال الداخلية اللي الكود كيستعملها لنفسه ما موثقاش هنا. المتغيرات المستعملة فالأمثلة:**
+**كل الدوال والخصائص المصدرة من sock اللي ما تذكرتش فالأقسام اللي فوق، بمثال لكل وحدة. المتغيرات المستعملة فالأمثلة:**
 
 <div dir="ltr">
 
@@ -2646,16 +2620,20 @@ const key = { remoteJid: jid, fromMe: false, id: 'MESSAGE_ID' }
 
 </div>
 
-### الاتصال
+### الاتصال والمستوى المنخفض
 
-**حالة الاتصال**
+**خصائص الاتصال الداخلية وحالة الصحة**
 
 <div dir="ltr">
 
 ```js
+sock.ws // underlying WebSocket client
+sock.signalRepository // Signal protocol repository (sessions, LID mapping)
 sock.logger // the logger passed in config
+console.log(sock.connectionHealth) // { lastMessageReceived, consecutivePingFailures }
 console.log(sock.getStatus()) // 'connecting' | 'open' | 'close'
 console.log(sock.decodeJid('212600000000:12@s.whatsapp.net')) // strips the device part
+console.log(sock.generateMessageTag())
 ```
 
 </div>
@@ -2667,25 +2645,36 @@ console.log(sock.decodeJid('212600000000:12@s.whatsapp.net')) // strips the devi
 ```js
 await sock.waitForSocketOpen()
 await sock.waitForConnectionUpdate(update => update.connection === 'open')
+const node = await sock.waitForMessage('TAG_ID', 10000)
 ```
 
 </div>
 
+**إرسال واستعلام منخفض المستوى**
 
 <div dir="ltr">
 
 ```js
 // type: "get" - "set"
+const result = await sock.query({ tag: 'iq', attrs: { type: 'get', xmlns: 'w:p' } })
 // type: "available" - "unavailable"
+await sock.sendNode({ tag: 'presence', attrs: { type: 'available' } })
+await sock.sendRawMessage(Buffer.from([])) // raw encrypted frame, advanced use
+await sock.executeUSyncQuery(usyncQuery) // a WAUSync.USyncQuery instance
+await sock.sendWAMBuffer(wamBuffer) // WAM analytics buffer
 ```
 
 </div>
 
-**إغلاق الجلسة**
+**إغلاق الجلسة ومفاتيح Signal**
 
 <div dir="ltr">
 
 ```js
+await sock.uploadPreKeys(30)
+await sock.uploadPreKeysToServerIfRequired()
+await sock.digestKeyBundle() // checks server keys after login, repairs a mismatch; runs by itself on open
+sock.onUnexpectedError(new Error('boom'), 'context') // internal error handler
 await sock.logout() // unlinks this device
 sock.end(new Error('done')) // closes the socket without unlinking
 ```
@@ -2694,29 +2683,43 @@ sock.end(new Error('done')) // closes the socket without unlinking
 
 ### المحادثات وApp-State
 
-
-<div dir="ltr">
-
-</div>
-
+**خصائص الخادم والمخازن الداخلية**
 
 <div dir="ltr">
 
 ```js
-// "notify" - "append"
-// "notify" - "append"
+console.log(sock.serverProps) // server props, filled by fetchProps
+await sock.fetchProps()
+sock.messageSecretStore // store of message secrets (polls, edits)
+sock.processingMutex // mutex serialising incoming message processing
 ```
 
 </div>
 
-**App-State: إعادة مزامنة**
+**إدخال رسائل يدوياً فخط المعالجة**
+
+<div dir="ltr">
+
+```js
+// "notify" - "append"
+await sock.upsertMessage(message, 'notify')
+// "notify" - "append"
+await sock.upsertInboundMessage(message, 'notify')
+```
+
+</div>
+
+**App-State: جلب، إعادة مزامنة، وكتابة patch**
 
 <div dir="ltr">
 
 ```js
 // "critical_block" - "critical_unblock_low" - "regular_high" - "regular_low" - "regular"
+const snapshot = await sock.getAppStateSnapshot(['regular'])
 // "critical_block" - "critical_unblock_low" - "regular_high" - "regular_low" - "regular"
 await sock.resyncAppState(['regular'], false)
+await sock.appPatch(patchCreate) // a SyncdPatchCreate object
+await sock.cleanDirtyBits('account_sync', Date.now())
 ```
 
 </div>
@@ -2884,11 +2887,14 @@ await sock.sendMessage('status@broadcast', { text: 'hi' }, { statusJidList })
 
 ### المجموعات والمجتمعات
 
+**استعلام مجموعة منخفض المستوى وكاش البيانات**
 
 <div dir="ltr">
 
 ```js
 // "get" - "set"
+const groupNode = await sock.groupQuery(groupJid, 'get', [{ tag: 'query', attrs: { request: 'interactive' } }])
+sock.clearGroupMetadataCache(groupJid)
 ```
 
 </div>
@@ -2945,12 +2951,14 @@ await sock.communityUnlinkGroup(community.id, groupJid)
 
 ### القنوات Newsletter
 
-**تحديث القناة وإجراءاتها**
+**استعلامات منخفضة المستوى**
 
 <div dir="ltr">
 
 ```js
 // "get" - "set"
+const nlNode = await sock.newsletterQuery(newsletterJid, 'get', [{ tag: 'metadata', attrs: {} }])
+const mexResult = await sock.newsletterWMexQuery(newsletterJid, queryId, { newsletter_id: newsletterJid })
 await sock.newsletterUpdate(newsletterJid, { name: 'New name' })
 // "follow" - "unfollow" - "mute" - "unmute"
 await sock.newsletterAction(newsletterJid, 'follow')
@@ -2996,6 +3004,8 @@ const posts = await sock.newsletterFetchMessages('JID', newsletterJid, 20)
 const updates = await sock.newsletterFetchUpdates(newsletterJid, 20)
 await sock.subscribeNewsletterUpdates(newsletterJid)
 const subscribed = await sock.newsletterSubscribed()
+await sock.newsletterRecordExposures([{ newsletter_id: newsletterJid }]) // exposure objects as WA Web sends them
+const mexData = await sock.newsletterMexQuery('26944199458535748', { input: { key: newsletterJid } }) // captured ids: 26944199458535748 - 27456920720571478 - 29854140540934001
 const messageUpdates = await sock.newsletterFetchMessageUpdates(newsletterJid)
 // "FOLLOWER_NOTIFICATIONS" - "ADMIN_NOTIFICATIONS"
 await sock.newsletterUpdateUserSetting(newsletterJid, 'FOLLOWER_NOTIFICATIONS', true)
@@ -3090,6 +3100,7 @@ const linkPreview = await sock.newsletterLinkPreview(newsletterJid, { url: 'http
 const check = await sock.checkUsername('myname')
 const checks = await sock.checkUsernameMulti(['myname', 'othername'])
 const suggestions = await sock.getUsernameRecommendations()
+console.log(sock.USERNAME_QUERY_IDS, sock.USERNAME_CHECK_RESULT, sock.USERNAME_SOURCE)
 ```
 
 </div>
@@ -3137,12 +3148,15 @@ const sameNames = await sock.fetchUsernames(jid) // alias of fetchContactUsernam
 
 </div>
 
-**أسماء معروفة**
+**كاش الأسماء**
 
 <div dir="ltr">
 
 ```js
+sock.usernameCache // NodeCache of resolved usernames
 console.log(sock.getKnownUsername(jid))
+sock.learnUsernames([{ id: jid, username: 'myname' }])
+await sock.invalidateUsername('myname')
 await sock.refreshUsername('myname')
 ```
 
@@ -3167,44 +3181,56 @@ await sock.endCall(callId, jid, { durationMs: 9673, audioDurationMs: 9673, creat
 await sock.reportCallDuration(callId, jid, creatorJid, { audioDurationMs: 9693 })
 await sock.raiseHand(callId, jid, creatorJid, true)
 await sock.screenShare(callId, jid, creatorJid, true)
+await sock.setCallStanzaHandler(node => {})
 // Incoming call events: mute_v2 gives muted/muteState; terminate and
 // duration give durationMs/audioDurationMs.
 ```
 
 </div>
 
-**الإيصالات**
+**الجلسات والإيصالات والأجهزة**
 
 <div dir="ltr">
 
 ```js
+await sock.assertSessions([jid], false)
+const tokens = await sock.getPrivacyTokens([jid])
 // trusted_contact token: issued to the peer automatically after a 1:1
 // send, at most once per 7-day bucket; call it yourself only to force:
 // true - false (already issued this bucket, or not a regular user)
+const issued = await sock.issueTcTokenIfNeeded(jid)
+const forced = await sock.issueTcTokenIfNeeded(jid, { force: true })
 // undefined (delivery) - "read" - "read-self" - "played"
 await sock.sendReceipt(jid, undefined, ['MESSAGE_ID'], 'read')
 // undefined (delivery) - "read" - "read-self" - "played"
 await sock.sendReceipts([key], 'read')
+const devices = await sock.getUSyncDevices([jid])
+sock.forgetGroupSenderKey(groupJid, jid)
 ```
 
 </div>
 
-**إرسال خاص لمجموعة**
+**الترحيل المباشر وPeer Data**
 
 <div dir="ltr">
 
 ```js
+await sock.relayMessage(jid, message, { messageId: 'ID' })
+const nodes = await sock.createParticipantNodes([jid], message, {}, undefined)
+await sock.sendPeerDataOperationMessage(pdoMessage)
 await sock.sendPrivateRelay(groupJid, [jid], { text: 'Hello' })
 ```
 
 </div>
 
-**الميديا**
+**الميديا والرفع**
 
 <div dir="ltr">
 
 ```js
+await sock.refreshMediaConn(true)
 // mediaType: "image" - "video" - "audio" - "ptt" - "document" - "sticker" - "gif" - "ptv" - "product"
+const uploaded = await sock.waUploadToServer(encFilePath, { fileEncSha256, mediaType: 'image' })
 await sock.updateMediaMessage(message)
 const file = await sock.getFile('https://example.com/file.jpg')
 await sock.sendFile(jid, './file.pdf', 'file.pdf', 'caption')
@@ -3239,6 +3265,8 @@ await sock.sendAudioSticker(jid, { url: './sticker.webp' }, fs.readFileSync('./a
 await sock.sendAudioStickerNaked(jid, fs.readFileSync('./sticker.webp'), buffer) // alias
 console.log(sock.parseMention('Hello @212600000000'))
 console.log(sock.getName(jid))
+sock.messageSecurityStore // store used for message security state
+sock.messageRetryManager // manager of the recent-message retry cache
 ```
 
 </div>
@@ -3333,11 +3361,14 @@ await sock.sendMenuButtonCard(jid, { title: 'Menu' })
 
 </div>
 
-**ردود Meta AI**
+**ردود موحدة وMeta AI**
 
 <div dir="ltr">
 
 ```js
+const captured = sock.captureUnifiedResponse(message)
+await sock.sendUnifiedResponse(jid, quotedMessage, captured)
+await sock.sendMetaStep(jid, { text: 'Step' })
 await sock.fakeReply(jid, 'fake text', 'real text', jid)
 ```
 
@@ -3352,7 +3383,9 @@ await sock.sendInstantImage(jid, { url: './image.jpg' })
 await sock.sendInstantImage(jid, fs.readFileSync('./image.jpg'))
 await sock.sendInstantVideo(jid, { url: './video.mp4' })
 await sock.sendInstantVideo(jid, buffer)
+await sock.sendVpcRequest(jid, content)
 await sock.sendPaymentDetails(jid, content)
+await sock.sendGroupRootKeyRequest(jid, content)
 await sock.sendCarousel(jid, cards)
 await sock.sendStatusMentions({ text: 'Hello' }, [jid])
 ```
@@ -3412,8 +3445,16 @@ await sock.deleteGroupStatus(groupJid, key)
 
 ### الاستقبال والأعمال
 
+**إيصالات وإعادة إرسال**
 
 <div dir="ltr">
+
+```js
+await sock.sendMessageAck(node)
+await sock.sendRetryRequest(node)
+await sock.requestPlaceholderResend(key)
+await sock.requestRecentConversationsOnDemand({ conversationCount: 10, messagesPerConversation: 5 })
+```
 
 </div>
 
@@ -3433,31 +3474,8 @@ const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [
 
 </div>
 
+
 ---
-
-
-**رد وتفاعل وتحويل بسرعة**
-
-<div dir="ltr">
-
-```js
-await sock.reply(jid, 'Hello', quotedMessage) // reply, optionally quoting a message
-await sock.react(jid, key, '❤️') // react to a message by key (or pass the message)
-await sock.forward(jid, message) // forward a received message to another chat
-```
-
-</div>
-
-**اسم فئة الأعمال وخصوصية معاينة الروابط**
-
-<div dir="ltr">
-
-```js
-console.log(sock.getBusinessCategoryName('128232937246338')) // category name by id
-await sock.updateDisableLinkPreviewsPrivacy(true) // same as disableLinkPreview(true)
-```
-
-</div>
 
 
 ---
@@ -3515,131 +3533,6 @@ non-members.
 Releases are manual: the GitHub release and GitHub Packages workflows run
 only from `workflow_dispatch` and are gated on `npm test` + `npm run lint`.
 There is no `release`/`changelog` npm script.
-
----
-
-## أنواع JID وكيفاش تفرق بيناتهم
-
-<div dir="ltr">
-
-```js
-const { isJidGroup, isJidNewsletter, isLidUser, isPnUser, jidNormalizedUser } = require('mbaileys')
-
-isJidGroup('120363000000000000@g.us')        // true: group
-isJidNewsletter('120363000000000000@newsletter') // true: channel
-isPnUser('212600000000@s.whatsapp.net')       // true: phone-number user
-isLidUser('123456789012345@lid')              // true: LID user
-jidNormalizedUser('212600000000:5@s.whatsapp.net') // '212600000000@s.whatsapp.net'
-```
-
-</div>
-
-- `@s.whatsapp.net`: مستخدم برقم الهاتف (PN).
-- `@lid`: مستخدم بـ LID، ماشي رقم هاتف؛ ما تحاولش تستخرج منو رقم.
-- `@g.us`: مجموعة، و`@newsletter`: قناة، و`status@broadcast`: الستوريات.
-
-## تحميل الميديا من رسالة واردة
-
-<div dir="ltr">
-
-```js
-const { downloadMediaMessage } = require('mbaileys')
-
-sock.ev.on('messages.upsert', async ({ messages }) => {
-    const msg = messages[0]
-    if (!msg.message?.imageMessage && !msg.message?.videoMessage) return
-
-    // Buffer
-    const buffer = await downloadMediaMessage(msg, 'buffer', {})
-    require('fs').writeFileSync('downloaded-media', buffer)
-})
-```
-
-</div>
-
-## Store: حفظ المحادثات والرسائل في الذاكرة
-
-إلا بغيتي تتبع chats/contacts/messages بلا قاعدة بيانات ديالك، ربط الأحداث مع store ديالك أو استعمل الأحداث مباشرة (`chats.upsert`، `contacts.upsert`، `messages.upsert`). للإنتاج الطويل، خزن في قاعدة بيانات خاصة بيك وما تعتمدش غير على الذاكرة، حيت إعادة التشغيل كتمسحها.
-
-<div dir="ltr">
-
-```js
-const chats = new Map()
-sock.ev.on('chats.upsert', list => {
-    for (const chat of list) chats.set(chat.id, chat)
-})
-sock.ev.on('chats.update', list => {
-    for (const chat of list) chats.set(chat.id, { ...chats.get(chat.id), ...chat })
-})
-```
-
-</div>
-
-## أخطاء الاتصال وإعادة الاتصال (428 وغيرها)
-
-<div dir="ltr">
-
-```js
-const { DisconnectReason } = require('mbaileys')
-
-sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection !== 'close') return
-    const code = lastDisconnect?.error?.output?.statusCode
-    if (code === DisconnectReason.loggedOut) {
-        // Session is dead: delete auth and pair again. Do not reconnect-loop.
-        console.log('Logged out, pair again')
-    } else if (code === 428) {
-        // Temporary close (network/server): reconnect with the same auth,
-        // with backoff, and only one reconnect attempt at a time.
-        setTimeout(start, 3000)
-    } else {
-        setTimeout(start, 5000)
-    }
-})
-```
-
-</div>
-
-| Code | المعنى | شنو تدير |
-|---|---|---|
-| 401 / loggedOut | الجلسة تسدات | مسح auth وعاود الربط |
-| 408 | timeout | عاود الاتصال بـ backoff |
-| 428 | انقطاع مؤقت | عاود الاتصال بنفس الجلسة، بلا ما تمسح auth |
-| 440 | اتصال آخر بدلك | وقف النسخة الأخرى أو عاود الربط |
-| 515 | restart required | عاود الاتصال مباشرة بنفس الجلسة |
-
-قواعد مهمة: محاولة إعادة اتصال وحدة في نفس الوقت، backoff متزايد مع jitter، وما تمسحش auth إلا في loggedOut.
-
-## الأمان والخصوصية
-
-- مجلد auth فيه مفاتيح الجلسة: ما ترفعوش لـ Git، ما تشاركوش، وقيّد صلاحيات الملفات.
-- ما تسجلش creds ولا مفاتيح التشفير ولا محتوى الرسائل في logs الإنتاج.
-- روابط الميديا من عند المستخدم: المكتبة كترفض العناوين غير العامة (localhost/LAN) افتراضياً؛ `allowNonPublicUrl: true` غير إلا كنت فاهم الخطر.
-- الإرسال الجماعي العشوائي كيسبب حظر الرقم؛ احترم حدود WhatsApp وموافقة المستقبلين.
-- هادي مكتبة غير رسمية؛ استعمالها يقدر يخالف شروط WhatsApp ويعرض الرقم للحظر.
-
-## FAQ وحل المشاكل
-
-**QR ما كيبانش؟** تأكد أنك كتسمع `connection.update` وكتطبع `qr`، وأن auth خاوي أو صالح. إلا كان loggedOut، مسح auth وعاود.
-
-**Pairing code كيرفض؟** الرقم خاصو يكون بصيغة دولية بلا `+` وبلا مسافات، والكود كيطلب مرة وحدة بعد فتح الاتصال.
-
-**428 كيتعاود؟** شوف الشبكة والـ proxy والـ egress؛ عاود الاتصال بـ backoff وما تخلقش sockets متوازية لنفس الجلسة.
-
-**الرسالة ما وصلاتش للمجموعة؟** تأكد من JID ديال المجموعة (`@g.us`)، أنك عضو، وأن الاتصال `open` قبل الإرسال.
-
-**الميديا من URL فشلات؟** تأكد أن الرابط https عام وكيوصل مباشرة للملف؛ روابط localhost/LAN مرفوضة افتراضياً للأمان.
-
-**Node قديم كيرفض التثبيت؟** خاص Node `^20.19.0 || >=22.12.0` كما في `engines`.
-
-**TypeScript بلا أنواع؟** ما كايناش declarations مدمجة للمكتبة؛ عرّف أنواعك أو استعمل `// @ts-ignore` على الاستيراد.
-
-## الدعم والمساهمة
-
-- المشاكل والاقتراحات: [GitHub Issues](https://github.com/midsoune/mbaileys/issues)
-- قبل فتح issue: جرّب آخر نسخة، واذكر نسخة Node، ونسخة mbaileys، ورسالة الخطأ بلا creds ولا أرقام خاصة.
-- الترخيص: MIT، مع إشعار الأصل في `NOTICE`.
-
 </div>
 
 </div>
