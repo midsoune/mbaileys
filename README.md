@@ -1167,9 +1167,30 @@ await sock.sendMessage(jid, {
 await sock.sendForm(jid, {
     body: 'Survey',
     button: 'Open',
-    steps: [
-        { type: 'choice', id: 'color', label: 'Color?', options: [{ id: 'red', title: 'Red' }] },
-        { type: 'text', label: 'Info', fields: [{ id: 'name', label: 'Name', required: true }] }
+    steps: [ // 1 to 3 steps
+        {
+            type: 'choice', id: 'color', label: 'Color?',
+            multiple: true, // false = one answer only
+            allowCustomAnswer: true, // user can type his own answer
+            default: ['red'], // one id, or many when multiple
+            button: 'Next',
+            options: [ // 1 to 100
+                { id: 'red', title: 'Red' },
+                { id: 'green', title: 'Green' }
+            ]
+        },
+        {
+            type: 'choice', id: 'size', label: 'Size?',
+            default: 's',
+            options: [{ id: 's', title: 'Small' }, { id: 'l', title: 'Large' }]
+        },
+        {
+            type: 'text', label: 'Info', button: 'Send',
+            fields: [ // 1 to 5
+                { id: 'name', label: 'Name', required: true, default: 'Mid' },
+                { id: 'city', label: 'City', required: false }
+            ]
+        }
     ]
 })
 // same thing, long form:
