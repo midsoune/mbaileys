@@ -1157,6 +1157,62 @@ await sock.sendMessage(jid, {
 
 > الأزرار كتظهر **عمودية** فأندرويد؛ الأفقية ما مدعوماش من واتساب نفسه.
 
+**استمارة form وقراءة الأجوبة**
+
+<div dir="ltr">
+
+```js
+// step type: "choice" - "text"
+// shortcut:
+await sock.sendForm(jid, {
+    body: 'Survey',
+    button: 'Open',
+    steps: [
+        { type: 'choice', id: 'color', label: 'Color?', options: [{ id: 'red', title: 'Red' }] },
+        { type: 'text', label: 'Info', fields: [{ id: 'name', label: 'Name', required: true }] }
+    ]
+})
+// same thing, long form:
+await sock.sendMessage(jid, {
+    interactive: {
+        body: 'Survey',
+        form: {
+            button: 'Open',
+            steps: [
+                { type: 'choice', id: 'color', label: 'Color?', options: [{ id: 'red', title: 'Red' }] },
+                { type: 'text', label: 'Info', fields: [{ id: 'name', label: 'Name', required: true }] }
+            ]
+        }
+    }
+})
+const answers = getInteractiveResponse(msg)?.answers
+// { color: 'red', name: '...' }
+```
+
+</div>
+
+**أزرار الدفع Pix وboleto**
+
+<div dir="ltr">
+
+```js
+// button type: "pix_key" - "review_and_pay" - "order_status" - "payment_request" - "payment_reminder"
+// method type: "pix_key" - "pix_code" - "boleto" - "payment_link" - "saved_card" - "account"
+// amounts are hundredths: 4990 = 49.90
+await sock.sendMessage(jid, {
+    interactive: {
+        body: 'Pay',
+        nativeFlow: { buttons: [{
+            type: 'review_and_pay', currency: 'BRL', total: 4990,
+            methods: [{ type: 'boleto', digitableLine: '123' }]
+        }] }
+    }
+})
+const code = makePixCode({ name: 'Shop', key: 'a@b.com', total: 4990 })
+```
+
+</div>
+
 ### جدولة
 
 **رسالة مجدولة**
@@ -1219,6 +1275,8 @@ const groups = await sock.groupFetchAllParticipating()
 
 ```js
 const meta = await sock.groupMetadata(groupJid)
+// group MEX info: username, membership form, group keys
+const mexInfo = await sock.getGroupMexInfo(groupJid, { includeUsername: true, includeMembershipForm: false, includeGroupKeys: false })
 ```
 
 </div>

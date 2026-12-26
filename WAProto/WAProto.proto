@@ -604,8 +604,8 @@ message BotQuotaMetadata {
 }
 
 message BotModeSelectionMetadata {
-    repeated BotUserSelectionMode mode = 1;
-    repeated uint32 overrideMode = 2;
+    repeated BotUserSelectionMode mode = 1 [packed=false];
+    repeated uint32 overrideMode = 2 [packed=false];
     enum BotUserSelectionMode {
         DEFAULT_MODE = 0;
         THINK_HARD_MODE = 1;
@@ -613,7 +613,7 @@ message BotModeSelectionMetadata {
 }
 
 message BotCapabilityMetadata {
-    repeated BotCapabilityType capabilities = 1;
+    repeated BotCapabilityType capabilities = 1 [packed=false];
     enum BotCapabilityType {
         UNKNOWN = 0;
         PROGRESS_INDICATOR = 1;
@@ -2999,7 +2999,7 @@ message Message {
         optional uint32 firstScanLength = 19;
         optional uint32 experimentGroupId = 20;
         optional bytes scansSidecar = 21;
-        repeated uint32 scanLengths = 22;
+        repeated uint32 scanLengths = 22 [packed=false];
         optional bytes midQualityFileSha256 = 23;
         optional bytes midQualityFileEncSha256 = 24;
         optional bool viewOnce = 25;
@@ -4473,7 +4473,7 @@ message DeviceCapabilities {
         optional bool supported = 1;
     }
     message ReverseHistorySync {
-        repeated Product enabledProducts = 1;
+        repeated Product enabledProducts = 1 [packed=false];
         enum Product {
             PRODUCT_UNSPECIFIED = 0;
             HATCH = 1;
@@ -5067,7 +5067,7 @@ message SyncActionValue {
         }
     }
     message LabelReorderingAction {
-        repeated int32 sortedLabelIds = 1;
+        repeated int32 sortedLabelIds = 1 [packed=false];
     }
     message LabelScheduleAction {
         optional bool notificationScheduleEnabled = 1;
@@ -5358,7 +5358,7 @@ message SyncActionValue {
         optional bool shareToFb = 3;
         optional bool shareToIg = 4;
         repeated CustomList customLists = 5;
-        repeated StatusDistributionMode modes = 6;
+        repeated StatusDistributionMode modes = 6 [packed=false];
         message CustomList {
             optional string listId = 1;
             optional string name = 2;
@@ -6758,7 +6758,7 @@ message ClientPayload {
     optional bool shortConnect = 10;
     optional ConnectType connectType = 12;
     optional ConnectReason connectReason = 13;
-    repeated int32 shards = 14;
+    repeated int32 shards = 14 [packed=false];
     optional DNSSource dnsSource = 15;
     optional uint32 connectAttemptCount = 16;
     optional uint32 device = 18;
