@@ -2756,7 +2756,7 @@ sock.ev.on('community-owner.update', (update) => {})
 <div dir="ltr">
 
 ```js
-const { getMenuOptions, selectMenuOption } = require('mbaileys')
+const { getInteractiveOptions, getMenuOptions, selectMenuOption } = require('mbaileys')
 
 sock.ev.on('messages.upsert', async ({ messages }) => {
     const menu = messages[0]
@@ -2765,6 +2765,20 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
     const chosen = options.find(option => option.id === 'support') || options[0]
     await selectMenuOption(sock, menu, chosen.id) // real selection, quoted in the original chat
 })
+
+// getInteractiveOptions(menu) reads the same menu in the original's shape:
+// [{ type, id, label, index? }] in display order, where type is one of
+// 'list' | 'single_select' | 'buttons' | 'quick_reply' and index (buttons
+// and quick_reply only) is the button's original position starting at 0.
+// It skips malformed options, product lists, templates, carousels, forms,
+// links and calls, and returns [] for replies and unsupported messages.
+// Two rows can share a label: keep the id, sending the label as text does
+// not select a row. Answer by id, quoting the menu:
+//   list          -> { listReply: { title: label, listType: 1, singleSelectReply: { selectedRowId: id } } }
+//   buttons       -> { type: 'plain', buttonReply: { id, displayText: label, index } }
+//   quick_reply   -> { type: 'template', buttonReply: { id, displayText: label, index } }
+//   single_select -> { nativeFlowResponse: { name: 'single_select', params: { id }, body: label } }
+const choices = getInteractiveOptions(menu)
 ```
 
 </div>
