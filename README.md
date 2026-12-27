@@ -292,6 +292,21 @@ const id = generateMessageID(sock.user.id, 'iphone')
 
 - `sendAs` كيبدل غير شكل ID الرسالة بحال `getDevice`: ‏Android ‏32 حرف، iPhone كيبدا `3A`، Web كيبدا `3E`، Baileys كيسالي `ME2`.
 
+&#x200F;**إعادة استعمال الرفع وكشف اختلاف توزيع المجموعة**
+
+<div dir="ltr">
+
+```js
+// reuseUploads: true (default) - false
+// detectGroupDistributionMismatch: false (default) - true
+const sock = makeWASocket({ auth: state, reuseUploads: true, detectGroupDistributionMismatch: false })
+```
+
+</div>
+
+- `reuseUploads` (افتراضياً `true`): نفس الملف كيترفع مرة وحدة، والرسائل اللي بعدو بنفس الملف كتشير لنفس الرفع حتى ليومين، وآخر 32 ملف كيبقاو في الذاكرة. الميديا view-once والقنوات والبوتات والأعمال المستضافة و`previewImage` ودالة `upload` ديالك ديما كيترفعو من جديد. `false` كيحبس هادشي.
+- أعضاء المجموعة اللي صيفطتي ليها كيبقاو في الذاكرة حتى لساعة ولا حتى يتبدل شي حاجة فيها، بلا ما تسول واتساب في كل رسالة؛ `cachedGroupMetadata` ديالك إلا عطات لائحة هي اللي كتستعمل. `detectGroupDistributionMismatch: true` كيقارن حتى في أول إرسال بلائحة جديدة وكيصيفط حدث `messages.distribution-mismatch` إلا اختلف الهاش ديال واتساب.
+
 ---
 
 ## إرسال جميع أنواع الرسائل
