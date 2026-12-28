@@ -5,7 +5,7 @@
 # Mbaileys
 
 مكتبة WhatsApp API بـ Node.js — فورك مطوّر من [Baileys](https://github.com/WhiskeySockets/Baileys) كيبقى متوافق مع API الأصلي وكيزيد فوقو أزرار تفاعلية، قنوات كاملة، ستوريات ومجموعات ومكالمات، وأنواع رسائل إضافية بحال الألبوم والاستطلاع والجدولة.
-مصممة للإنتاج: إصلاحات أمان واستقرار مجرّبة حياً، كاش إعادة إرسال كيسترجع بعد إعادة الاتصال، ودعم LID وusername، مع أمثلة واضحة لكل دالة مفيدة.
+فيها إصلاحات أمان واستقرار، كاش إعادة إرسال كيسترجع بعد إعادة الاتصال، ودعم LID وusername، مع أمثلة لكل دالة مفيدة. ماشي كل دالة مختبرة حياً على رقم حقيقي: شوف قسم «الحدود» لتحت قبل ما تعتمد عليها في الإنتاج، وشغّل `npm test` (اختبارات offline) في أي checkout.
 
 **الترخيص: MIT**
 
@@ -85,13 +85,17 @@ async function start() {
   const sock = makeWASocket({ auth: state })
 
   sock.ev.on('creds.update', saveCreds)
-  sock.ev.on('connection.update', ({ connection, qr }) => {
+  let sent = false
+  sock.ev.on('connection.update', async ({ connection, qr }) => {
     if (qr) console.log('QR:', qr)
-    if (connection === 'open') console.log('Connected')
-  })
-
-  await sock.sendMessage('212600000000@s.whatsapp.net', {
-    text: 'Hello!'
+    // Send only after the connection is open, and only once:
+    // sendMessage before 'open' fails, and 'open' can fire again
+    // after a reconnect.
+    if (connection === 'open' && !sent) {
+      sent = true
+      console.log('Connected')
+      await sock.sendMessage('212600000000@s.whatsapp.net', { text: 'Hello!' })
+    }
   })
 }
 start()
@@ -105,7 +109,7 @@ start()
 
 فورك من Baileys الأصلي، كيبقى متوافق مع API ديالو وكيزيد فوقو:
 
-- **هوية أندرويد**: العادي (`Browsers.android('13')`) و Business أي SMBA (`Browsers.android('14')`)، وقنوات بـ MEX/Argo.
+- **هوية أندرويد**: العادي (`Browsers.android(false)`) و Business أي SMBA (`Browsers.android(true)`)، وقنوات بـ MEX/Argo. الوسيط ديال `Browsers.android(...)` هو `isBusiness` (boolean)، ماشي نسخة أندرويد؛ `'14'`/`14` و`'13'`/`13` باقيين خدامين غير للتوافق مع إعدادات قديمة.
 - **أزرار تفاعلية**: نسخ، رابط، اتصال، رد سريع، قوائم — بصيغة bare-biz بلا شارة معلومات.
 - **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى وكتسترجع بعد إعادة الاتصال (خاص scope).
 - **فك Argo/MEX**: ردود القنوات الثنائية فهوية أندرويد (بيانات، مشتركين، اشتراكات).
@@ -156,6 +160,32 @@ sock.ev.on('creds.update', saveCreds)
 ```
 
 </div>
+
+**تشفير الجلسة (اختياري، ولكن موصى به)**
+
+> ⚠️ بلا تشفير، ملفات الجلسة (`creds.json` والمفاتيح) مكتوبة **plaintext**. صلاحيات `0600` ماشي تشفير: أي backup ولا snapshot ولا dump ديال Mongo/Redis تسرب = سرقة الهوية كاملة (المفاتيح الخاصة كاملة)، ماشي غير token. إلا خزنتي الجلسة فـ Mongo ولا Redis، خاص TLS + AUTH + تشفير القرص زيادة على هادا.
+
+باش تشفر كل record بـ AES-256-GCM، عطي مفتاح ديال 32 byte (من env/KMS، ماشي مكتوب فالكود) لأي auth store، ولا حطو فـ `MBAILEYS_AUTH_ENCRYPTION_KEY`:
+
+<div dir="ltr">
+
+```js
+// generate once, keep it in your secret manager / env:
+// node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+const { state, saveCreds } = await useMultiFileAuthState('auth', {
+  encryptionKey: process.env.MBAILEYS_AUTH_ENCRYPTION_KEY
+})
+// same option: useSqliteAuthState(path, { encryptionKey }),
+// useMongoFileAuthState(collection, { namespace, encryptionKey }),
+// useSingleFileAuthState(file, logger, { encryptionKey }),
+// makeCacheManagerAuthState(store, sessionKey, { encryptionKey })
+```
+
+</div>
+
+- **Migration:** الجلسة plaintext القديمة كتقرا عادي بالمفتاح، و`creds` كيتعاود يكتب مشفر مباشرة؛ باقي المفاتيح كيتشفرو عند أول كتابة ليهم.
+- مفتاح غلط ولا مفقود على record مشفر = **خطأ صريح**، ما كتتولدش هوية جديدة فوق الحقيقية.
+- إلا ضاع المفتاح، الجلسة ضاعت: خاص إعادة الربط. خزن المفتاح بعيد على الجلسة نفسها.
 
 ### الربط بـ QR
 
@@ -312,6 +342,19 @@ const sock = makeWASocket({ auth: state, reuseUploads: true, detectGroupDistribu
 ## إرسال جميع أنواع الرسائل
 
 كلشي كيدوز من `sock.sendMessage(jid, content, options?)`. الـ jid: رقم `2126...@s.whatsapp.net`، مجموعة `...@g.us`، قناة `...@newsletter`، ستوري `status@broadcast`.
+
+**تحديد سرعة الإرسال (اختياري):** بلا حد، حلقة خاطئة فـ plugin تقدر تصيفط بلا توقف حتى يتحظر الرقم. فعّل `sendRateLimit` فإعدادات السوكيت (token bucket عام + لكل محادثة؛ الإرسال كيتسنى فالصف، والصف محدود):
+
+<div dir="ltr">
+
+```js
+const sock = makeWASocket({
+  auth: state,
+  sendRateLimit: { ratePerSecond: 5, burst: 10, perChatRatePerSecond: 1, maxQueue: 100 }
+})
+```
+
+</div>
 
 ### نص ورد ومنشن
 
@@ -3581,7 +3624,7 @@ await sock.deleteGroupStatus(groupJid, key)
 const { BUSINESS_CATEGORIES, searchBusinessCategories } = require('mbaileys')
 const found = searchBusinessCategories('travel') // [{ id: '128232937246338', name: 'Travel Transportation' }, ...]
 const alsoOnSock = sock.searchBusinessCategories('bakery')
-await sock.updateBussinesProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs
+await sock.updateBusinessProfile({ description: 'My shop', categories: found.map(c => c.id) }) // categories: category IDs (old spelling updateBussinesProfile still works, deprecated)
 const features = await sock.getBusinessFeatures() // { bbPro: { status, eligible }, marketingMessages: { status, eligible } }
 const onlyMarketing = await sock.getBusinessFeatures({ bbPro: false })
 const optOut = await sock.getOptOutList() // { dhash, list: [jid, ...], items: [{ jid, ... }] }
@@ -3618,6 +3661,59 @@ await sock.updateDisableLinkPreviewsPrivacy(true) // same as disableLinkPreview(
 
 ---
 
+## Builders: CFC وAIRich وA2UI
+
+**CFC / CFCBuilder — حزمة تاريخ مجموعة (group history bundle)**
+
+<div dir="ltr">
+
+```js
+const { CFC } = require('mbaileys')
+const builder = new CFC(sock).builder()
+builder.addText('Hello', { participant: '212600000000@s.whatsapp.net', timestamp: 1700000000 })
+await builder.send(groupJid, targetJid)
+```
+
+</div>
+
+**AIRich — رد غني (rich response) بعناوين ونص وجداول**
+
+<div dir="ltr">
+
+```js
+const { AIRich } = require('mbaileys')
+await new AIRich(sock).addHeading('Title').addText('Body').send(jid)
+```
+
+</div>
+
+**A2UI / sendA2UIWidget — ويدجت تفاعلي بصيغة A2UI**
+
+<div dir="ltr">
+
+```js
+const { A2UI, sendA2UIWidget } = require('mbaileys')
+const a2ui = new A2UI()
+a2ui.only(a2ui.text('Hello'))
+await sendA2UIWidget(sock, jid, { a2ui, bodyText: 'Hello' })
+```
+
+</div>
+
+**extractAudioStickerMessage — استخراج الملصق والصوت من رسالة ملصق صوتي**
+
+<div dir="ltr">
+
+```js
+const { extractAudioStickerMessage } = require('mbaileys')
+const parts = extractAudioStickerMessage(msg.message)
+// parts: { stickerMessage, audioMessage } or undefined
+```
+
+</div>
+
+---
+
 ## الاعتماديات الاختيارية ومتغيرات البيئة والتطوير
 
 المكتبة كتخدم بلا حتى peer dependency. هادو اختيارية (`peerDependenciesMeta.optional`)، كتثبت غير اللي محتاج، والميزة اللي كتعتمد عليها كتطيح بخطأ واضح إلا ما كانتش:
@@ -3628,7 +3724,6 @@ await sock.updateDisableLinkPreviewsPrivacy(true) // same as disableLinkPreview(
 |---|---|
 | `sharp` or `jimp` | image thumbnails / resizing, PDF & document previews |
 | `qrcode-terminal` | printing the pairing QR in the terminal |
-| `link-preview-js` | link previews in text messages |
 | `music-metadata` | audio duration / metadata |
 | `audio-decode` | audio waveform generation (plus system `ffmpeg` for some audio paths) |
 | `mathjax-full` | LaTeX rendering (`renderLatexToPng` etc.) |
@@ -3646,24 +3741,39 @@ Environment variables:
 | `WHATSAPP_CATALOG_GRAPHQL_ACCESS_TOKEN` | Catalog GraphQL access token, used when `catalogGraphQLAccessToken` is not set in the socket config |
 | `WA_PROTO_OUTPUT_DIR` | Maintainers only: dry-run output directory for `scripts/` proto generation |
 
-There are no bundled TypeScript declarations for the library itself
-(`WAProto/index.d.ts` is the generated protobuf surface only), so
-TypeScript users need their own declarations or `// @ts-ignore` on import.
+TypeScript declarations are bundled in `index.d.ts` (core surface typed:
+makeWASocket, SocketConfig, auth-state helpers, JID helpers,
+DisconnectReason, Browsers; the remaining named exports are declared as
+`any` for now). `WAProto/index.d.ts` is the generated protobuf surface.
+Import from `mbaileys` or `mbaileys/WAProto`; deep imports
+(`mbaileys/lib/...`) still resolve through the exports map but are
+deprecated and may be removed in 8.0.0. Regenerate declarations after
+changing the public surface: `node scripts/generate-types.js`.
 
 Developing / verifying a checkout (Node `^20.19.0 || >=22.12.0`):
 
 ```bash
-npm ci          # exact install from package-lock.json
-npm test        # token-dictionary check + node --test suite
-npm run lint    # ESLint 8 over lib/ (bug-catching rules, no formatting rules)
+npm ci          # exact install from the committed package-lock.json
+npm test        # token-dictionary check + node --test offline suite in test/
+npm run lint    # ESLint 8 over lib/ and test/ (bug-catching rules, no formatting rules)
 ```
 
 
-Security defaults (phase-2 audit): fetching media from a URL refuses
-non-public addresses (localhost/LAN/link-local, revalidated on every
-redirect) unless the caller explicitly passes `allowNonPublicUrl: true`
-in the media options; local file paths and `file://` inputs remain
-supported. Private-relay (SPR) sends verify targets are group members
+Security defaults: fetching media from a URL refuses non-public
+addresses (localhost/LAN/link-local, revalidated on every redirect),
+embedded credentials and non-standard ports, unless the caller
+explicitly passes `allowNonPublicUrl: true` / `allowUrlCredentials: true`
+/ `allowNonStandardPort: true` in the media options. Local files are
+only read through the explicit `{ path: '...' }` media form (or
+`allowLocalFiles: true` in the media/send options): a `{ url }` value
+that is a path or `file://` is refused, so untrusted input cannot read
+local files. App-state MAC verification is on by default
+(`appStateMacVerification: { patch: true, snapshot: true }`; record and
+patch MAC failures reject the sync, an LTHash mismatch is logged).
+Contact identity keys are pinned on first use; a change logs and emits
+`identity.changed`, and `strictIdentity: true` in the socket config
+rejects the session instead of accepting the new key. Private-relay
+(SPR) sends verify targets are group members
 and persist the retry-audience restriction before sending; pass
 `skipMembershipCheck: true` only if you intentionally relay to
 non-members.
@@ -3673,6 +3783,27 @@ only from `workflow_dispatch` and are gated on `npm test` + `npm run lint`.
 There is no `release`/`changelog` npm script.
 
 ---
+
+
+## الحدود (شنو ماشي مضمون)
+
+- مكتبة غير رسمية: استعمالها يقدر يخالف شروط WhatsApp ويعرض الرقم للحظر، خصوصاً مع الإرسال الجماعي.
+- ماشي كل دالة مختبرة حياً؛ `npm test` اختبارات offline (هوية JID، binary، auth، builders، سطح API) وما كتثبتش سلوك الخادم. جرّب على رقم تجريبي قبل الإنتاج.
+- ملفات الجلسة (auth) مخزنة بصلاحيات 0600 ولكن **ماشي مشفرة**: أي واحد وصل للملفات يقدر يسرق الهوية. قيّد الوصول، وما ترفعهمش لـ Git، واستعمل TLS+AUTH إلا خزنتي في Mongo/Redis.
+- `acceptCall` إشارة فقط (signaling): ما كاينش صوت VoIP.
+- الأنواع: السطح الأساسي مكتوب في `index.d.ts`، وباقي الصادرات `any` حالياً؛ deep imports مهجورة (deprecated) وتقدر تحيد في 8.0.0.
+- التغييرات والتوافق: شوف `CHANGELOG.md`؛ الأسماء القديمة (aliases) مهجورة من 7.7.0 وما تحيدش قبل 8.0.0.
+
+## فروق على الأصلي (Upstream differences)
+
+هادو عقود API مقصودة ومختبرة في `test/`، ماشي أخطاء:
+
+- `DisconnectReason`: ‏`connectionClosed: 428` (انقطاع مؤقت، عاود بنفس الجلسة)، `connectionLost`/`timedOut: 408`، `unavailableService: 503`، `restartRequired: 515`، `loggedOut: 401` (مسح auth وعاود الربط).
+- WebSocket: ‏`waWebSocketUrl` خاصو يكون `wss://`؛ `ws://` مرفوض إلا بـ `allowInsecureWebSocket: true` (خادم تجريبي محلي فقط). خيارات ws غير عبر `webSocketOptions` بقائمة مسموحة (`headers`, `agent`, `origin`, `perMessageDeflate`, `maxPayload`, `handshakeTimeout`, `protocol`)؛ أي مفتاح آخر كيرمي خطأ، و`rejectUnauthorized` ما كيتقبلش أبداً.
+- JID صارم: `isPnUser`/`isLidUser`/`isHostedPnUser`/`isHostedLidUser` كيقبلو غير مستخدم رقمي على الخادم الصحيح؛ الصيغ الفاسدة (`abc@s.whatsapp.net`) مرفوضة. `isValidJid`/`isUserJid` جداد، والمشاركون في المجموعات كيقبلو hosted/hosted.lid.
+- `Browsers.android(isBusiness)`: boolean، ماشي نسخة أندرويد.
+- أزرار تفاعلية: اختيار native-flow كيتبع شكل WA Web الحالي (mixed v9 للنسخ/العروض)، ويقدر يختلف على الأصلي؛ `getBizNodeForMessage` كيعطي عقدة `<biz>` الصحيحة لهاد الشكل.
+- `libsignal` مثبت بـ `~6.0.1` حيت المكتبة كتستعمل deep imports (`libsignal/src/...`)؛ ترقية minor خاصها مراجعة. `protobufjs` في الجذر `^8.8.0` للتشغيل، وفي `scripts/` مثبت `7.6.6` لتوليد WAProto فقط (الكود المولّد خدام مع 7 و8).
 
 ## أنواع JID وكيفاش تفرق بيناتهم
 
@@ -3770,7 +3901,8 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 
 - مجلد auth فيه مفاتيح الجلسة: ما ترفعوش لـ Git، ما تشاركوش، وقيّد صلاحيات الملفات.
 - ما تسجلش creds ولا مفاتيح التشفير ولا محتوى الرسائل في logs الإنتاج.
-- روابط الميديا من عند المستخدم: المكتبة كترفض العناوين غير العامة (localhost/LAN) افتراضياً؛ `allowNonPublicUrl: true` غير إلا كنت فاهم الخطر.
+- روابط الميديا من عند المستخدم: المكتبة كترفض العناوين غير العامة (localhost/LAN) وcredentials والports غير القياسية افتراضياً؛ `allowNonPublicUrl: true` غير إلا كنت فاهم الخطر.
+- الملفات المحلية كتقرا غير بـ `{ path: '...' }` الصريح أو `allowLocalFiles: true`؛ `{ url: '/path' }` و`file://` مرفوضين افتراضياً باش مدخل مستخدم ما يقراش ملفات السيرفر.
 - الإرسال الجماعي العشوائي كيسبب حظر الرقم؛ احترم حدود WhatsApp وموافقة المستقبلين.
 - هادي مكتبة غير رسمية؛ استعمالها يقدر يخالف شروط WhatsApp ويعرض الرقم للحظر.
 
@@ -3788,7 +3920,7 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 
 **Node قديم كيرفض التثبيت؟** خاص Node `^20.19.0 || >=22.12.0` كما في `engines`.
 
-**TypeScript بلا أنواع؟** ما كايناش declarations مدمجة للمكتبة؛ عرّف أنواعك أو استعمل `// @ts-ignore` على الاستيراد.
+**TypeScript؟** كاينة declarations مدمجة في `index.d.ts` للسطح الأساسي؛ باقي الصادرات `any` حالياً. استورد من `mbaileys` ماشي من deep imports.
 
 ## الدعم والمساهمة
 

@@ -6,7 +6,10 @@ generates `WAProto/index.js` (ESM static module) and `WAProto/index.d.ts`.
 
 Run by `.github/workflows/update-proto.yml` on a schedule, which opens a pull
 request with the updated proto and `lib/Defaults/baileys-version.json`.
-Locally: `cd scripts && npm install && npm run build`.
+Locally: `cd scripts && npm ci && npm run build`.
+`protobufjs` is pinned to 7.6.6 here for generation only; the library
+runtime uses `^8.8.0` from the root package.json, and the generated
+`WAProto/index.js` works with both (see generate-proto.js).
 Set `WA_PROTO_OUTPUT_DIR=/tmp/out` for a dry run that writes there instead and
 does not touch `baileys-version.json`.
 

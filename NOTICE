@@ -2,10 +2,10 @@ mbaileys
 Copyright (c) 2026 MidSoune
 
 This product is a fork of Baileys (https://github.com/WhiskeySockets/Baileys),
-which is licensed under the MIT License. The upstream copyright and
-permission notices must be retained in copies of the upstream code; see the
-LICENSE file in the upstream repository for the exact upstream notice, and
-the LICENSE file in this repository for the terms covering this fork.
+which is licensed under the MIT License. The upstream copyright notice
+(Copyright (c) 2026 Rajeh Taher/WhiskeySockets) and the MIT permission
+notice are reproduced in the LICENSE file in this repository and must be
+retained in copies of the upstream code.
 
 The WAProto extraction scripts in scripts/ are adapted from
 innovatorssoft/Baileys (Copyright 2026 Innovatorssoft) and are licensed
