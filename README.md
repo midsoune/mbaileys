@@ -2410,7 +2410,7 @@ sock.ev.on('messages.upsert', ({ messages, type }) => {})
 
 - `message.key.fromMe`: الرسالة من حسابك (من أي جهاز: الهاتف ولا جهاز مرتبط آخر).
 - `message.key.deviceId`: رقم جهاز المرسل كيف جا فالستانزا (`0` هو الهاتف الرئيسي).
-- `message.key.fromThis`: `true` غير إلا `fromMe` ورقم جهاز المرسل هو نفس رقم هاد الجهاز (`creds.me.id` / `creds.me.lid`، مثلا `:34`)؛ رسالة من الهاتف ولا جهاز مرتبط آخر كتكون `false`، ورسالة ماشي منك ديما `false`. كيتعمر فـ`messages.upsert` و`messaging-history.set` وplaceholder resend.
+- `message.key.fromThis`: `true` غير إلا `fromMe` ورقم جهاز المرسل هو نفس رقم هاد الجهاز (`creds.me.id` / `creds.me.lid`، مثلا `:34`)؛ رسالة من الهاتف ولا جهاز مرتبط آخر كتكون `false`، ورسالة ماشي منك ديما `false`. كيتعمر فـ`messages.upsert` و`messaging-history.set` (بما فيه group history المستورد) وplaceholder resend؛ هوية المرسل كتتقارن حسب النوع (LID مع `me.lid` وPN مع `me.id`)، وجهاز ظرف التعديل/الحذف ما كيتنسخش على مفتاح الرسالة الأصلية (`false` تماك).
 
 **كايجيب تحديثات رسائل: تيكات، تعديل، حالة**
 

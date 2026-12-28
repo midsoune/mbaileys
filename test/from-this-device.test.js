@@ -58,3 +58,47 @@ test('fromThis: processMessage stamps key.fromThis before processing', async () 
     })
     assert.strictEqual(message.key.fromThis, true)
 })
+
+test('fromThis: author identity is kind-aware (LID vs meLid, PN vs meId)', () => {
+    const group = '120363403504953531@g.us'
+    // PN author matching me.id on this device
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '212669005128:34@s.whatsapp.net' }, me), true)
+    // LID author matching me.lid on this device (uniform device extraction)
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '259631444144377:34@lid' }, me), true)
+    // someone else's LID on device 34 is not this device, even if fromMe is wrongly set
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '111222333444555:34@lid' }, me), false)
+    // LID whose digits equal my phone number still is not me (kind mismatch)
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '212669005128:34@lid' }, me), false)
+    // PN author matching, but LID alt pointing at someone else: no true
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '212669005128:34@s.whatsapp.net', participantAlt: '111222333444555:34@lid' }, me), false)
+    // both forms matching
+    assert.strictEqual(isFromThisDevice({ fromMe: true, deviceId: 34, remoteJid: group, participant: '212669005128:34@s.whatsapp.net', participantAlt: '259631444144377:34@lid' }, me), true)
+})
+
+test('fromThis: edit envelope device is not copied onto the original key', async () => {
+    const emitted = []
+    const message = {
+        key: { id: 'edit1', remoteJid: '123@s.whatsapp.net', fromMe: true, deviceId: 34 },
+        message: {
+            protocolMessage: {
+                type: 14, // MESSAGE_EDIT
+                key: { id: 'orig1', remoteJid: '123@s.whatsapp.net', fromMe: true },
+                editedMessage: { conversation: 'new' }
+            }
+        },
+        messageTimestamp: 1700000000
+    }
+    await processMessage(message, {
+        ev: { emit: (event, data) => emitted.push([event, data]) },
+        logger,
+        signalRepository: { lidMapping: { getPNForLID: async () => null } },
+        creds: { me, accountSettings: {} }
+    })
+    // envelope itself was from this device...
+    assert.strictEqual(message.key.fromThis, true)
+    // ...but the original message key in messages.update must not inherit it
+    const update = emitted.find(([event]) => event === 'messages.update')
+    assert.ok(update, 'messages.update emitted')
+    assert.strictEqual(update[1][0].key.id, 'orig1')
+    assert.strictEqual(update[1][0].key.fromThis, false)
+})
