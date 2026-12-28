@@ -68,6 +68,8 @@ export interface SocketConfig {
     getMessage?: (key: any) => Promise<any>
     cachedGroupMetadata?: (jid: string) => Promise<any>
     shouldIgnoreJid?: (jid: string) => boolean
+    /** Drop non-admin messages in admin-only groups; setting/admins from cachedGroupMetadata only. Default false. */
+    dropNonAdminMessages?: boolean
     [key: string]: any
 }
 
@@ -92,6 +94,7 @@ export interface WASocket {
 export declare function makeWASocket(config?: SocketConfig): WASocket
 export default makeWASocket
 
+export declare const makeNonAdminMessageCheck: any
 export declare const proto: any
 
 export declare const Browsers: {
