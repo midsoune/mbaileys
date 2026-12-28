@@ -78,7 +78,7 @@ test('package exports map, lockfile and workflows agree', () => {
     assert.equal(lock.name, pkg.name)
     assert.equal(lock.version, pkg.version)
     // TODO(ci.yml): re-add 'ci.yml' here once it installs with
-    // `npm ci --ignore-scripts` (plus the lint --max-warnings ratchet).
+    // `npm ci --ignore-scripts` (plus lint --max-warnings=161 ratchet).
     // The GitHub App token cannot push .github/workflows/* (403), so
     // that one-line workflow change must be pushed by the repo owner;
     // until then ci.yml still uses `npm install --ignore-scripts`.
