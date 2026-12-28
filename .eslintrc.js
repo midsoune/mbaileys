@@ -36,11 +36,7 @@ module.exports = {
     },
     globals: {
         // Detected at runtime for bun:sqlite (use-sqlite-auth-state.js)
-        Bun: 'readonly',
-        // Debug helpers installed on global by lib/Defaults/index.js
-        fd: 'readonly',
-        clfd: 'readonly',
-        cl: 'readonly'
+        Bun: 'readonly'
     },
     ignorePatterns: ['node_modules/', 'WAProto/'],
     rules: {
@@ -87,7 +83,7 @@ module.exports = {
         'no-eval': 'warn',
         'no-promise-executor-return': 'warn',
         'no-constant-binary-expression': 'warn',
-        'no-empty': ['warn', { allowEmptyCatch: true }],
+        'no-empty': 'warn', // empty catch must carry a justifying comment (F27)
         'no-extra-boolean-cast': 'warn',
         'no-sparse-arrays': 'warn',
         'no-prototype-builtins': 'warn',
