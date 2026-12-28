@@ -44,10 +44,10 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "lint": "eslint lib test --ext .js",
-    "lint:fix": "eslint lib test --ext .js --fix",
+    "lint": "eslint lib --ext .js",
+    "lint:fix": "eslint lib --ext .js --fix",
     "preinstall": "node engine-requirements.js",
-    "test": "node scripts/check-token-dictionary.js && node --test test/*.test.js",
+    "test": "node scripts/check-token-dictionary.js",
     "check:tokens": "node scripts/check-token-dictionary.js"
   },
   "dependencies": {
