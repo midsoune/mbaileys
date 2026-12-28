@@ -2408,6 +2408,10 @@ sock.ev.on('messages.upsert', ({ messages, type }) => {})
 
 </div>
 
+- `message.key.fromMe`: الرسالة من حسابك (من أي جهاز: الهاتف ولا جهاز مرتبط آخر).
+- `message.key.deviceId`: رقم جهاز المرسل كيف جا فالستانزا (`0` هو الهاتف الرئيسي).
+- `message.key.fromThis`: `true` غير إلا `fromMe` ورقم جهاز المرسل هو نفس رقم هاد الجهاز (`creds.me.id` / `creds.me.lid`، مثلا `:34`)؛ رسالة من الهاتف ولا جهاز مرتبط آخر كتكون `false`، ورسالة ماشي منك ديما `false`. كيتعمر فـ`messages.upsert` و`messaging-history.set` وplaceholder resend.
+
 **كايجيب تحديثات رسائل: تيكات، تعديل، حالة**
 
 <div dir="ltr">

@@ -585,6 +585,7 @@ export declare const isAnimatedWebpFile: any
 export declare const isChatThemeEligibleJid: any
 export declare const isEncryptedAuthValue: any
 export declare const isExpiredDisappearingMessage: any
+export declare const isFromThisDevice: any
 export declare const isGroupHistoryReceiver: any
 export declare const isGroupHistoryShareableMessage: any
 export declare const isGroupStatusAddon: any
@@ -647,6 +648,7 @@ export declare const makeStatusQuestionAnswerMessage: any
 export declare const makeStatusQuotedMessage: any
 export declare const makeStatusStickerInteractionMessage: any
 export declare const makeWhatsAppFlowButton: any
+export declare const markFromThis: any
 export declare const markNoHybridInteractivePatch: any
 export declare const md5: any
 export declare const mediaMessageSHA256B64: any
