@@ -31,6 +31,14 @@ const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mbaileys-test-'))
 const KEY = crypto.randomBytes(32).toString('base64')
 const WRONG_KEY = crypto.randomBytes(32).toString('base64')
 
+// node:sqlite landed in Node 22.5; engines still allow Node 20.19, where
+// the sqlite store needs the optional better-sqlite3 peer instead.
+const sqliteDriver = (() => {
+    try { return { DatabaseSync: require('node:sqlite').DatabaseSync } } catch {}
+    try { return { DatabaseSync: require('better-sqlite3') } } catch {}
+    return null
+})()
+
 // ---------- F16: present-but-corrupt creds never mint a new identity ----------
 
 test('F16: multi-file creds null/123/[] throw instead of regenerating', async () => {
@@ -49,9 +57,9 @@ test('F16: single-file null/[] content throws', () => {
     }
 })
 
-test('F16: sqlite null creds row throws', () => {
-    const { DatabaseSync } = require('node:sqlite')
-    const db = new DatabaseSync(':memory:')
+test('F16: sqlite null creds row throws', (t) => {
+    if (!sqliteDriver) return t.skip('no node:sqlite (Node <22.5) or better-sqlite3')
+    const db = new sqliteDriver.DatabaseSync(':memory:')
     db.exec('CREATE TABLE auth_state (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
     db.prepare('INSERT INTO auth_state (key, value) VALUES (?, ?)').run('creds', 'null')
     assert.throws(() => useSqliteAuthState(db), /corrupt/)
@@ -147,11 +155,13 @@ test('F3: bad key material throws with instructions', async () => {
 })
 
 test('F3: sqlite + mongo + single-file encrypted roundtrips', async () => {
-    const sqlite = useSqliteAuthState(':memory:', { encryptionKey: KEY })
-    sqlite.saveCreds()
-    await sqlite.state.keys.set({ session: { '1.0': { v: 2 } } })
-    assert.deepStrictEqual((await sqlite.state.keys.get('session', ['1.0']))['1.0'], { v: 2 })
-    sqlite.close?.()
+    if (sqliteDriver) {
+        const sqlite = useSqliteAuthState(':memory:', { encryptionKey: KEY })
+        sqlite.saveCreds()
+        await sqlite.state.keys.set({ session: { '1.0': { v: 2 } } })
+        assert.deepStrictEqual((await sqlite.state.keys.get('session', ['1.0']))['1.0'], { v: 2 })
+        sqlite.close?.()
+    }
 
     const collection = fakeMongo()
     const mongo = await useMongoFileAuthState(collection, { encryptionKey: KEY })
@@ -391,22 +401,28 @@ test('F24: redaction covers appStateSyncKeys, qr, creds, Buffers, Error URLs', (
 // ---------- F25: rate limiting ----------
 
 test('F25: token bucket bursts, queues FIFO, rejects past maxQueue', async () => {
-    const limiter = makeSendRateLimiter({ ratePerSecond: 100, burst: 2, maxQueue: 1 })
-    await limiter.acquire('chat')
-    await limiter.acquire('chat')
-    const queued = limiter.acquire('chat') // waits ~10ms for a token
-    await assert.rejects(limiter.acquire('chat'), /queue is full/)
-    await queued
+    const keepAlive = setInterval(() => {}, 1000) // limiter timers are unref'd
+    try {
+        const limiter = makeSendRateLimiter({ ratePerSecond: 100, burst: 2, maxQueue: 1 })
+        await limiter.acquire('chat')
+        await limiter.acquire('chat')
+        const queued = limiter.acquire('chat') // waits ~10ms for a token
+        await assert.rejects(limiter.acquire('chat'), /queue is full/)
+        await queued
+    } finally { clearInterval(keepAlive) }
 })
 
 test('F25: per-chat bucket limits one chat without blocking another', async () => {
-    const limiter = makeSendRateLimiter({ perChatRatePerSecond: 100, perChatBurst: 1, maxQueue: 10 })
-    await limiter.acquire('a@s.whatsapp.net')
-    const start = Date.now()
-    await limiter.acquire('b@s.whatsapp.net') // different chat: immediate
-    assert.ok(Date.now() - start < 50)
-    await limiter.acquire('a@s.whatsapp.net') // same chat: waits for refill
-    assert.ok(Date.now() - start >= 5)
+    const keepAlive = setInterval(() => {}, 1000) // limiter timers are unref'd
+    try {
+        const limiter = makeSendRateLimiter({ perChatRatePerSecond: 100, perChatBurst: 1, maxQueue: 10 })
+        await limiter.acquire('a@s.whatsapp.net')
+        const start = Date.now()
+        await limiter.acquire('b@s.whatsapp.net') // different chat: immediate
+        assert.ok(Date.now() - start < 50)
+        await limiter.acquire('a@s.whatsapp.net') // same chat: waits for refill
+        assert.ok(Date.now() - start >= 5)
+    } finally { clearInterval(keepAlive) }
 })
 
 test('F25: invalid rate limit config throws', () => {
