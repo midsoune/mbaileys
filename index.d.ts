@@ -94,7 +94,6 @@ export interface WASocket {
 export declare function makeWASocket(config?: SocketConfig): WASocket
 export default makeWASocket
 
-export declare const makeNonAdminMessageCheck: any
 export declare const proto: any
 
 export declare const Browsers: {
@@ -160,6 +159,7 @@ export declare const CFC: any
 export declare const CFCBuilder: any
 export declare const AIRich: any
 export declare const A2UI: any
+export declare const scheduledMessageRetentionSeconds: any
 export declare const sendA2UIWidget: (client: WASocket, jid: string, options: Record<string, any>) => Promise<any>
 export declare const Button: any
 export declare const Carousel: any
@@ -243,6 +243,7 @@ export declare const OFFICIAL_BIZ_JID: any
 export declare const OFFLINE_BATCH_DEBOUNCE_MS: any
 export declare const OFFLINE_BATCH_SIZE: any
 export declare const ObjectRepository: any
+export declare const OnDemandLRU: any
 export declare const PHONENUMBER_MCC: any
 export declare const PHONE_CONNECTION_CB: any
 export declare const PRESET_TEMPLATES: any
@@ -417,6 +418,7 @@ export declare const decryptPollVote: any
 export declare const decryptPollVoteMessage: any
 export declare const decryptReaction: any
 export declare const decryptSecretAddon: any
+export declare const defaultReconnectPolicy: any
 export declare const delay: any
 export declare const delayCancellable: any
 export declare const derivePairingCodeKey: any
@@ -464,6 +466,10 @@ export declare const fetchLatestWaWebVersion: any
 export declare const fileSource: any
 export declare const findUnknownReceiptIds: any
 export declare const flushEvents: any
+export declare const MAX_USED_MESSAGE_WAIT_MS: any
+export declare const registerReceiver: any
+export declare const waitForDelivery: any
+export declare const notifyDelivered: any
 export declare const formatJidDisplay: any
 export declare const fromUnicodeEscape: any
 export declare const generateCodeBlockContent: any
@@ -616,6 +622,7 @@ export declare const jidAddressKind: any
 export declare const joinOpusFrames: any
 export declare const loadMusicMetadata: any
 export declare const makeAddressChangeFilter: any
+export declare const makeBoundedLRU: any
 export declare const makeCacheManagerAuthState: any
 export declare const makeCacheableSignalKeyStore: any
 export declare const makeCommentMessage: any
@@ -633,6 +640,7 @@ export declare const makeNewsletterStatusAttribution: any
 export declare const makeNewsletterStatusSender: any
 export declare const makeNoiseHandler: any
 export declare const makeNonAdminMessageCheck: any
+export declare const makeOfflineNodeProcessor: any
 export declare const makeOrderedDictionary: any
 export declare const makePixCode: any
 export declare const makePollAddOptionMessage: any
@@ -652,11 +660,13 @@ export declare const makeStatusQuestionAnswerMessage: any
 export declare const makeStatusQuotedMessage: any
 export declare const makeStatusStickerInteractionMessage: any
 export declare const makeWhatsAppFlowButton: any
+export declare const mapYielding: any
 export declare const markFromThis: any
 export declare const markNoHybridInteractivePatch: any
 export declare const md5: any
 export declare const mediaMessageSHA256B64: any
 export declare const mediaUploadBackoffMs: any
+export declare const memberInsert: any
 export declare const mergeEditedContent: any
 export declare const mergeLimitedTimeOfferParams: any
 export declare const mergeReuploadedStickers: any
@@ -666,6 +676,7 @@ export declare const newMp4BoxBudget: any
 export declare const newestAppStateSyncKeyId: any
 export declare const newsletterAckKey: any
 export declare const newsletterMediaHandles: any
+export declare const nextTurn: any
 export declare const normalizeCopyCode: any
 export declare const normalizeMediaType: any
 export declare const normalizeMessageContent: any
@@ -816,8 +827,11 @@ export declare const verifyNoiseCertificateChain: any
 export declare const waChatKey: any
 export declare const waLabelAssociationKey: any
 export declare const waMessageID: any
+export declare const watchSessions: any
 export declare const withDisappearingMode: any
+export declare const withMemberInsert: any
 export declare const withRestartRetry: any
+export declare const withSessionWatch: any
 export declare const wrapGroupStatusMessage: any
 export declare const wrapToBotForwardedMessage: any
 export declare const writeRandomPadMax16: any
