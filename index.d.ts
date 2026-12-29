@@ -208,6 +208,7 @@ export declare const GroupHistoryToggleMode: any
 export declare const INITIAL_PREKEY_COUNT: any
 export declare const JS_KEYWORDS: any
 export declare const KEY_BUNDLE_TYPE: any
+export declare const KEY_FIELDS: any
 export declare const KNOWN_USERNAMES_MAX: any
 export declare const LANGUAGE_KEYWORDS: any
 export declare const LEXER_REGEX: any
@@ -301,7 +302,6 @@ export declare const WEB_EVENTS: any
 export declare const WEB_GLOBALS: any
 export declare const XWAPaths: any
 export declare const XWAPathsMexUpdates: any
-export declare const __esModule: any
 export declare const addTransactionCapability: any
 export declare const aesDecrypt: any
 export declare const aesDecryptCTR: any
@@ -463,6 +463,7 @@ export declare const fetchLatestBaileysVersion: any
 export declare const fetchLatestWaWebVersion: any
 export declare const fileSource: any
 export declare const findUnknownReceiptIds: any
+export declare const flushEvents: any
 export declare const formatJidDisplay: any
 export declare const fromUnicodeEscape: any
 export declare const generateCodeBlockContent: any
@@ -571,6 +572,7 @@ export declare const getVoiceNoteIssues: any
 export declare const getWAUploadToServer: any
 export declare const getWebInfo: any
 export declare const handleIdentityChange: any
+export declare const hasContent: any
 export declare const hasConversation: any
 export declare const hasGroupStatusWrapper: any
 export declare const hasNonNullishProperty: any
@@ -610,6 +612,7 @@ export declare const isValidUsername: any
 export declare const isWABusinessPlatform: any
 export declare const isWhatsAppMediaHost: any
 export declare const issueTcTokenIfNeeded: any
+export declare const jidAddressKind: any
 export declare const joinOpusFrames: any
 export declare const loadMusicMetadata: any
 export declare const makeAddressChangeFilter: any
@@ -629,6 +632,7 @@ export declare const makeNewsletterFollowerInviteMessage: any
 export declare const makeNewsletterStatusAttribution: any
 export declare const makeNewsletterStatusSender: any
 export declare const makeNoiseHandler: any
+export declare const makeNonAdminMessageCheck: any
 export declare const makeOrderedDictionary: any
 export declare const makePixCode: any
 export declare const makePollAddOptionMessage: any

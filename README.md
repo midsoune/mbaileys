@@ -3826,6 +3826,7 @@ There is no `release`/`changelog` npm script.
 - JID صارم: `isPnUser`/`isLidUser`/`isHostedPnUser`/`isHostedLidUser` كيقبلو غير مستخدم رقمي على الخادم الصحيح؛ الصيغ الفاسدة (`abc@s.whatsapp.net`) مرفوضة. `isValidJid`/`isUserJid` جداد، والمشاركون في المجموعات كيقبلو hosted/hosted.lid.
 - `Browsers.android(isBusiness)`: boolean، ماشي نسخة أندرويد.
 - أزرار تفاعلية: اختيار native-flow كيتبع شكل WA Web الحالي (mixed v9 للنسخ/العروض)، ويقدر يختلف على الأصلي؛ `getBizNodeForMessage` كيعطي عقدة `<biz>` الصحيحة لهاد الشكل.
+- أحداث محمية (الأصلي #3561–#3563، #3567): listener كيرمي خطأ ما كيحبسش باقي listeners فنفس الحدث، ونسخة رسالة فاشلة ففك التشفير ما كتبدلش النسخة المقروءة، ورسالة مجموعة تقرات ما كتضيعش بسبب أجزاء مكررة. `jidAddressKind(jid)` كيرجع `pn` لرقم الهاتف (حتى hosted)، و`lid` لـLID (حتى hosted.lid)، وإلا اسم الخادم (`g.us`/`newsletter`/`broadcast`...)، و`flushEvents(ev, logger)` كيفرغ الأحداث المحتجزة بلا ما خطأ listener يوقف الخدمة.
 - `libsignal` مثبت بـ `~6.0.1` حيت المكتبة كتستعمل deep imports (`libsignal/src/...`)؛ ترقية minor خاصها مراجعة. `protobufjs` في الجذر `^8.8.0` للتشغيل، وفي `scripts/` مثبت `7.6.6` لتوليد WAProto فقط (الكود المولّد خدام مع 7 و8).
 
 ## أنواع JID وكيفاش تفرق بيناتهم
