@@ -1567,6 +1567,22 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
 The archive is unpacked in memory with WA Web's limits (at most 60
 stickers of 1 MB); a damaged or oversized pack throws Boom 400.
 
+Sending a pack whose stickers carry sound (`audioStickerPack`): each
+sticker may add `audio` (Buffer/URL/`{ audio, mimetype, waveform }`;
+non-Opus/M4A input is converted to Opus, at most 256 KB). The sound
+file goes inside the pack ZIP, `stickers[].audio`
+(`fileName`/`fileSha256`/`mimetype`/`waveform`) points at it, and the sticker WebP
+EXIF carries `sound-sha256` linking the two (WhatsApp rejects the
+sound without it). Use at least 3 stickers, all static or all
+animated, sound at most 10 seconds:
+
+```js
+await sock.sendMessage(jid, { audioStickerPack: {
+    name: 'Pack', publisher: 'Me', cover: coverPng,
+    stickers: [{ sticker: webpBuffer, audio: opusBuffer, emojis: ['🔊'] }]
+} })
+```
+
 </div>
 
 **كتالوج ديال حساب آخر / تفاصيل طلب: خاص توكن GraphQL ديال الكتالوج فالإعدادات (الكتالوج ديالك كيخدم بتوكن حساب الإعلانات بوحدو)**
