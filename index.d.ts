@@ -19,6 +19,12 @@ export interface Logger {
     level?: string
 }
 
+export declare const assertNotStopped: any
+export declare const destroyedEmitters: any
+export declare const inboundDecryptions: any
+export declare const MAX_KEPT_NOTIFICATION_BYTES: any
+export declare const PendingHistory: any
+export declare const stopWhenDestroyed: any
 export declare const WADeviceId: { readonly PRIMARY: 0; readonly COEXISTENCE: 99 }
 
 export interface StickerPackSticker {
@@ -42,7 +48,13 @@ export interface StickerPackContent {
 }
 
 export interface AuthState {
-    creds: Record<string, any> & { me?: { id: string; lid?: string; name?: string }; registered?: boolean; platform?: string }
+    creds: Record<string, any> & {
+        me?: { id: string; lid?: string; name?: string }
+        registered?: boolean
+        platform?: string
+        /** Set while an upload of one-time pre-keys isn't confirmed (#3450); save it with the creds. */
+        pendingPreKeyUpload?: false | { since?: number; sentAt?: number }
+    }
     keys: {
         get(type: string, ids: string[]): Promise<Record<string, any>> | Record<string, any>
         set(data: Record<string, Record<string, any>>): Promise<void> | void
@@ -95,6 +107,73 @@ export interface SocketConfig {
     [key: string]: any
 }
 
+export interface NewsletterChannelStatuses {
+    jid: string
+    attrs: Record<string, string>
+    statuses: Array<{ tag: string; attrs: Record<string, string>; server_id?: string; id?: string; timestamp?: number; node: any }>
+    raw: any
+}
+
+export interface VoiceChatOptions {
+    callId?: string
+    id?: string
+    creator?: string
+    callCreator?: string
+    groupJid?: string
+    group?: string
+    /** Wave only these JIDs; omitted/empty = wave the whole group */
+    users?: string[]
+    reason?: string
+    durationMs?: number
+    audioDurationMs?: number
+    /** Override stanza attrs (null removes one); match a capture without a code change */
+    extraAttrs?: Record<string, string | number | null | undefined>
+    /** Replace the stanza content children */
+    children?: any[]
+    /** Stanza destination; default '@call' */
+    to?: string
+    [key: string]: any
+}
+
+export interface VoiceChatResult {
+    callId: string
+    creator: string
+    groupJid?: string
+    users?: string[]
+    result: any
+}
+
+export interface PollContent {
+    name?: string
+    /** Alias of name */
+    question?: string
+    /** Alias of name */
+    text?: string
+    /** Option names, at least 2 unique */
+    values?: string[]
+    /** Alias of values; entries may be option names or { optionName } */
+    options?: Array<string | { optionName: string }>
+    /** 1 = single choice, 0 = all (default). A quiz always forces 1. */
+    selectableCount?: number
+    hideParticipantName?: boolean
+    allowAdd?: boolean
+    /** Epoch seconds */
+    endTime?: number
+    toAnnouncementGroup?: boolean
+    /** 32 bytes; random when omitted */
+    messageSecret?: Buffer | Uint8Array
+    contextInfo?: Record<string, any>
+}
+
+export interface QuizContent extends PollContent {
+    /** 1 (or 'QUIZ'); set automatically by newsletterSendQuiz */
+    pollType?: 1 | 'QUIZ'
+    /** Must be one of values */
+    correctAnswer?: string | { optionName: string }
+    /** Alias of correctAnswer */
+    answer?: string | { optionName: string }
+}
+
 export interface WASocket {
     ev: {
         on(event: string, listener: (...args: any[]) => void): void
@@ -107,7 +186,46 @@ export interface WASocket {
     logger: Logger
     authState: AuthState
     sendMessage(jid: string, content: Record<string, any>, options?: Record<string, any>): Promise<any>
+    /**
+     * Post a quiz to a @newsletter channel (pollCreationMessageV5, type="poll",
+     * meta polltype="creation"). Resolves after the channel ACK; the returned
+     * message key carries server_id. Same as sendMessage(jid, { poll: { ...quiz, pollType: 1 } }, options).
+     */
+    newsletterSendQuiz(jid: string, quiz: QuizContent, options?: Record<string, any>): Promise<any>
+    /** Alias of newsletterSendQuiz */
+    sendNewsletterQuiz(jid: string, quiz: QuizContent, options?: Record<string, any>): Promise<any>
+    /** Vote in a chat/group poll; [] withdraws. @newsletter polls are not supported yet. */
+    votePoll(pollMsg: any, options: string | string[], sendOptions?: Record<string, any>): Promise<any>
+    /** Alias of votePoll */
+    sendPollVote(pollMsg: any, options: string | string[], sendOptions?: Record<string, any>): Promise<any>
+    /** Answer a chat/group quiz with exactly one option; cannot withdraw. @newsletter quizzes are not supported yet. */
+    voteQuiz(quizMsg: any, answer: string, sendOptions?: Record<string, any>): Promise<any>
+    /** Alias of voteQuiz */
+    sendQuizVote(quizMsg: any, answer: string, sendOptions?: Record<string, any>): Promise<any>
+    newsletterFetchStatuses(jid: string, options?: { count?: number; viewRole?: string }): Promise<NewsletterChannelStatuses>
+    newsletterFetchStatusUpdates(jid: string, options?: { after?: string | number; count?: number }): Promise<NewsletterChannelStatuses>
     relayMessage(jid: string, message: any, options?: Record<string, any>): Promise<string>
+    /** Full call link (prefix + token); event = { startTime } in Unix seconds for a planned call */
+    createCallLink(type: 'audio' | 'video', event?: { startTime: number } | number, timeoutMs?: number): Promise<string>
+    rejectCall(callId: string, from: string): Promise<void>
+    /** Signaling only: does not carry VoIP audio */
+    acceptCall(callId: string, to: string, creator?: string | Record<string, any>, options?: Record<string, any>): Promise<any>
+    muteCall(callId: string, to: string, creator?: string | boolean, muted?: boolean): Promise<any>
+    endCall(callId: string, from: string, reason?: string | Record<string, any>, options?: Record<string, any>): Promise<any>
+    raiseHand(callId: string, to: string, creator: string, raised?: boolean): Promise<any>
+    screenShare(callId: string, to: string, creator: string, started?: boolean, screenShareId?: string | number): Promise<any>
+    setCallStanzaHandler(handler: ((node: any) => any) | undefined | null): void
+    /**
+     * Group voice chats (experimental, signaling only, no VoIP audio).
+     * startVoiceChat opens a drop-in audio room in a group; join/wave/leave act on
+     * an existing one by callId + creator. waveVoiceChat with no users waves the
+     * whole group, with users waves only those JIDs.
+     */
+    startVoiceChat(groupJid: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    joinVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    waveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | string[] | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    waveAllVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    leaveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
     end(error?: Error): void
     logout(message?: string): Promise<void>
     [key: string]: any
@@ -150,6 +268,8 @@ export declare function useMultiFileAuthState(folder: string, options?: AuthEncr
 export declare function useSingleFileAuthState(filename: string, logger?: Logger | AuthEncryptionOptions, options?: AuthEncryptionOptions): { state: AuthState; saveState: () => void; saveCreds: () => void }
 export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string }): { state: AuthState; saveCreds: () => void; close?: () => void }
 export declare function useMongoFileAuthState(collection: any, options?: string | (AuthEncryptionOptions & { namespace?: string })): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
+export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any }
+export declare function openPostgresAuthStore(input: string | PostgresAuthStoreOptions | any, options?: PostgresAuthStoreOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void>; saveState: () => Promise<void>; close: () => Promise<void> }>
 
 export interface DecodedJid { server: string; user: string; agent?: number; domainType: number; device?: number }
 export declare function jidDecode(jid: string): DecodedJid | undefined
@@ -249,6 +369,7 @@ export declare const MEDIA_PATH_MAP: any
 export declare const MEDIA_RETRY_STATUS_MAP: any
 export declare const META_AI_JID: any
 export declare const MIN_PREKEY_COUNT: any
+export declare const MIN_PREKEY_UPLOAD_PAUSE_SECONDS: any
 export declare const MIN_UPLOAD_INTERVAL: any
 export declare const MISSING_KEYS_ERROR_TEXT: any
 export declare const MessageRetryManager: any
@@ -306,6 +427,7 @@ export declare const USyncDisappearingModeProtocol: any
 export declare const USyncLIDProtocol: any
 export declare const USyncQuery: any
 export declare const USyncStatusProtocol: any
+export declare const USyncTextStatusProtocol: any
 export declare const USyncUser: any
 export declare const USyncUsernameProtocol: any
 export declare const UsernameError: any
@@ -323,6 +445,7 @@ export declare const WA_CERT_DETAILS: any
 export declare const WA_DEFAULT_EPHEMERAL: any
 export declare const WEB_EVENTS: any
 export declare const WEB_GLOBALS: any
+export declare const whenEventSent: any
 export declare const XWAPaths: any
 export declare const XWAPathsMexUpdates: any
 export declare const addTransactionCapability: any
@@ -369,6 +492,7 @@ export declare const buildNativeFlowResponse: any
 export declare const buildPaymentButton: any
 export declare const buildPollAddOptionLists: any
 export declare const buildPollAddOptionMessage: any
+export declare const buildEventEditMessage: any
 export declare const buildPrivacyExceptionsQuery: any
 export declare const buildPrivacyExceptionsUpdate: any
 export declare const buildReplyButtons: any
@@ -378,6 +502,10 @@ export declare const buildScheduledMessageMetaNode: any
 export declare const buildStickerReuploadRequest: any
 export declare const buildTerminateCallNode: any
 export declare const buildThemeSetting: any
+export declare const computeVoiceChatPhash: (memberLids: string[]) => string
+export declare const buildVoiceChatJoinNode: any
+export declare const buildVoiceChatStartNode: any
+export declare const buildVoiceChatWaveNode: any
 export declare const buildWhatsAppFlowButton: any
 export declare const bytesField: any
 export declare const bytesToCrockford: any
@@ -577,6 +705,7 @@ export declare const getNativeFlowName: any
 export declare const getNextPreKeys: any
 export declare const getNextPreKeysNode: any
 export declare const getPlatformId: any
+export declare const getPreKeyUploadWait: any
 export declare const getPreKeys: any
 export declare const getRawMediaUploadData: any
 export declare const getRemoteJidFromMessage: any
@@ -776,6 +905,11 @@ export declare const readPrivacyExceptionChanges: any
 export declare const readResponseTextBounded: any
 export declare const readStickerPack: any
 export declare const readTcToken: any
+export declare const readTcTokens: any
+export declare const nativeX25519SharedKey: any
+export declare const toX25519PrivateKey: any
+export declare const toX25519PublicKey: any
+export declare const participantNodesWithTcTokens: any
 export declare const redactPaths: any
 export declare const redactSecrets: any
 export declare const reduceBinaryNodeToDictionary: any

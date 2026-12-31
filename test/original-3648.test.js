@@ -1,0 +1,20 @@
+const { test } = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const { participantNodesWithTcTokens, readTcTokens } = require('../lib/Utils/tc-token-utils')
+test('#3648 participant nodes carry privacy token only when enabled', async () => {
+  const sock = { authState: { keys: { get: async () => ({ '123@s.whatsapp.net': { token: Buffer.from('tok'), timestamp: Date.now() } }) } }, signalRepository: { lidMapping: { getLIDForPN: async () => null } } }
+  const on = await participantNodesWithTcTokens(sock, ['123@s.whatsapp.net'], true)
+  assert.equal(on[0].content[0].tag, 'privacy')
+  const off = await participantNodesWithTcTokens(sock, ['123@s.whatsapp.net'], false)
+  assert.equal(off[0].content, undefined)
+  assert.equal((await readTcTokens(sock, ['123@s.whatsapp.net'])).size, 1)
+})
+test('#3648 wiring: props, group create/add, onWhatsApp tctoken', () => {
+  const chats = fs.readFileSync('lib/Socket/chats.js', 'utf8')
+  const groups = fs.readFileSync('lib/Socket/groups.js', 'utf8')
+  const socket = fs.readFileSync('lib/Socket/socket.js', 'utf8')
+  for (const c of ['11261', '11262', '40287']) assert.ok(chats.includes(c), c)
+  assert.ok(groups.includes('privacyTokenOnGroupCreate') && groups.includes('privacyTokenOnGroupAdd'))
+  assert.ok(socket.includes("tag: 'tctoken'") && socket.includes('privacyTokenOnLookup'))
+})

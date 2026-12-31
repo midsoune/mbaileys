@@ -141,11 +141,11 @@ test('#3444: moveSessions runs for pairs the store lacks, then the save re-reads
 test('#3444: getLIDsForPNs reads the store once for every uncached number', async () => {
     const { data, calls, store } = makeStore()
     data['lid-mapping'] = {}
-    for (const n of [1, 2, 3]) data['lid-mapping'][pnUser(n)] = lidUser(n)
+    for (const n of [1, 2, 3]) { data['lid-mapping'][pnUser(n)] = lidUser(n); data['lid-mapping'][`${lidUser(n)}_reverse`] = pnUser(n) }
     const mapping = makeMapping(store)
     const found = await mapping.getLIDsForPNs([pn(1), pn(2), pn(3), pn(4)], { useUSync: false })
     assert.deepEqual(found.map(f => f.lid), [1, 2, 3].map(n => `${lidUser(n)}:0@lid`))
-    assert.equal(calls.filter(c => c.startsWith('get lid-mapping')).length, 1)
+    assert.equal(calls.filter(c => c.startsWith('get lid-mapping')).length, 2) // forward + reverse confirmation (#3675)
     assert.equal(storesMemberPairs(mapping), true)
     mapping.close()
 })

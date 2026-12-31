@@ -1,3 +1,9 @@
+## 7.8.0
+
+- text_status, eventEdit, channel statuses and channel quiz
+- Postgres auth store, group voice chat signaling
+- Original fixes through #3675 and merged PR batch
+
 # Changelog
 
 All notable changes to mbaileys are documented here. Versions follow the

@@ -1,0 +1,11 @@
+const { test } = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const src = fs.readFileSync('lib/Socket/newsletter.js', 'utf8')
+test('channel statuses fetch shapes', () => {
+    assert.match(src, /tag: 'statuses'/)
+    assert.match(src, /view_role: viewRole/)
+    assert.match(src, /tag: 'status_updates'/)
+    assert.match(src, /newsletterFetchStatuses/)
+    assert.match(src, /newsletterFetchStatusUpdates/)
+})

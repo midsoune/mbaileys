@@ -82,10 +82,11 @@ test('F2: stale forward mapping is dropped, USync ambiguity refused', async () =
         { jid: '212600000000@s.whatsapp.net', exists: true, lid: '444@lid' }
     ]), logger)
     assert.equal(await store.peekLIDUserForPN('212600000000'), null)
-    assert.equal(keys.rows['lid-mapping']['212600000000'], undefined)
+    // #3675: the unconfirmed row stays stored but is never used
+    assert.equal(keys.rows['lid-mapping']['212600000000'], '111')
     // two different LIDs naming this PN: refuse, store nothing
     assert.equal(await store.getLIDForPN('212600000000@s.whatsapp.net'), null)
-    assert.equal(keys.rows['lid-mapping']['212600000000'], undefined)
+    assert.equal(keys.rows['lid-mapping']['212600000000'], '111')
 })
 
 test('F2: USync entry naming this PN wins even when not first', async () => {

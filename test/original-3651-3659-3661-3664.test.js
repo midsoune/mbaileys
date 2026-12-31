@@ -46,7 +46,7 @@ test('#3659 error listener receives async rejection', async () => {
 test('#3661 phone-recovered group text is remembered and ordinary notify suppressed', () => {
     const chats = read('lib/Socket/chats.js')
     assert.match(chats, /rememberPhoneText/)
-    assert.match(chats, /type === 'notify' && isRecoveredText\(msg\)/)
+    assert.match(chats, /type === 'notify' && \(isRecoveredText\(msg\) \|\| isRecoveredImage\(msg\)\)/)
     assert.match(read('lib/Utils/process-message.js'), /rememberPhoneText\?\.\(finalMsg\)/)
 })
 

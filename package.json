@@ -1,6 +1,6 @@
 {
   "name": "mbaileys",
-  "version": "7.7.0",
+  "version": "7.8.0",
   "description": "WhatsApp API Modification By MidSoune",
   "keywords": [
     "whatsapp",
@@ -74,6 +74,7 @@
     "cache-manager": "^5.7.6",
     "link-preview-js": "^5.0.0",
     "mathjax-full": "^3.2.2",
+    "pg": "^8.0.0",
     "qrcode-terminal": "^0.12.0"
   },
   "peerDependenciesMeta": {
@@ -99,6 +100,9 @@
       "optional": true
     },
     "mathjax-full": {
+      "optional": true
+    },
+    "pg": {
       "optional": true
     },
     "qrcode-terminal": {

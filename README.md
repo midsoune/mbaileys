@@ -151,6 +151,36 @@ const sock = makeWASocket({ auth: state })
 
 </div>
 
+**الجلسة فـ PostgreSQL (بديل المجلد/SQLite)**
+
+`openPostgresAuthStore` كيرجع نفس الشكل ديال SQLite (`state` / `saveCreds` / `saveState` / `close`) ولكن async بحال Mongo. كيخلق جدول `auth_state` إلا ما كانش (`key TEXT PRIMARY KEY, value TEXT`) وكيخزن فيه `creds` والمفاتيح بنفس صيغة SQLite. عندك جوج طرق:
+
+- **Pool ديالك** (`{ pool }`): أي `pg` Pool عندك أصلاً؛ المكتبة ما كتحتاجش تثبت `pg`، و`close()` ما كيسدش الـpool ديالك (نتا مولاه).
+- **Connection string**: المكتبة كتخلق Pool ديالها من الـpeer dependency الاختيارية `pg` (خاصك تثبتها بنفسك: `npm install pg`، وإلا ما كانتش كيطيح خطأ واضح كيقول ليك تثبتها)، و`close()` كيسد داك الـpool.
+
+الخيارات: `tableName` (افتراضياً `auth_state`، يقدر يكون `schema.auth_state`)، `namespace` (كيسبق كل مفتاح بـ`namespace:` باش بزاف ديال الجلسات يتشاركو نفس الجدول، بحال Mongo)، `encryptionKey` (نفس تشفير باقي الـstores، شوف لتحت)، `poolOptions` (إعدادات إضافية لـ`pg` Pool فطريق الـconnection string). كتابة المفاتيح (`keys.set`) كتتم فـtransaction وحدة، والقراءة مجمعة بـ`ANY(...)`.
+
+<div dir="ltr">
+
+```js
+const { openPostgresAuthStore } = require('mbaileys')
+
+// your own pool (pg not needed by mbaileys itself):
+const { state, saveCreds, close } = await openPostgresAuthStore({ pool })
+
+// or a connection string (needs: npm install pg):
+// const { state, saveCreds, close } = await openPostgresAuthStore(process.env.DATABASE_URL)
+// const { state, saveCreds, close } = await openPostgresAuthStore({
+//   connectionString: process.env.DATABASE_URL,
+//   namespace: 'bot1',              // several sessions, one table
+//   tableName: 'whatsapp.auth_state'
+// })
+
+const sock = makeWASocket({ auth: state })
+```
+
+</div>
+
 **ضروري: حفظ الاعتماد عند كل تحديث**
 
 <div dir="ltr">
@@ -176,6 +206,7 @@ const { state, saveCreds } = await useMultiFileAuthState('auth', {
   encryptionKey: process.env.MBAILEYS_AUTH_ENCRYPTION_KEY
 })
 // same option: useSqliteAuthState(path, { encryptionKey }),
+// openPostgresAuthStore({ pool, namespace, encryptionKey }),
 // useMongoFileAuthState(collection, { namespace, encryptionKey }),
 // useSingleFileAuthState(file, logger, { encryptionKey }),
 // makeCacheManagerAuthState(store, sessionKey, { encryptionKey })
@@ -779,6 +810,8 @@ await sock.sendMessage(jid, {
 | `endTime` | وقت الانتهاء، epoch بالثواني |
 | `toAnnouncementGroup: true` | استطلاع مجموعة إعلانات المجتمع |
 | `messageSecret` | سر التشفير يدوياً، 32 بايت (الافتراضي عشوائي) |
+| `pollType: 1` | كويز بجواب صحيح واحد (حتى `'QUIZ'` مقبولة)، كيفرض اختيار واحد |
+| `correctAnswer` | الجواب الصحيح، خاصو يكون واحد من `values` (حتى `answer` مقبولة) |
 
 <div dir="ltr">
 
@@ -809,6 +842,29 @@ await sock.sendMessage(jid, {
         pollType: 1,
         correctAnswer: 'Rabat'
     }
+})
+```
+
+</div>
+
+**كويز فقناة (Newsletter)**
+
+نفس `sendMessage` بـ`@newsletter`، ولا الـhelper. القناة كتاخد `pollCreationMessageV5` (حتى الاستطلاع العادي فقناة)، والرسالة كتمشي `type="poll"` مع `<meta polltype="creation" contenttype="text"/>`، وكتسنى ACK ديال القناة: الجواب فيه `key.server_id`.
+
+<div dir="ltr">
+
+```js
+const quizMsg = await sock.newsletterSendQuiz(channelJid, {
+    name: 'Capital of Morocco?',
+    values: ['Rabat', 'Casablanca'],
+    correctAnswer: 'Rabat'
+    // hideParticipantName / allowAdd / endTime / messageSecret اختياريين
+}, { newsletterSubscriberOnly: true }) // options ديال sendMessage، اختياري
+console.log(quizMsg.key.server_id)
+// alias: sock.sendNewsletterQuiz(channelJid, quiz, options?)
+// نفس الشي بلا helper:
+await sock.sendMessage(channelJid, {
+    poll: { name: 'Capital of Morocco?', values: ['Rabat', 'Casablanca'], pollType: 1, correctAnswer: 'Rabat' }
 })
 ```
 
@@ -848,6 +904,8 @@ await sock.votePoll(pollMsg, ['Option A'])
 await sock.voteQuiz(quizMsg, 'Yes')
 // alias: sock.sendQuizVote(quizMsg, 'Yes')
 ```
+
+التصويت بـ`votePoll`/`voteQuiz` خدام فالشات والمجموعات بوحدو؛ التصويت على استطلاع/كويز فقناة `@newsletter` مازال ما مدعومش (شكل الـwire ديالو مازال ما متأكدش) وكيترفض بخطأ واضح بدل إرسال stanza غالطة.
 
 </div>
 
@@ -1085,6 +1143,24 @@ await sock.sendMessage(jid, {
         eventCreationMessageKey: eventMsg.key,
         response: 'going', // 'going' | 'not_going' | 'maybe'
         eventMessage: eventMsg // or configure getMessage
+    }
+})
+```
+
+</div>
+
+**تعديل أو إلغاء حدث (المنشئ فقط)**
+
+<div dir="ltr">
+
+```js
+await sock.sendMessage(jid, {
+    eventEdit: {
+        key: eventMsg.key,
+        name: 'Meeting',
+        startDate: new Date(Date.now() + 86400000),
+        isCancelled: true // false/omitted = edit; description/endDate/location/joinLink/call/extraGuestsAllowed/isScheduleCall/reminderOffsetSec optional
+        // messageSecret optional when getMessage/messageSecretStore has the event secret
     }
 })
 ```
@@ -1702,6 +1778,8 @@ await sock.updateReadReceiptsPrivacy('all')
 ```js
 // "all" - "contacts" - "contact_blacklist"
 await sock.updateGroupsAddPrivacy('contacts')
+// "all" - "contacts" - "contact_blacklist" - "none"
+await sock.updateStickersPrivacy('contacts')
 ```
 
 </div>
@@ -2209,7 +2287,26 @@ const link = await sock.createCallLink('audio')
 
 </div>
 
-> ⚠️ الصوت فالمكالمات الصادرة ما خدامش من هاد المكتبة بوحدها (خاص محرك VoIP خارجي). الرفض والروابط خدامين.
+**محادثة صوتية فالمجموعة (voice chat): بدء / دخول / wave / خروج**
+
+<div dir="ltr">
+
+```js
+// Experimental, signaling only (no VoIP audio; use baileys-voip for media). Lightweight offer + phash like baileys-voip:
+const { callId, creator } = await sock.startVoiceChat(groupJid)
+// Join an existing one (callId/creator/groupJid from the incoming call event):
+await sock.joinVoiceChat(callId, creator, groupJid)
+// Wave = quiet "come join" notification: whole group, or only picked members:
+await sock.waveAllVoiceChat(callId, creator, groupJid)
+await sock.waveVoiceChat(callId, creator, groupJid, { users: [jid1, jid2] })
+// Leave:
+await sock.leaveVoiceChat(callId, creator, groupJid)
+// Incoming: lightweight offers carry call.isVoiceChat + silenceReason vc_wave/vc_wave_all.
+```
+
+</div>
+
+> ⚠️ الصوت فالمكالمات الصادرة ما خدامش من هاد المكتبة بوحدها (خاص محرك VoIP خارجي). الرفض والروابط خدامين. الـ voice chat تجريبي (signaling فقط) ومازال خاصو تجربة حية.
 
 ---
 
@@ -2525,6 +2622,11 @@ sock.ev.on('messaging-history.set', ({ statuses = [] }) => {
 // a history chunk that could not be downloaded/decoded (the initial
 // bootstrap download is retried 3 times on network errors first):
 sock.ev.on('messaging-history.error', ({ syncType, chunkOrder, retriable, attempts }) => {})
+// An interrupted history chunk is kept in creds.pendingHistoryMessages and
+// processed again after the next login (at most 3 starts, so it can arrive
+// twice); save creds on every creds.update and keep unknown creds fields.
+// Notifications over 64 KiB are not kept. The phone gets the history sync
+// receipt when a chunk is finished, not when its notification arrives.
 ```
 
 </div>
@@ -3001,6 +3103,7 @@ await sock.clearMessage(jid, key, Date.now())
 await sock.updateStatusText('Busy', '🔥')
 await sock.updateTextStatus('Busy', '🔥')
 const textStatuses = await sock.fetchTextStatus([jid])
+const usyncTextStatuses = await sock.fetchTextStatusUsync(jid) // [{ id, status: { status, setAt, emoji?, duration? } }]
 const about = await sock.fetchAbout(jid)
 const durations = await sock.fetchDisappearingDuration(jid)
 // true = turn off link previews - false = turn them back on
@@ -3245,6 +3348,8 @@ const updates = await sock.newsletterFetchUpdates(newsletterJid, 20)
 await sock.subscribeNewsletterUpdates(newsletterJid)
 const subscribed = await sock.newsletterSubscribed()
 const messageUpdates = await sock.newsletterFetchMessageUpdates(newsletterJid)
+const channelStatuses = await sock.newsletterFetchStatuses(newsletterJid, { count: 100, viewRole: 'owner' })
+const channelStatusUpdates = await sock.newsletterFetchStatusUpdates(newsletterJid, { after: 99, count: 100 })
 // "FOLLOWER_NOTIFICATIONS" - "ADMIN_NOTIFICATIONS"
 await sock.newsletterUpdateUserSetting(newsletterJid, 'FOLLOWER_NOTIFICATIONS', true)
 ```
@@ -3778,6 +3883,7 @@ const parts = extractAudioStickerMessage(msg.message)
 | `mathjax-full` | LaTeX rendering (`renderLatexToPng` etc.) |
 | `cache-manager` | `makeCacheManagerStore` |
 | `better-sqlite3` | `useSqliteAuthState` on Node < 22.5 (Node >= 22.5 uses built-in `node:sqlite`; Bun uses `bun:sqlite`) |
+| `pg` | `openPostgresAuthStore` with a connection string (not needed when you pass your own `{ pool }`) |
 
 ```bash
 npm install sharp qrcode-terminal   # example: only what you use
