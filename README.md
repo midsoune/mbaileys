@@ -1567,9 +1567,15 @@ sock.ev.on('messages.upsert', async ({ messages }) => {
 The archive is unpacked in memory with WA Web's limits (at most 60
 stickers of 1 MB); a damaged or oversized pack throws Boom 400.
 
-Sending a pack whose stickers carry sound (`audioStickerPack`): each
-sticker may add `audio` (Buffer/URL/`{ audio, mimetype, waveform }`;
-non-Opus/M4A input is converted to Opus, at most 256 KB). The sound
+Sending a pack whose stickers carry sound (`audioStickerPack`, or
+`stickerPack` with an `audio` on any sticker — same shape as the original:
+`stickers: [{ data, emojis?, audio? }]`; our older `{ sticker, audio, emojis }`
+shape is still accepted): each sticker may add `audio`
+(Buffer/URL/`{ audio, mimetype, waveform }`; non-Opus/M4A input is converted
+to Opus, at most 256 KB). Any sticker with sound sends the pack inside
+`audioStickerPackMessage` whichever key was used, a pack with no sound stays a
+plain `stickerPackMessage`, and `audioStickerPack` with no sticker audio
+throws. The sound
 file goes inside the pack ZIP, `stickers[].audio`
 (`fileName`/`fileSha256`/`mimetype`/`waveform`) points at it, and the sticker WebP
 EXIF carries `sound-sha256` linking the two (WhatsApp rejects the
@@ -1579,7 +1585,7 @@ animated, sound at most 10 seconds:
 ```js
 await sock.sendMessage(jid, { audioStickerPack: {
     name: 'Pack', publisher: 'Me', cover: coverPng,
-    stickers: [{ sticker: webpBuffer, audio: opusBuffer, emojis: ['🔊'] }]
+    stickers: [{ data: webpBuffer, audio: opusBuffer, emojis: ['🔊'] }]
 } })
 ```
 
@@ -1606,6 +1612,10 @@ await sock.presenceSubscribe(jid)
 ```
 
 </div>
+
+الاشتراك برقم الهاتف كيمشي تلقائياً للـLID ديال الشخص (السيرفر ما كيجاوبش على الرقم)، وإلا فشل البحث كيبقى الرقم. حدث `presence.update` فيه `lastSeen` غير إلا كان وقت حقيقي (ماشي `deny`/`none`/`error`)، وفيه `groupOnlineCount` للگروبات (0 إلا حتى واحد ما متصل).
+
+إعدادات السيرفر اللي كتستعملها المكتبة كتحفظ في `creds.serverProps` مع `creds.lastPropHash` وكترجع بعد إعادة الاتصال، ومنها مدة صلاحية توكنات الخصوصية (`sock.serverProps.tcTokenLifetime` و`tcTokenSentLifetime`؛ السيرفر صيفط 26 أسبوع في دجنبر 2026 بدل 4 الافتراضية). خاص `saveCreds` يحفظ `creds.update` كما هو باش ما تضيعش.
 
 المحادثات وجهات الاتصال كيوصلو بالأحداث عند المزامنة: `chats.upsert`، `contacts.upsert`، `messaging-history.set` (انظر [الأحداث](#الأحداث-events)).
 
@@ -2425,7 +2435,7 @@ sock.ev.on('messages.upsert', ({ messages, type }) => {})
 </div>
 
 - `message.key.fromMe`: الرسالة من حسابك (من أي جهاز: الهاتف ولا جهاز مرتبط آخر).
-- `message.key.deviceId`: رقم جهاز المرسل كيف جا فالستانزا (`0` هو الهاتف الرئيسي).
+- `message.key.device`: رقم جهاز المرسل بحال الأصلي (`0` هو الهاتف الرئيسي، `WADeviceId.PRIMARY`؛ `WADeviceId.COEXISTENCE` هو 99)، و`message.key.deviceId` نفس القيمة بالاسم ديالنا. القنوات والبوتات `undefined` ماشي 0، والرسالة المرسلة فيها رقم هاد الجهاز.
 - `message.key.fromThis`: `true` غير إلا `fromMe` ورقم جهاز المرسل هو نفس رقم هاد الجهاز (`creds.me.id` / `creds.me.lid`، مثلا `:34`)؛ رسالة من الهاتف ولا جهاز مرتبط آخر كتكون `false`، ورسالة ماشي منك ديما `false`. كيتعمر فـ`messages.upsert` و`messaging-history.set` (بما فيه group history المستورد) وplaceholder resend؛ هوية المرسل كتتقارن حسب النوع (LID مع `me.lid` وPN مع `me.id`)، وجهاز ظرف التعديل/الحذف ما كيتنسخش على مفتاح الرسالة الأصلية (`false` تماك).
 
 **كايجيب تحديثات رسائل: تيكات، تعديل، حالة**

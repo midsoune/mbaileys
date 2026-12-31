@@ -19,6 +19,28 @@ export interface Logger {
     level?: string
 }
 
+export declare const WADeviceId: { readonly PRIMARY: 0; readonly COEXISTENCE: 99 }
+
+export interface StickerPackSticker {
+    /** Original shape; the fork's older `sticker` field is still accepted. */
+    data?: any
+    sticker?: any
+    emojis?: string[]
+    audio?: any
+    accessibilityLabel?: string
+    isAnimated?: boolean
+    isLottie?: boolean
+}
+
+export interface StickerPackContent {
+    name: string
+    publisher: string
+    cover: any
+    stickers: StickerPackSticker[]
+    packId?: string
+    description?: string
+}
+
 export interface AuthState {
     creds: Record<string, any> & { me?: { id: string; lid?: string; name?: string }; registered?: boolean; platform?: string }
     keys: {
@@ -612,7 +634,11 @@ export declare const isSameUser: any
 export declare const isSelf: any
 export declare const isStickerUrlExpired: any
 export declare const isStringNullOrEmpty: any
+export declare const DEFAULT_TC_TOKEN_LIFETIME: any
+export declare const canDeleteTcToken: any
+export declare const parseTcTokenLifetime: any
 export declare const isTcTokenExpired: any
+export declare const shouldSendNewTcToken: any
 export declare const isUsernameTarget: any
 export declare const isValidUsername: any
 export declare const isWABusinessPlatform: any
