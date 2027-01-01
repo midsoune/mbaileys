@@ -63,6 +63,9 @@ test('#3679: server close 1012 becomes 515 restartRequired with code/reason kept
     assert.strictEqual(error.output.statusCode, 515)
     assert.strictEqual(error.data.wsCloseCode, 1012)
     assert.strictEqual(error.data.wsCloseReason, 'service restart')
+    // #3694 names carry the same values
+    assert.strictEqual(error.data.wsCode, 1012)
+    assert.strictEqual(error.data.wsReason, 'service restart')
     assert.strictEqual(error.data.wsCloseKind, 'service-restart')
 })
 

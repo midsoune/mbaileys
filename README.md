@@ -112,7 +112,7 @@ start()
 - **هوية أندرويد**: العادي (`Browsers.android(false)`) و Business أي SMBA (`Browsers.android(true)`)، وقنوات بـ MEX/Argo. الوسيط ديال `Browsers.android(...)` هو `isBusiness` (boolean)، ماشي نسخة أندرويد؛ `'14'`/`14` و`'13'`/`13` باقيين خدامين غير للتوافق مع إعدادات قديمة.
 - **أزرار تفاعلية**: نسخ، رابط، اتصال، رد سريع، قوائم — بصيغة bare-biz بلا شارة معلومات.
 - **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى وكتسترجع بعد إعادة الاتصال (خاص scope).
-- **هوية الرسالة الكاملة** (الأصلي #3684–#3686): حالة الـretry وplaceholder resend والـevent buffer مفاتيحها هي المحادثة + الرقم + `fromMe` + المشارك، ماشي الرقم بوحدو؛ نفس الرقم من مشارك آخر ولا فمحادثة أخرى رسالة أخرى بعدّادها وطلبها. `stringifyMessageIdentity(key)` مصدّرة لبناء نفس المفتاح.
+- **هوية الرسالة الكاملة** (الأصلي #3684–#3686، #3688، #3691): حالة الـretry وplaceholder resend والـevent buffer مفاتيحها هي المحادثة + الرقم + `fromMe` + المشارك، ماشي الرقم بوحدو؛ نفس الرقم من مشارك آخر ولا فمحادثة أخرى رسالة أخرى بعدّادها وطلبها. النسخة المقروءة من عنوان المرسل الآخر (LID مقابل PN) كتلغي طلب الهاتف المعلّق، وجواب الهاتف كيتطابق مع الطلب بالعنوان البديل ولا برقم الطلب (`stanzaId`) حتى إلا تسجل الطلب بـLID والجواب جا بـPN. `stringifyMessageIdentity(key)` و`isSameMessageIdentity(a, b)` مصدّرين.
 - **فك Argo/MEX**: ردود القنوات الثنائية فهوية أندرويد (بيانات، مشتركين، اشتراكات).
 - **إصلاحات أبستريم مهمة** مدمجة ومجرّبة: placeholder resend، إيصالات المرسل، تفاعلات الستوري والقنوات، تثبيت app-state، About بـ MEX، username من stanza.
 - **أنواع إضافية**: ألبوم، حدث Event، استطلاع بصور، ملصق صوتي، جدولة إرسال.
@@ -148,6 +148,19 @@ const { useSqliteAuthState } = require('mbaileys')
 
 const { state, saveCreds } = useSqliteAuthState('auth.db')
 const sock = makeWASocket({ auth: state })
+```
+
+</div>
+
+إلا برنامج آخر حابس الملف بـlock، العمليات (`keys.get` / `keys.set` / `saveCreds`) ما كيبلوكيوش الـevent loop: كيستناو غير ‏10ms فالـdriver، ومن بعد كيعاودو المحاولة async حتى لـ`busyWaitMs` (افتراضياً 5000؛ `0` كيطفي الانتظار وكيطيح الخطأ مباشرة). العملية المحبوسة كترجع Promise (دير ليها `await`)، والعمليات لي جاو من بعدها على نفس الملف كيستناوها بالترتيب باش ما يتسبقوش. `saveCreds` كيعاود حتى 4 مرات (كل مرة بـ`busyWaitMs`)، وهو أصلاً statement وحدة (upsert ديال سطر `creds`، بحال PostgreSQL). فتح المخزن (`useSqliteAuthState` / `store.account(id)`) باقي synchronous ويقدر يستنى فالفتح. إلا عطيتي connection ديالك بدل path، الـ`busy_timeout` ديالها كيبقى كما هو (ما كنبدلوهش ليك)، والانتظار الـasync كيبدا غير من بعد ما يسالي هو.
+
+**مثال خيار الانتظار:**
+
+<div dir="ltr">
+
+```js
+const { state, saveCreds } = useSqliteAuthState('auth.db', { busyWaitMs: 5000 }) // default; 0 = fail fast
+await saveCreds() // a Promise only while another process holds the lock
 ```
 
 </div>
@@ -4075,7 +4088,7 @@ There is no `release`/`changelog` npm script.
 هادو عقود API مقصودة ومختبرة في `test/`، ماشي أخطاء:
 
 - `DisconnectReason`: ‏`connectionClosed: 428` (انقطاع مؤقت، عاود بنفس الجلسة)، `connectionLost`/`timedOut: 408`، `unavailableService: 503`، `restartRequired: 515`، `loggedOut: 401` (مسح auth وعاود الربط).
-- سبب إغلاق WebSocket (الأصلي #3679): ملي كيتسد الاتصال، `lastDisconnect.error.data` كيحفظ `wsCloseCode` و`wsCloseReason` و`wsCloseKind` (`normal`/`going-away`/`service-restart`/`server-error`/`try-again-later`/`application`/`abnormal`) و`wsError` إلا سبق خطأ ws الإغلاق. كود الحالة كيتبع الإغلاق الحقيقي: `1012` كيولي `515 restartRequired`، و`1001`/`1011`/`1013`/`1014` كيوليو `503`، و`1000` كيبقى `428`، والقطع غير العادي `1006` كيولي `408` — إلا كان خطأ handshake محدد (بحال `403`) كيبقى هو كود الحالة مع حفظ `wsCloseCode: 1006`.
+- سبب إغلاق WebSocket (الأصلي #3679): ملي كيتسد الاتصال، `lastDisconnect.error.data` كيحفظ `wsCloseCode` و`wsCloseReason` و`wsCloseKind` (وزيد عليهم `wsCode`/`wsReason` بنفس القيم، أسماء الأصلي #3694) (`normal`/`going-away`/`service-restart`/`server-error`/`try-again-later`/`application`/`abnormal`) و`wsError` إلا سبق خطأ ws الإغلاق. كود الحالة كيتبع الإغلاق الحقيقي: `1012` كيولي `515 restartRequired`، و`1001`/`1011`/`1013`/`1014` كيوليو `503`، و`1000` كيبقى `428`، والقطع غير العادي `1006` كيولي `408` — إلا كان خطأ handshake محدد (بحال `403`) كيبقى هو كود الحالة مع حفظ `wsCloseCode: 1006`.
 - WebSocket: ‏`waWebSocketUrl` خاصو يكون `wss://`؛ `ws://` مرفوض إلا بـ `allowInsecureWebSocket: true` (خادم تجريبي محلي فقط). خيارات ws غير عبر `webSocketOptions` بقائمة مسموحة (`headers`, `agent`, `origin`, `perMessageDeflate`, `maxPayload`, `handshakeTimeout`, `protocol`)؛ أي مفتاح آخر كيرمي خطأ، و`rejectUnauthorized` ما كيتقبلش أبداً.
 - JID صارم: `isPnUser`/`isLidUser`/`isHostedPnUser`/`isHostedLidUser` كيقبلو غير مستخدم رقمي على الخادم الصحيح؛ الصيغ الفاسدة (`abc@s.whatsapp.net`) مرفوضة. `isValidJid`/`isUserJid` جداد، والمشاركون في المجموعات كيقبلو hosted/hosted.lid.
 - `Browsers.android(isBusiness)`: boolean، ماشي نسخة أندرويد.
@@ -4241,3 +4254,14 @@ add/remove invitations, join/leave, invite-link get/rotate/invalidate/preview,
 reconcile, place search and preset covers. Raw variables can be sent with
 via `sock.mexFeaturesQuery(name, variables)`; IDs are in
 `sock.MEX_FEATURE_IDS`.
+
+### Protocol doctor, send queue, replay fixtures
+
+```js
+const { diagnoseProtocol, makeSendQueue, anonymizeReplayFixture } = require('mbaileys')
+
+diagnoseProtocol({ creds, version, browser }) // shape-only health checks, no secret values
+const queue = makeSendQueue({ concurrency: 2, retries: 2, retryDelayMs: 500 })
+await queue.enqueue(() => sock.sendMessage(jid, { text: 'hi' }), { key: jid }) // per-chat order kept
+anonymizeReplayFixture(stanza) // JIDs hashed, keys redacted, buffers -> { __bytes: n }
+```

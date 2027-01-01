@@ -283,8 +283,8 @@ export declare const DisconnectReason: {
 export interface AuthEncryptionOptions { /** 32-byte AES-256 key (Buffer/hex/base64); or set MBAILEYS_AUTH_ENCRYPTION_KEY. false disables. */ encryptionKey?: Buffer | Uint8Array | string | boolean }
 export declare function useMultiFileAuthState(folder: string, options?: AuthEncryptionOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
 export declare function useSingleFileAuthState(filename: string, logger?: Logger | AuthEncryptionOptions, options?: AuthEncryptionOptions): { state: AuthState; saveState: () => void; saveCreds: () => void }
-export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; namespace?: string }): { state: AuthState; saveCreds: () => void; saveState: () => void; deleteState: () => void; close?: () => void }
-export declare function openSqliteAuthStore(dbPath: string, options?: AuthEncryptionOptions & { driver?: string }): { account: (id: string) => { state: AuthState; saveCreds: () => void; saveState: () => void; deleteState: () => void; close: () => void }; listAccounts: () => string[]; deleteAccount: (id: string) => void; close: () => void }
+export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; namespace?: string; busyWaitMs?: number }): { state: AuthState; saveCreds: () => void | Promise<void>; saveState: () => void | Promise<void>; deleteState: () => void | Promise<void>; close?: () => void | Promise<void> }
+export declare function openSqliteAuthStore(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; busyWaitMs?: number }): { account: (id: string) => { state: AuthState; saveCreds: () => void | Promise<void>; saveState: () => void | Promise<void>; deleteState: () => void | Promise<void>; close: () => void | Promise<void> }; listAccounts: () => string[] | Promise<string[]>; deleteAccount: (id: string) => void | Promise<void>; close: () => void | Promise<void> }
 export declare function useMongoFileAuthState(collection: any, options?: string | (AuthEncryptionOptions & { namespace?: string })): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
 export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any; /** per-query/connect timeout ms, default 60000, 0 disables */ queryTimeoutMs?: number }
 export declare function openPostgresAuthStore(input: string | PostgresAuthStoreOptions | any, options?: PostgresAuthStoreOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void>; saveState: () => Promise<void>; close: () => Promise<void> }>
@@ -446,6 +446,7 @@ export declare const USyncLIDProtocol: any
 export declare const USyncQuery: any
 export declare const USyncStatusProtocol: any
 export declare const USyncTextStatusProtocol: any
+export declare const USyncFeaturesProtocol: any
 export declare const USyncUser: any
 export declare const USyncUsernameProtocol: any
 export declare const UsernameError: any
@@ -464,6 +465,8 @@ export declare const WA_DEFAULT_EPHEMERAL: any
 export declare const WEB_EVENTS: any
 export declare const WEB_GLOBALS: any
 export declare const stringifyMessageIdentity: any
+export declare const isSameMessageIdentity: any
+export declare const messageIdentityById: any
 export declare const whenEventSent: any
 export declare const XWAPaths: any
 export declare const XWAPathsMexUpdates: any
@@ -1071,3 +1074,6 @@ export declare const wrapToBotForwardedMessage: any
 export declare const writeRandomPadMax16: any
 export declare const xmppPreKey: any
 export declare const xmppSignedPreKey: any
+export declare const diagnoseProtocol: any
+export declare const makeSendQueue: any
+export declare const anonymizeReplayFixture: any
