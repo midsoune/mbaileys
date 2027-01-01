@@ -279,9 +279,10 @@ export declare const DisconnectReason: {
 export interface AuthEncryptionOptions { /** 32-byte AES-256 key (Buffer/hex/base64); or set MBAILEYS_AUTH_ENCRYPTION_KEY. false disables. */ encryptionKey?: Buffer | Uint8Array | string | boolean }
 export declare function useMultiFileAuthState(folder: string, options?: AuthEncryptionOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
 export declare function useSingleFileAuthState(filename: string, logger?: Logger | AuthEncryptionOptions, options?: AuthEncryptionOptions): { state: AuthState; saveState: () => void; saveCreds: () => void }
-export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string }): { state: AuthState; saveCreds: () => void; close?: () => void }
+export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; namespace?: string }): { state: AuthState; saveCreds: () => void; saveState: () => void; deleteState: () => void; close?: () => void }
+export declare function openSqliteAuthStore(dbPath: string, options?: AuthEncryptionOptions & { driver?: string }): { account: (id: string) => { state: AuthState; saveCreds: () => void; saveState: () => void; deleteState: () => void; close: () => void }; listAccounts: () => string[]; deleteAccount: (id: string) => void; close: () => void }
 export declare function useMongoFileAuthState(collection: any, options?: string | (AuthEncryptionOptions & { namespace?: string })): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
-export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any }
+export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any; /** per-query/connect timeout ms, default 60000, 0 disables */ queryTimeoutMs?: number }
 export declare function openPostgresAuthStore(input: string | PostgresAuthStoreOptions | any, options?: PostgresAuthStoreOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void>; saveState: () => Promise<void>; close: () => Promise<void> }>
 
 export interface DecodedJid { server: string; user: string; agent?: number; domainType: number; device?: number }
@@ -476,6 +477,7 @@ export declare const applyPrivacyExceptionChanges: any
 export declare const asciiDecode: any
 export declare const asciiEncode: any
 export declare const assertChatThemeEligible: any
+export declare const assertCompleteBundle: any
 export declare const assertMeId: any
 export declare const assertMediaContent: any
 export declare const assertNodeErrorFree: any
@@ -702,7 +704,61 @@ export declare const getFirstSync: any
 export declare const getHistoryMsg: any
 export declare const getHttpStream: any
 export declare const getInteractiveOptions: any
-export declare const getInteractiveResponse: any
+export interface FlowResponseField {
+    /** ID of the screen holding this field. */
+    screenId: string
+    /** Component type reported by WhatsApp. */
+    type: string
+    /** Field name. */
+    name: string
+    /** Field label as text or localized object. */
+    label: string | Record<string, unknown>
+    /** Value submitted by the user, if any. */
+    value?: unknown
+    /** Whether the client marked this field as sensitive (`sensitive` or `isSensitive`). */
+    isSensitive: boolean
+}
+
+export interface FlowResponse {
+    /** Flow ID (`wa_flow_response_params.flow_id`). */
+    flowId: string
+    /** Flow name (`wa_flow_response_params.flow_name`). */
+    flowName: string
+    /** Flow response bubble title (`wa_flow_response_params.title`). */
+    title: string
+    /** Every answered component across screens, in order. */
+    fields: FlowResponseField[]
+    /** Flattened answers keyed by field `name` (duplicate names keep the last value). */
+    answers: Record<string, unknown>
+}
+
+/** Media upload accepted inside a raw proto message: Buffer, { url }, { path } or { stream }. */
+export type RawMediaUpload = Buffer | Uint8Array | { url: string | URL } | { path: string } | { stream: any }
+
+/**
+ * Raw protobuf content for sendMessage (original #3579): any proto.IMessage,
+ * with `upload: RawMediaUpload` allowed on image/video/ptv/audio/document/
+ * sticker messages at any depth and `jpegThumbnail: { upload }` for a
+ * thumbnail made from an image. The older { raw: true, ...proto } form works too.
+ */
+export type RawMessageContent = { raw: Record<string, any> } | ({ raw: true } & Record<string, any>)
+
+export declare function getInteractiveResponse(message: any): {
+    type: string
+    id?: string
+    text?: string
+    name?: string
+    version?: number
+    paramsJson?: string
+    params?: any
+    /** The answers, if this is the reply to a form. */
+    answers?: Record<string, any>
+    /** Flattened Flow response, if this is a `galaxy_message` reply with `wa_flow_response_params`. */
+    flowResponse?: FlowResponse
+    quotedId?: string
+    quotedParticipant?: string
+    [key: string]: any
+} | undefined
 export declare const getIosBrowserInfo: any
 export declare const getJidVariants: any
 export declare const getKeyAuthor: any

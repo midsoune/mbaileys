@@ -164,6 +164,8 @@ const sock = makeWASocket({ auth: state })
 <div dir="ltr">
 
 ```js
+`openSqliteAuthStore(path)` كيخلي بزاف ديال الحسابات فملف SQLite واحد، كل حساب معزول بـnamespace: `store.account(id)` كيرجع `{ state, saveCreds, close }` ديال داك الحساب، و`store.listAccounts()` / `store.deleteAccount(id)` / `store.close()`. و`openPostgresAuthStore` عندو `queryTimeoutMs` (افتراضي 60000، `0` كيطفيه) باش اتصال ميت ما يعلّقش المخزن.
+
 const { openPostgresAuthStore } = require('mbaileys')
 
 // your own pool (pg not needed by mbaileys itself):
@@ -1290,6 +1292,31 @@ await sock.sendMessage(jid, {
 
 </div>
 
+**زر رابط كيتحل داخل واتساب webview**
+
+<div dir="ltr">
+
+```js
+// webview: true (original #3470) is an alias of useWebview; it sets
+// webview_interaction so the page opens inside WhatsApp instead of the
+// browser. WhatsApp Web always opens the browser either way.
+await sock.sendMessage(jid, {
+    interactive: {
+        body: 'Your table for two is ready to book',
+        nativeFlow: {
+            buttons: [{ type: 'cta_url', text: 'Book a table', url: 'https://example.com/book', webview: true }]
+        }
+    }
+})
+// shorthand form, same flag:
+await sock.sendMessage(jid, {
+    text: 'Choose:',
+    nativeFlow: [{ text: 'Website', url: 'https://example.com', webview: true }]
+})
+```
+
+</div>
+
 **قائمة خيارات**
 
 <div dir="ltr">
@@ -1382,6 +1409,26 @@ const answers = getInteractiveResponse(msg)?.answers
 
 </div>
 
+**أجوبة WhatsApp Flow مسطحة flowResponse**
+
+<div dir="ltr">
+
+```js
+// A galaxy_message (WhatsApp Flow) reply also gets a flattened flowResponse
+// (original #3638): every answered component across screens (v2 `screens`
+// and v1 `response`), plus answers keyed by field name. All the older
+// fields (params, paramsJson, id, text) stay as they were.
+const res = getInteractiveResponse(msg)
+res.flowResponse
+// {
+//   flowId: '123', flowName: 'booking', title: 'Booking',
+//   fields: [{ screenId, type, name, label, value, isSensitive }],
+//   answers: { name: 'Mid', choice: 'a' } // duplicate names keep the last value
+// }
+```
+
+</div>
+
 **التفاعل بستيكر stickerReaction**
 
 <div dir="ltr">
@@ -1418,6 +1465,50 @@ await sock.sendMessage(jid, {
     }
 })
 const code = makePixCode({ name: 'Shop', key: 'a@b.com', total: 4990 })
+```
+
+</div>
+
+### رسالة proto خام raw
+
+**إرسال protobuf ديالك مع upload داخل proto**
+
+<div dir="ltr">
+
+```js
+// { raw: { ...proto } } (original #3579) sends any proto.IMessage through
+// sendMessage; the older { raw: true, ...proto } form keeps working.
+// An `upload` on an image/video/ptv/audio/document/sticker message at any
+// depth is uploaded for you and fills url, directPath, mediaKey, hashes,
+// size, thumbnail and length; media without `upload` is sent as it is.
+// upload values: Buffer, { url: 'https://...' }, { path: './photo.jpg' }
+// (local files need { path }, a local { url } needs allowLocalFiles) or
+// { stream }. Your object is not changed.
+await sock.sendMessage(jid, {
+    raw: {
+        interactiveMessage: {
+            header: { imageMessage: { upload: { path: './photo.jpg' } } },
+            body: { text: 'Hi' },
+            nativeFlowMessage: {
+                buttons: [{ name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Site', url: 'https://example.com', webview_interaction: true }) }],
+                messageVersion: 1
+            }
+        }
+    }
+}, { quoted })
+
+// jpegThumbnail: { upload } makes the thumbnail from an image; a document
+// also gets its larger preview (except in channels). If the image cannot be
+// read, the message is sent without a thumbnail and a warning is logged.
+// View-once media is uploaded without a thumbnail, and media inside a
+// view-once wrapper is always view-once. A header (or carousel card) with
+// media gets hasMediaAttachment when you leave it out; two kinds of media
+// in one header throw a 400 error, as does `upload` on a non-media message.
+// Helper fields (text, buttons, ...) do not mix with raw: quotes, timers,
+// scheduling and the other sendMessage options work as for other content.
+await sock.sendMessage(jid, {
+    raw: { documentMessage: { upload: { path: './a.pdf' }, fileName: 'a.pdf', mimetype: 'application/pdf' } }
+})
 ```
 
 </div>
@@ -3349,6 +3440,7 @@ const adminCount = await sock.newsletterAdminCount(newsletterJid)
 await sock.newsletterChangeOwner(newsletterJid, jid)
 await sock.newsletterDemote(newsletterJid, jid)
 const capabilities = await sock.newsletterAdminCapabilities(newsletterJid)
+const allCapabilities = await sock.newsletterAdminCapabilities() // every managed channel: { [channelJid]: string[] }
 const canPostStatus = await sock.newsletterCanPostStatus(newsletterJid)
 const adminInfo = await sock.newsletterAdminInfo(newsletterJid)
 ```
@@ -3979,6 +4071,7 @@ There is no `release`/`changelog` npm script.
 - أزرار تفاعلية: اختيار native-flow كيتبع شكل WA Web الحالي (mixed v9 للنسخ/العروض)، ويقدر يختلف على الأصلي؛ `getBizNodeForMessage` كيعطي عقدة `<biz>` الصحيحة لهاد الشكل.
 - أحداث محمية (الأصلي #3561–#3563، #3567): listener كيرمي خطأ ما كيحبسش باقي listeners فنفس الحدث، ونسخة رسالة فاشلة ففك التشفير ما كتبدلش النسخة المقروءة، ورسالة مجموعة تقرات ما كتضيعش بسبب أجزاء مكررة. `jidAddressKind(jid)` كيرجع `pn` لرقم الهاتف (حتى hosted)، و`lid` لـLID (حتى hosted.lid)، وإلا اسم الخادم (`g.us`/`newsletter`/`broadcast`...)، و`flushEvents(ev, logger)` كيفرغ الأحداث المحتجزة بلا ما خطأ listener يوقف الخدمة.
 - سرعة وموثوقية (الأصلي #3444–#3497، #3572، #3575–#3577، #3582–#3586، #3591–#3595، #3608، #3610–#3611): ترحيل الجلسة ما كيمسحش النسخة، إيقاف ترحيل الجلسة إلا تدمر الـsocket، منشور القناة كيوصل حتى إلا فشل ack، `receivedPendingNotifications` بعد آخر رسالة معلقة (سقف 20 ثانية)، والـsocket الجديد بنفس الاعتماد كيتسنى حتى دقيقة تسليم الرسائل اللي كتتسجل قبل ما يتصل باش يبقى الترتيب. أول retry كيعاود إنشاء جلسة التشفير بدل الإرسال بنفس الجلسة الخاسرة (مرة في الساعة لكل جهاز)، `newsletterMetadata('invite', code)` كيقرا الرد المدفون تحت `xwa2_newsletter`، وأول دخول بعد الربط كيرفع pre-keys بلا ما يسول على العدد والـLID كيتحفظ غير إلا تبدل. ترميز وفك النودات الثنائية أسرع بنفس البايتات والنتيجة، وHKDF على Bun كيستعمل `hkdfSync` المدمج (Node كيبقى كما هو). حدود أمان سخية: فحص روابط بلا ReDoS، وسقوف للـretry/الرسائل المجدولة/الميديا ما كتكسرش المجموعات الكبيرة.
+- مفاتيح الأجهزة وترتيب الرسائل وLID (الأصلي #3578، #3618، #3692، #3693): مفاتيح جهاز ناقصة أو JID فاسد (بحال device 99 ماشي hosted) كتفشل غير لداك الجهاز بخطأ `INVALID_BUNDLE` وباقي الأجهزة كتاخد جلساتها، و`assertCompleteBundle(bundle)` كيدير نفس الفحص قبل إنشاء الجلسة. جواب مفاتيح قديم ما كيبدلش جلسة بداتها تسجيلة جديدة من بعد الطلب (رسالة offline ما كتحسبش جديدة). رسائل نفس المحادثة كيبقاو بترتيب الوصول، وhandler عالق من اتصال سالا ما كيحبسش الاتصال اللي بعدو. بحث LID داخل transaction ما كيعمرش الـcache المشترك، وزوج LID/PN تسجل داخل transaction كيتنشر ويتعلن بـ`lid-mapping.update` غير من بعد commit ديال transaction الخارجية (rollback: والو)؛ `keys.afterTransaction(onCommit, onRollback)` كيسجل خدمة بحال هادي وكيرد `false` برا transaction.
 - `libsignal` مثبت بـ `~6.0.1` حيت المكتبة كتستعمل deep imports (`libsignal/src/...`)؛ ترقية minor خاصها مراجعة. `protobufjs` في الجذر `^8.8.0` للتشغيل، وفي `scripts/` مثبت `7.6.6` لتوليد WAProto فقط (الكود المولّد خدام مع 7 و8).
 
 ## أنواع JID وكيفاش تفرق بيناتهم
