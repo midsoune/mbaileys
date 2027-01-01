@@ -169,13 +169,36 @@ export interface PollContent {
     contextInfo?: Record<string, any>
 }
 
-export interface QuizContent extends PollContent {
+export interface QuizContent extends Omit<PollContent, 'values' | 'options'> {
+    /** Option names, or { name|optionName, image } for an image quiz (one image per option) */
+    values?: Array<string | { name?: string; optionName?: string; image: any }>
+    /** Alias of values */
+    options?: Array<string | { name?: string; optionName?: string; image?: any }>
     /** 1 (or 'QUIZ'); set automatically by newsletterSendQuiz */
     pollType?: 1 | 'QUIZ'
-    /** Must be one of values */
+    /** Must be one of the option names */
     correctAnswer?: string | { optionName: string }
     /** Alias of correctAnswer */
     answer?: string | { optionName: string }
+}
+
+export interface PhotoPollContent {
+    name: string
+    /** One image per option; names unique */
+    values: Array<{ name?: string; optionName?: string; image: any }>
+    /** Alias of values */
+    options?: Array<{ name?: string; optionName?: string; image: any }>
+    selectableCount?: number
+    /** 1 (or 'QUIZ') makes it an image quiz; forces one choice */
+    pollType?: 1 | 'QUIZ'
+    /** Required for a quiz; must be one of the option names */
+    correctAnswer?: string | { optionName: string }
+    answer?: string | { optionName: string }
+    hideParticipantName?: boolean
+    allowAdd?: boolean
+    endTime?: number
+    messageSecret?: Buffer | Uint8Array
+    contextInfo?: Record<string, any>
 }
 
 export interface AccountDisclosure { id: string; type?: string; stage?: number; version?: string; timestamp?: number }
@@ -213,6 +236,13 @@ export interface WASocket {
     sendQuizVote(quizMsg: any, answer: string, sendOptions?: Record<string, any>): Promise<any>
     newsletterFetchStatuses(jid: string, options?: { count?: number; viewRole?: string }): Promise<NewsletterChannelStatuses>
     newsletterFetchStatusUpdates(jid: string, options?: { after?: string | number; count?: number }): Promise<NewsletterChannelStatuses>
+    /** Label a channel post as AI-generated content (owner/admin). serverId = key.server_id of the post. */
+    newsletterLabelAiContent(jid: string, serverId: string | number, messageType?: string): Promise<any>
+    /** Label a channel post as paid partnership (owner/admin). serverId = key.server_id of the post. */
+    newsletterLabelPaidPartnership(jid: string, serverId: string | number, messageType?: string): Promise<any>
+    newsletterStarIncrement(jid: string, serverId: string | number, extra?: Record<string, any>): Promise<any>
+    newsletterStarDecrement(jid: string, serverId: string | number, extra?: Record<string, any>): Promise<any>
+    newsletterDomainPreviewability(domains: string | string[]): Promise<any>
     relayMessage(jid: string, message: any, options?: Record<string, any>): Promise<string>
     /** Full call link (prefix + token); event = { startTime } in Unix seconds for a planned call */
     createCallLink(type: 'audio' | 'video', event?: { startTime: number } | number, timeoutMs?: number, options?: { waitingRoom?: boolean }): Promise<string>

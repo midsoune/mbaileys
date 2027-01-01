@@ -882,6 +882,41 @@ console.log(quizMsg.key.server_id)
 await sock.sendMessage(channelJid, {
     poll: { name: 'Capital of Morocco?', values: ['Rabat', 'Casablanca'], pollType: 1, correctAnswer: 'Rabat' }
 })
+// كويز بالصور: صورة لكل خيار (Buffer ولا { url } ولا { stream })
+await sock.newsletterSendQuiz(channelJid, {
+    name: 'Which city is the capital?',
+    values: [
+        { name: 'Rabat', image: fs.readFileSync('rabat.jpg') },
+        { name: 'Casablanca', image: { url: 'https://example.com/casa.jpg' } }
+    ],
+    correctAnswer: 'Rabat'
+})
+// نفس الشي بلا helper:
+await sock.sendMessage(channelJid, {
+    photoPoll: {
+        name: 'Which city is the capital?',
+        values: [
+            { name: 'Rabat', image: fs.readFileSync('rabat.jpg') },
+            { name: 'Casablanca', image: fs.readFileSync('casa.jpg') }
+        ],
+        pollType: 1,
+        correctAnswer: 'Rabat'
+    }
+})
+```
+
+</div>
+
+**سؤال فقناة (Newsletter question)**
+
+سؤال مفتوح كيجاوبو عليه المتابعين: الرسالة كتمشي مع `<meta questiontype="question"/>` (بلا underscore، بحال `polltype`)، ورد المشرف مع `questiontype="reply"`. فالاستقبال كيبان فـ`newsletterMeta.questionType` (`question` ولا `reply`)، مع `pollType`/`contentType`/`messageAssociationType`/`isWamoSub` إلا جاو فـmeta.
+
+<div dir="ltr">
+
+```js
+const qMsg = await sock.sendMessage(channelJid, { question: { text: 'What do you think?' } })
+// media question: { question: { message: { videoMessage: { /* gif */ } } } }
+console.log(qMsg.key.server_id)
 ```
 
 </div>
@@ -905,6 +940,8 @@ await sock.sendMessage(jid, {
 ```
 
 </div>
+
+`photoPoll` مع `pollType: 1` و`correctAnswer` كيولي كويز بالصور (اختيار واحد مفروض)؛ فقناة كيمشي `pollCreationMessageV5` بـ`pollContentType: IMAGE` و`contenttype="image"`، والصور كيتبعوه كـ`MEDIA_POLL` children.
 
 **التصويت على استطلاع**
 
@@ -4241,6 +4278,7 @@ await sock.fetchUserFeatures([jid]) // USync features protocol
 await sock.newsletterDomainPreviewability(['example.com'])
 await sock.newsletterStarIncrement(channelJid, serverId)
 await sock.newsletterLabelAiContent(channelJid, serverId)
+await sock.newsletterLabelPaidPartnership(channelJid, serverId) // paid-partnership label, owner/admin
 await sock.businessProfileShimlinks(bizJid)
 await sock.businessPriceTiers(bizJid)
 await sock.businessAddressAutocomplete('Casablanca')

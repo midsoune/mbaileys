@@ -87,3 +87,19 @@ test('newsletterSendQuiz helper + vote guard shapes', () => {
     assert.match(src, /poll\.pollType !== 'QUIZ'/)
     assert.match(src, /pollCreationMessageV4\?\.message/)
 })
+
+test('image quiz: photoPoll quiz fields, V5 wrapper for channels, helper routing', () => {
+    const utils = fs.readFileSync(path.join(__dirname, '..', 'lib/Utils/messages.js'), 'utf8')
+    const send = fs.readFileSync(path.join(__dirname, '..', 'lib/Socket/messages-send.js'), 'utf8')
+    // builder: quiz fields + IMAGE content type, channel wrapper V5, chat V3/V6
+    assert.match(utils, /pollContentType: Types_1\.WAProto\.Message\.PollContentType\.IMAGE/)
+    assert.match(utils, /isQuiz \? \{ pollType: 1, correctAnswer: \{ optionName: String\(correctAnswer\) \} \}/)
+    assert.match(utils, /isJidNewsletter\(jid\)\s*\n?\s*\? 'pollCreationMessageV5'/)
+    assert.match(utils, /associationType: Types_1\.WAProto\.MessageAssociation\.AssociationType\.MEDIA_POLL/)
+    // sendMessage photoPoll accepts quiz fields and validates the answer
+    assert.match(send, /unsupported photoPoll\.pollType/)
+    assert.match(send, /quiz correctAnswer must be one of photoPoll option names/)
+    // newsletterSendQuiz routes image values to photoPoll
+    assert.match(send, /hasImages/)
+    assert.match(send, /photoPoll: \{/)
+})
