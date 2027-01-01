@@ -1554,7 +1554,7 @@ const blockedMe = await sock.isBlocked(jid)
 const biz = await sock.getBusinessProfile(jid)
 // biz: wid, tag, address, description, website[], categories[], categoriesDetailed[{id,name}],
 // email, category, business_hours{timezone,business_config[]}, commerceExperience, cartEnabled,
-// botTypingIndicatorEnabled, memberSinceText, memberSinceTs, automatedType, callingAutomatedType,
+// botTypingIndicatorEnabled, businessCallingEnabled, memberSinceText, memberSinceTs, automatedType, callingAutomatedType,
 // bizIdentityInfo{display_name,is_signed,phone_number,revoked,serial,type,vlevel}, pills[]
 const catalog = await sock.getCatalog({ jid })
 const collections = await sock.getCollections(jid)
@@ -4088,3 +4088,5 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 </div>
 
 </div>
+
+- `newsletterFetchPinnedMessages(jid)`, `newsletterQuizVoters(jid, serverId)`, `fetchContactPrivacyFeatures(jid,{queryId})`; privacy categories channelcreation/groupcreation/channelview/dependentaccountmessages/linked_profiles/statusview.

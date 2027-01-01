@@ -206,7 +206,8 @@ export interface WASocket {
     newsletterFetchStatusUpdates(jid: string, options?: { after?: string | number; count?: number }): Promise<NewsletterChannelStatuses>
     relayMessage(jid: string, message: any, options?: Record<string, any>): Promise<string>
     /** Full call link (prefix + token); event = { startTime } in Unix seconds for a planned call */
-    createCallLink(type: 'audio' | 'video', event?: { startTime: number } | number, timeoutMs?: number): Promise<string>
+    createCallLink(type: 'audio' | 'video', event?: { startTime: number } | number, timeoutMs?: number, options?: { waitingRoom?: boolean }): Promise<string>
+    toggleCallLinkWaitingRoom(linkOrToken: string, enabled: boolean, media?: 'audio' | 'video'): Promise<any>
     rejectCall(callId: string, from: string): Promise<void>
     /** Signaling only: does not carry VoIP audio */
     acceptCall(callId: string, to: string, creator?: string | Record<string, any>, options?: Record<string, any>): Promise<any>
