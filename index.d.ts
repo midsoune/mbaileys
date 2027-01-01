@@ -20,10 +20,14 @@ export interface Logger {
 }
 
 export declare const assertNotStopped: any
+export declare const buildUnifiedResponse: any
+export declare const describeError: any
 export declare const destroyedEmitters: any
 export declare const inboundDecryptions: any
 export declare const MAX_KEPT_NOTIFICATION_BYTES: any
 export declare const PendingHistory: any
+export declare const messageIdentityWithoutAuthor: any
+export declare const parseAccountDisclosures: any
 export declare const stopWhenDestroyed: any
 export declare const WADeviceId: { readonly PRIMARY: 0; readonly COEXISTENCE: 99 }
 
@@ -459,6 +463,7 @@ export declare const WA_CERT_DETAILS: any
 export declare const WA_DEFAULT_EPHEMERAL: any
 export declare const WEB_EVENTS: any
 export declare const WEB_GLOBALS: any
+export declare const stringifyMessageIdentity: any
 export declare const whenEventSent: any
 export declare const XWAPaths: any
 export declare const XWAPathsMexUpdates: any

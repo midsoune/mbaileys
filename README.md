@@ -3788,13 +3788,24 @@ await sock.sendList(jid, [{ title: 'One' }], null, { title: 'Menu' })
 await sock.sendCode(jid, 'console.log(1)')
 await sock.sendEquation(jid, 'x^2 + y^2 = z^2')
 await sock.sendHtml(jid, '<b>Hello</b>')
-await sock.sendRichMessage(jid, submessages)
+// Table submessage (messageType 4); text = 2, code = 5
+await sock.sendRichMessage(jid, [
+    { messageType: 2, messageText: 'Results' },
+    { messageType: 4, tableMetadata: { title: 'Scores', rows: [
+        { items: ['Name', 'Score'], isHeading: true },
+        { items: ['Ahmed', '30'] }
+    ] } }
+])
+// Same table via sendMessage content:
+await sock.sendMessage(jid, { title: 'Scores', table: [['Name', 'Score'], ['Ahmed', '30']] })
 await sock.sendRichAIResponse(jid, { text: 'Hello' })
 await sock.sendRichMediaMessage(jid, { text: 'Hello' })
 await sock.sendMenuButtonCard(jid, { title: 'Menu' })
 ```
 
 </div>
+
+كل دوال rich (`sendRichMessage`/`sendTable`/`sendList`/`sendCode`/`sendMarkdown`/`sendRichAIResponse`/`sendHtml` و`sendMessage({ table })`) كتصيفط دابا `botForwardedMessage → richResponseMessage` مع `unifiedResponse` مبني تلقائياً من submessages و`messageContextInfo` (`deviceListMetadataVersion: 2`). الـwrapper ضروري للوصول: `richResponseMessage` بوحدو فالأعلى كيقبلو السرفر ولكن ما كيوصلش للمستقبلين (تجربة حية 2027-01-01: بلا receipts، وبالـwrapper وصلو delivery/read receipts). الشكل اللي كيبان فالهاتف (تجربة حية I مقابل J/K/L): `botMetadata.botResponseId` برا + علامات forwarded لداخل (`isForwarded`/`forwardingScore: 1`/`forwardOrigin: 4`) بلا `forwardedAiBotMessageInfo`/botJid؛ بلا العلامات كيبان unsupported. الـbotJid بوحدو هو انتحال Meta AI وكيبقى غير بـ`{ allowBotAttribution: true }` صريح. `options.useMarkdown: false` كيلغي بناء unifiedResponse (المستقبل يقدر ما يعرضش المحتوى)، و`options.unifiedResponse` كيخليك تعطي payload ديالك.
 
 **ردود Meta AI**
 

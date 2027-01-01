@@ -1,3 +1,10 @@
+## 7.8.1
+
+- Security: ws >= 8.23.4, passkeyRequired, thumbnail base64 truncation
+- Retry/message identity, WebSocket close reason, app-state events
+- Old PR gaps: archive/pin, SQLite multi-account, raw upload, Flow flatten
+- Rich table delivery shape fix
+
 ## 7.8.0
 
 - text_status, eventEdit, channel statuses and channel quiz
