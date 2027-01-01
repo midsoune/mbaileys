@@ -112,6 +112,7 @@ start()
 - **هوية أندرويد**: العادي (`Browsers.android(false)`) و Business أي SMBA (`Browsers.android(true)`)، وقنوات بـ MEX/Argo. الوسيط ديال `Browsers.android(...)` هو `isBusiness` (boolean)، ماشي نسخة أندرويد؛ `'14'`/`14` و`'13'`/`13` باقيين خدامين غير للتوافق مع إعدادات قديمة.
 - **أزرار تفاعلية**: نسخ، رابط، اتصال، رد سريع، قوائم — بصيغة bare-biz بلا شارة معلومات.
 - **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى وكتسترجع بعد إعادة الاتصال (خاص scope).
+- **هوية الرسالة الكاملة** (الأصلي #3684–#3686): حالة الـretry وplaceholder resend والـevent buffer مفاتيحها هي المحادثة + الرقم + `fromMe` + المشارك، ماشي الرقم بوحدو؛ نفس الرقم من مشارك آخر ولا فمحادثة أخرى رسالة أخرى بعدّادها وطلبها. `stringifyMessageIdentity(key)` مصدّرة لبناء نفس المفتاح.
 - **فك Argo/MEX**: ردود القنوات الثنائية فهوية أندرويد (بيانات، مشتركين، اشتراكات).
 - **إصلاحات أبستريم مهمة** مدمجة ومجرّبة: placeholder resend، إيصالات المرسل، تفاعلات الستوري والقنوات، تثبيت app-state، About بـ MEX، username من stanza.
 - **أنواع إضافية**: ألبوم، حدث Event، استطلاع بصور، ملصق صوتي، جدولة إرسال.
@@ -1461,6 +1462,13 @@ const pic = await sock.profilePictureUrl(jid, 'image')
 const picViaGroup = await sock.profilePictureUrl(jid, 'preview', { commonGid: groupJid })
 const verified = await sock.fetchVerifiedName(jid) // [{ id, verifiedName, verifiedLevel, serial, issuer }]
 await sock.reportSpam(jid) // flow: "overflow_menu_report" (default)
+const { reportId } = await sock.reportChat(jid, { messages: [message] }) // person or group, up to 210 messages; group subject fetched when omitted
+const disclosures = await sock.fetchAccountDisclosures() // [{ id, type?, stage?, version?, timestamp? }]
+const threadCap = await sock.fetchNewChatThreadCap() // new-chat quota fields, nulls removed
+await sock.reorderLabels([3, 1, 2]) // full display order, distinct label IDs (-1004 Meta AI list is dropped)
+const noteId = await sock.upsertChatNote(jid, { content: 'Prefers morning deliveries' }) // { content, id?, createdAt? }, max 5000 chars
+const users = await sock.resolveUsers([jid]) // Set with known PN+LID forms
+const own = sock.getOwnJids() // [own PN?, own LID?] normalized
 const [user] = await sock.fetchStatus(jid)
 console.log(user?.status) // { status, setAt, emoji?, duration? }
 ```
@@ -2501,6 +2509,10 @@ sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {})
 <div dir="ltr">
 
 ```js
+sock.ev.on('connection.update', ({ passkeyRequired }) => {
+    // true ملي WhatsApp كيطلب passkey باش يكمل الربط (passkey_prologue_request)
+    // mbaileys ما كيكملش passkey handshake بعد، غير كيعلمك مرة وحدة فكل اتصال
+})
 sock.ev.on('connection.update', ({ loginFailure }) => {
     // kind: "server-error" - "logged-out" - "temporarily-banned" - "locked" - "client-outdated" - "banned" - "bad-client" - "unknown"
     // loginFailure: { kind, reason, code, expiresAt, message, url, noticeTitle, noticeText }
@@ -2839,6 +2851,12 @@ sock.ev.on('labels.edit', (label) => {})
 
 ```js
 sock.ev.on('labels.association', (association) => {})
+sock.ev.on('labels.reorder', ({ sortedLabelIds }) => {})
+sock.ev.on('labels.sublist', (change) => {}) // { type: 'set'|'remove', predefinedId, chatId, subListId? }
+sock.ev.on('chat-notes.update', (note) => {}) // { id, deleted, chatJid?, type?, content?, createdAt?, modifiedAt? }
+sock.ev.on('stickers.favorite', ({ fileSha256, isFavorite, sticker }) => {})
+sock.ev.on('stickers.remove-recent', ({ fileSha256, lastStickerSentTs }) => {})
+sock.ev.on('call-log.sync', ({ record }) => {})
 ```
 
 </div>
@@ -3954,6 +3972,7 @@ There is no `release`/`changelog` npm script.
 هادو عقود API مقصودة ومختبرة في `test/`، ماشي أخطاء:
 
 - `DisconnectReason`: ‏`connectionClosed: 428` (انقطاع مؤقت، عاود بنفس الجلسة)، `connectionLost`/`timedOut: 408`، `unavailableService: 503`، `restartRequired: 515`، `loggedOut: 401` (مسح auth وعاود الربط).
+- سبب إغلاق WebSocket (الأصلي #3679): ملي كيتسد الاتصال، `lastDisconnect.error.data` كيحفظ `wsCloseCode` و`wsCloseReason` و`wsCloseKind` (`normal`/`going-away`/`service-restart`/`server-error`/`try-again-later`/`application`/`abnormal`) و`wsError` إلا سبق خطأ ws الإغلاق. كود الحالة كيتبع الإغلاق الحقيقي: `1012` كيولي `515 restartRequired`، و`1001`/`1011`/`1013`/`1014` كيوليو `503`، و`1000` كيبقى `428`، والقطع غير العادي `1006` كيولي `408` — إلا كان خطأ handshake محدد (بحال `403`) كيبقى هو كود الحالة مع حفظ `wsCloseCode: 1006`.
 - WebSocket: ‏`waWebSocketUrl` خاصو يكون `wss://`؛ `ws://` مرفوض إلا بـ `allowInsecureWebSocket: true` (خادم تجريبي محلي فقط). خيارات ws غير عبر `webSocketOptions` بقائمة مسموحة (`headers`, `agent`, `origin`, `perMessageDeflate`, `maxPayload`, `handshakeTimeout`, `protocol`)؛ أي مفتاح آخر كيرمي خطأ، و`rejectUnauthorized` ما كيتقبلش أبداً.
 - JID صارم: `isPnUser`/`isLidUser`/`isHostedPnUser`/`isHostedLidUser` كيقبلو غير مستخدم رقمي على الخادم الصحيح؛ الصيغ الفاسدة (`abc@s.whatsapp.net`) مرفوضة. `isValidJid`/`isUserJid` جداد، والمشاركون في المجموعات كيقبلو hosted/hosted.lid.
 - `Browsers.android(isBusiness)`: boolean، ماشي نسخة أندرويد.

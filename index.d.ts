@@ -174,6 +174,11 @@ export interface QuizContent extends PollContent {
     answer?: string | { optionName: string }
 }
 
+export interface AccountDisclosure { id: string; type?: string; stage?: number; version?: string; timestamp?: number }
+export interface ChatNoteInput { content: string; id?: string; createdAt?: number }
+export interface ReportChatOptions { messages: any[]; subject?: string }
+export interface ReportChatResult { reportId?: string }
+
 export interface WASocket {
     ev: {
         on(event: string, listener: (...args: any[]) => void): void
@@ -227,6 +232,13 @@ export interface WASocket {
     waveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | string[] | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
     waveAllVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
     leaveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    reorderLabels(orderedIds: readonly number[]): Promise<void>
+    upsertChatNote(jid: string, note: ChatNoteInput): Promise<string>
+    reportChat(jid: string, options: ReportChatOptions): Promise<ReportChatResult>
+    fetchAccountDisclosures(): Promise<AccountDisclosure[]>
+    fetchNewChatThreadCap(): Promise<Record<string, any>>
+    resolveUsers(jids: string[]): Promise<Set<string>>
+    getOwnJids(): string[]
     end(error?: Error): void
     logout(message?: string): Promise<void>
     [key: string]: any
