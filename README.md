@@ -3805,7 +3805,7 @@ await sock.sendMenuButtonCard(jid, { title: 'Menu' })
 
 </div>
 
-كل دوال rich (`sendRichMessage`/`sendTable`/`sendList`/`sendCode`/`sendMarkdown`/`sendRichAIResponse`/`sendHtml` و`sendMessage({ table })`) كتصيفط دابا `botForwardedMessage → richResponseMessage` مع `unifiedResponse` مبني تلقائياً من submessages و`messageContextInfo` (`deviceListMetadataVersion: 2`). الـwrapper ضروري للوصول: `richResponseMessage` بوحدو فالأعلى كيقبلو السرفر ولكن ما كيوصلش للمستقبلين (تجربة حية 2027-01-01: بلا receipts، وبالـwrapper وصلو delivery/read receipts). الشكل اللي كيبان فالهاتف (تجربة حية I مقابل J/K/L): `botMetadata.botResponseId` برا + علامات forwarded لداخل (`isForwarded`/`forwardingScore: 1`/`forwardOrigin: 4`) بلا `forwardedAiBotMessageInfo`/botJid؛ بلا العلامات كيبان unsupported. الـbotJid بوحدو هو انتحال Meta AI وكيبقى غير بـ`{ allowBotAttribution: true }` صريح. `options.useMarkdown: false` كيلغي بناء unifiedResponse (المستقبل يقدر ما يعرضش المحتوى)، و`options.unifiedResponse` كيخليك تعطي payload ديالك.
+كل دوال rich (`sendRichMessage`/`sendTable`/`sendList`/`sendCode`/`sendMarkdown`/`sendRichAIResponse`/`sendHtml` و`sendMessage({ table })`) كتصيفط `botForwardedMessage → richResponseMessage` مع `messageContextInfo` (`deviceListMetadataVersion: 2`). الـwrapper ضروري للوصول: `richResponseMessage` بوحدو فالأعلى كيقبلو السرفر ولكن ما كيوصلش للمستقبلين (تجربة حية 2027-01-01: بلا receipts، وبالـwrapper وصلو delivery/read receipts). الشكل اللي كيبان فالهاتف: `botMetadata.botResponseId` برا + علامات forwarded لداخل (`isForwarded`/`forwardingScore: 1`/`forwardOrigin: 4`) بلا `forwardedAiBotMessageInfo`/botJid؛ بلا العلامات كيبان unsupported. **الجدول خاصو variant P: submessages بوحدهم بلا `unifiedResponse`** — بيه كيبقى الجدول ورا تحذير «can't verify the security of this media / Download»، وبلا بيه كيبان مباشرة (تجربة حية P مقابل I/N/O/Q/R/S). داكشي علاش أي رسالة فيها table submessage كيتحيد منها unifiedResponse تلقائياً، حتى إلا عطيتيه بـ`options.unifiedResponse`. النص والكود وHTML كيبقى عندهم `unifiedResponse` مبني تلقائياً من submessages، و`options.useMarkdown: false` كيلغي بناءه ليهم، و`options.unifiedResponse` كيخليك تعطي payload ديالك. الـbotJid بوحدو هو انتحال Meta AI وكيبقى غير بـ`{ allowBotAttribution: true }` صريح.
 
 **ردود Meta AI**
 
@@ -4213,3 +4213,31 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 </div>
 
 - `newsletterFetchPinnedMessages(jid)`, `newsletterQuizVoters(jid, serverId)`, `fetchContactPrivacyFeatures(jid,{queryId})`; privacy categories channelcreation/groupcreation/channelview/dependentaccountmessages/linked_profiles/statusview.
+
+### MEX features: events, communities, channels, business, discovery
+
+```js
+await sock.sharableEventCreate({ name: 'Meetup', start_ts_sec: '1893456000' })
+await sock.sharableEventList()
+await sock.sharableEventRsvp(eventId, 'GOING') // GOING | MAYBE | NOT_GOING
+await sock.sharableEventInviteLink(eventId)
+await sock.communityFetchSubgroups(communityJid)
+await sock.communityFetchSubgroupSuggestions(communityJid)
+await sock.communityTransferOwnership(communityJid, newOwnerJid)
+await sock.fetchUserFeatures([jid]) // USync features protocol
+await sock.newsletterDomainPreviewability(['example.com'])
+await sock.newsletterStarIncrement(channelJid, serverId)
+await sock.newsletterLabelAiContent(channelJid, serverId)
+await sock.businessProfileShimlinks(bizJid)
+await sock.businessPriceTiers(bizJid)
+await sock.businessAddressAutocomplete('Casablanca')
+await sock.businessCreateOrder({ /* raw checkout input */ })
+await sock.contactDiscovery(['212600000000', 'username'])
+await sock.fetchContactPrivacyFeatures(jid) // features: LAST ONLINE PROFILE ABOUT READRECEIPTS GROUPADD CALLADD STICKERS MESSAGES DEFENSE
+```
+
+All sharable-event helpers exist: create/get/update/delete/list, RSVP,
+add/remove invitations, join/leave, invite-link get/rotate/invalidate/preview,
+reconcile, place search and preset covers. Raw variables can be sent with
+via `sock.mexFeaturesQuery(name, variables)`; IDs are in
+`sock.MEX_FEATURE_IDS`.

@@ -1,10 +1,11 @@
 'use strict'
-// Regression: rich table unsupported on phone (live-tested 2027-01-01, MOD).
-// Only shape I rendered: botForwardedMessage + outer
+// Regression: rich table on phone (live-tested 2027-01-01, MOD).
+// Shape I rendered but sat behind "can't verify security / Download";
+// variant P rendered directly: botForwardedMessage + outer
 // messageContextInfo.botMetadata.botResponseId + inner forwarded marks
-// (isForwarded/forwardingScore/forwardOrigin=4) with NO
-// forwardedAiBotMessageInfo/botJid. J/K/L (wrapper+unified, no marks)
-// showed "unsupported"; H (botMetadata, no marks) too.
+// (isForwarded/forwardingScore/forwardOrigin=4), NO
+// forwardedAiBotMessageInfo/botJid, and NO unifiedResponse -- table
+// submessages only. Text/code/markdown keep unifiedResponse.
 const { test } = require('node:test')
 const assert = require('node:assert')
 const { proto } = require('../WAProto')
@@ -30,8 +31,13 @@ const assertDeliverable = (message, typename) => {
     assert.equal(rich.contextInfo?.forwardOrigin, 4, 'shape I forwardOrigin')
     assert.equal(rich.contextInfo?.forwardedAiBotMessageInfo, undefined, 'no Meta AI attribution by default')
     const unified = unifiedOf(message)
-    assert.ok(unified?.response_id, 'unifiedResponse with response_id')
-    assert.equal(unified.sections[0].view_model.primitive.__typename, typename)
+    if (typename === null) {
+        assert.equal(rich.unifiedResponse, undefined, 'variant P: no unifiedResponse on a table')
+        assert.ok(rich.submessages.some(sm => sm.tableMetadata), 'variant P: table submessage present')
+    } else {
+        assert.ok(unified?.response_id, 'unifiedResponse with response_id')
+        assert.equal(unified.sections[0].view_model.primitive.__typename, typename)
+    }
     // proto round-trip keeps the wrapper
     const decoded = proto.Message.decode(proto.Message.encode(proto.Message.create(message)).finish())
     assert.ok(decoded.botForwardedMessage?.message?.richResponseMessage, 'wrapper survives proto encode')
@@ -41,37 +47,45 @@ const assertDeliverable = (message, typename) => {
     assert.equal(dctx.isForwarded, true); assert.equal(dctx.forwardingScore, 1)
     assert.equal(Number(dctx.forwardOrigin), 4)
     assert.equal(dctx.forwardedAiBotMessageInfo, undefined)
+    if (typename === null) {
+        assert.equal(decoded.botForwardedMessage.message.richResponseMessage.unifiedResponse, null,
+            'variant P: unifiedResponse absent on the wire')
+    }
     return unified
 }
 
-test('sendRichMessage table defaults to wrapped + unified table section', () => {
-    const unified = assertDeliverable(
-        composer.generateRichMessageContent(tableSub).message, 'GenATableUXPrimitive')
-    const primitive = unified.sections[0].view_model.primitive
-    assert.equal(primitive.title, 'T')
-    assert.deepEqual(primitive.rows[0], {
-        is_header: true, cells: ['A', 'B'],
-        markdown_cells: [{ text: 'A' }, { text: 'B' }]
-    })
-    assert.equal(primitive.rows[1].is_header, false)
+test('sendRichMessage table is variant P: wrapped, submessages only, no unified', () => {
+    const message = composer.generateRichMessageContent(tableSub).message
+    assertDeliverable(message, null)
+    const table = richOf(message).submessages[0].tableMetadata
+    assert.equal(table.title, 'T')
+    assert.deepEqual(table.rows.map(r => [r.items, r.isHeading]),
+        [[['A', 'B'], true], [['1', '2'], false]])
+    // even a caller-supplied unifiedResponse is dropped for a table
+    assertDeliverable(composer.generateRichMessageContent(tableSub, null,
+        { unifiedResponse: { data: Buffer.from('{}') } }).message, null)
 })
 
-test('sendTable/sendList/sendCode/sendMarkdown/sendRichAIResponse are wrapped + unified', () => {
-    assertDeliverable(composer.generateTableContent('T', ['A', 'B'], [['1', '2']]).message, 'GenATableUXPrimitive')
-    assertDeliverable(composer.generateListContent('T', ['x', 'y']).message, 'GenATableUXPrimitive')
+test('table paths are variant P; code/markdown keep unified', () => {
+    assertDeliverable(composer.generateTableContent('T', ['A', 'B'], [['1', '2']]).message, null)
+    assertDeliverable(composer.generateListContent('T', ['x', 'y']).message, null)
+    assertDeliverable(composer.generateRichAIResponseContent(
+        { table: { title: 'T', headers: ['A'], rows: [['1']] } }).message, null)
     assertDeliverable(composer.generateCodeBlockContent('const x = 1').message, 'GenAICodeUXPrimitive')
     assertDeliverable(composer.generateMarkdownContent('**hi**').message, 'GenAIMarkdownTextUXPrimitive')
-    assertDeliverable(composer.generateRichAIResponseContent(
-        { table: { title: 'T', headers: ['A'], rows: [['1']] } }).message, 'GenATableUXPrimitive')
 })
 
-test('prepareRichResponseMessage table (sendMessage { table }) is wrapped + unified', () => {
+test('prepareRichResponseMessage table (sendMessage { table }) is variant P', () => {
     assertDeliverable(
-        prepareRichResponseMessage({ table: [['A', 'B'], ['1', '2']], title: 'T' }),
-        'GenATableUXPrimitive')
+        prepareRichResponseMessage({ table: [['A', 'B'], ['1', '2']], title: 'T' }), null)
     assertDeliverable(
-        prepareRichResponseMessage({ richResponse: [{ table: [{ items: ['A'], isHeading: true }] }] }),
-        'GenATableUXPrimitive')
+        prepareRichResponseMessage({ richResponse: [{ table: [{ items: ['A'], isHeading: true }] }] }), null)
+    // plain-array rows (AIRich addTable) normalize with explicit isHeading
+    const prepared = prepareRichResponseMessage({ richResponse: [{ table: [['A'], ['1']] }] })
+    assertDeliverable(prepared, null)
+    assert.deepEqual(richOf(prepared).submessages[0].tableMetadata.rows.map(r => r.isHeading), [true, false])
+    // non-table rich content keeps unified
+    assert.ok(unifiedOf(prepareRichResponseMessage({ contentText: 'hi' }))?.response_id)
 })
 
 test('rich HTML paths use shape I, botJid only on opt-in', () => {
@@ -101,4 +115,10 @@ test('allowBotAttribution opt-in still adds forwarded bot marks', () => {
     const prepared = prepareRichResponseMessage({ table: [['A'], ['1']], allowBotAttribution: true })
     assert.ok(richOf(prepared))
     assert.ok(prepared.messageContextInfo.botMetadata.botResponseId)
+})
+
+test('AIRich addTable builds variant P without unified', () => {
+    const { AIRich } = require('../lib/Builders/AIRich')
+    const message = new AIRich({ relayMessage() {} }).addTable([['A', 'B'], ['1', '2']]).build()
+    assertDeliverable(message, null)
 })
