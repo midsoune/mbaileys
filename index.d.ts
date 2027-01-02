@@ -20,10 +20,14 @@ export interface Logger {
 }
 
 export declare const assertNotStopped: any
+export declare const buildUnifiedResponse: any
+export declare const describeError: any
 export declare const destroyedEmitters: any
 export declare const inboundDecryptions: any
 export declare const MAX_KEPT_NOTIFICATION_BYTES: any
 export declare const PendingHistory: any
+export declare const messageIdentityWithoutAuthor: any
+export declare const parseAccountDisclosures: any
 export declare const stopWhenDestroyed: any
 export declare const WADeviceId: { readonly PRIMARY: 0; readonly COEXISTENCE: 99 }
 
@@ -165,14 +169,42 @@ export interface PollContent {
     contextInfo?: Record<string, any>
 }
 
-export interface QuizContent extends PollContent {
+export interface QuizContent extends Omit<PollContent, 'values' | 'options'> {
+    /** Option names, or { name|optionName, image } for an image quiz (one image per option) */
+    values?: Array<string | { name?: string; optionName?: string; image: any }>
+    /** Alias of values */
+    options?: Array<string | { name?: string; optionName?: string; image?: any }>
     /** 1 (or 'QUIZ'); set automatically by newsletterSendQuiz */
     pollType?: 1 | 'QUIZ'
-    /** Must be one of values */
+    /** Must be one of the option names */
     correctAnswer?: string | { optionName: string }
     /** Alias of correctAnswer */
     answer?: string | { optionName: string }
 }
+
+export interface PhotoPollContent {
+    name: string
+    /** One image per option; names unique */
+    values: Array<{ name?: string; optionName?: string; image: any }>
+    /** Alias of values */
+    options?: Array<{ name?: string; optionName?: string; image: any }>
+    selectableCount?: number
+    /** 1 (or 'QUIZ') makes it an image quiz; forces one choice */
+    pollType?: 1 | 'QUIZ'
+    /** Required for a quiz; must be one of the option names */
+    correctAnswer?: string | { optionName: string }
+    answer?: string | { optionName: string }
+    hideParticipantName?: boolean
+    allowAdd?: boolean
+    endTime?: number
+    messageSecret?: Buffer | Uint8Array
+    contextInfo?: Record<string, any>
+}
+
+export interface AccountDisclosure { id: string; type?: string; stage?: number; version?: string; timestamp?: number }
+export interface ChatNoteInput { content: string; id?: string; createdAt?: number }
+export interface ReportChatOptions { messages: any[]; subject?: string }
+export interface ReportChatResult { reportId?: string }
 
 export interface WASocket {
     ev: {
@@ -204,6 +236,13 @@ export interface WASocket {
     sendQuizVote(quizMsg: any, answer: string, sendOptions?: Record<string, any>): Promise<any>
     newsletterFetchStatuses(jid: string, options?: { count?: number; viewRole?: string }): Promise<NewsletterChannelStatuses>
     newsletterFetchStatusUpdates(jid: string, options?: { after?: string | number; count?: number }): Promise<NewsletterChannelStatuses>
+    /** Label a channel post as AI-generated content (owner/admin). serverId = key.server_id of the post. */
+    newsletterLabelAiContent(jid: string, serverId: string | number, messageType?: string): Promise<any>
+    /** Label a channel post as paid partnership (owner/admin). serverId = key.server_id of the post. */
+    newsletterLabelPaidPartnership(jid: string, serverId: string | number, messageType?: string): Promise<any>
+    newsletterStarIncrement(jid: string, serverId: string | number, extra?: Record<string, any>): Promise<any>
+    newsletterStarDecrement(jid: string, serverId: string | number, extra?: Record<string, any>): Promise<any>
+    newsletterDomainPreviewability(domains: string | string[]): Promise<any>
     relayMessage(jid: string, message: any, options?: Record<string, any>): Promise<string>
     /** Full call link (prefix + token); event = { startTime } in Unix seconds for a planned call */
     createCallLink(type: 'audio' | 'video', event?: { startTime: number } | number, timeoutMs?: number, options?: { waitingRoom?: boolean }): Promise<string>
@@ -227,6 +266,13 @@ export interface WASocket {
     waveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | string[] | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
     waveAllVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
     leaveVoiceChat(callId: string | VoiceChatOptions, creator?: string, groupJid?: string | VoiceChatOptions, options?: VoiceChatOptions): Promise<VoiceChatResult>
+    reorderLabels(orderedIds: readonly number[]): Promise<void>
+    upsertChatNote(jid: string, note: ChatNoteInput): Promise<string>
+    reportChat(jid: string, options: ReportChatOptions): Promise<ReportChatResult>
+    fetchAccountDisclosures(): Promise<AccountDisclosure[]>
+    fetchNewChatThreadCap(): Promise<Record<string, any>>
+    resolveUsers(jids: string[]): Promise<Set<string>>
+    getOwnJids(): string[]
     end(error?: Error): void
     logout(message?: string): Promise<void>
     [key: string]: any
@@ -267,9 +313,10 @@ export declare const DisconnectReason: {
 export interface AuthEncryptionOptions { /** 32-byte AES-256 key (Buffer/hex/base64); or set MBAILEYS_AUTH_ENCRYPTION_KEY. false disables. */ encryptionKey?: Buffer | Uint8Array | string | boolean }
 export declare function useMultiFileAuthState(folder: string, options?: AuthEncryptionOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
 export declare function useSingleFileAuthState(filename: string, logger?: Logger | AuthEncryptionOptions, options?: AuthEncryptionOptions): { state: AuthState; saveState: () => void; saveCreds: () => void }
-export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string }): { state: AuthState; saveCreds: () => void; close?: () => void }
+export declare function useSqliteAuthState(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; namespace?: string; busyWaitMs?: number }): { state: AuthState; saveCreds: () => void | Promise<void>; saveState: () => void | Promise<void>; deleteState: () => void | Promise<void>; close?: () => void | Promise<void> }
+export declare function openSqliteAuthStore(dbPath: string, options?: AuthEncryptionOptions & { driver?: string; busyWaitMs?: number }): { account: (id: string) => { state: AuthState; saveCreds: () => void | Promise<void>; saveState: () => void | Promise<void>; deleteState: () => void | Promise<void>; close: () => void | Promise<void> }; listAccounts: () => string[] | Promise<string[]>; deleteAccount: (id: string) => void | Promise<void>; close: () => void | Promise<void> }
 export declare function useMongoFileAuthState(collection: any, options?: string | (AuthEncryptionOptions & { namespace?: string })): Promise<{ state: AuthState; saveCreds: () => Promise<void> }>
-export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any }
+export interface PostgresAuthStoreOptions extends AuthEncryptionOptions { /** pg Pool; stays caller-owned, close() does not end it, and the optional pg package is then not needed */ pool?: any; connectionString?: string; /** default 'auth_state', may be schema-qualified */ tableName?: string; namespace?: string; /** extra pg Pool config (connectionString path only) */ poolOptions?: Record<string, any>; /** pg Pool constructor override */ Pool?: any; /** per-query/connect timeout ms, default 60000, 0 disables */ queryTimeoutMs?: number }
 export declare function openPostgresAuthStore(input: string | PostgresAuthStoreOptions | any, options?: PostgresAuthStoreOptions): Promise<{ state: AuthState; saveCreds: () => Promise<void>; saveState: () => Promise<void>; close: () => Promise<void> }>
 
 export interface DecodedJid { server: string; user: string; agent?: number; domainType: number; device?: number }
@@ -429,6 +476,7 @@ export declare const USyncLIDProtocol: any
 export declare const USyncQuery: any
 export declare const USyncStatusProtocol: any
 export declare const USyncTextStatusProtocol: any
+export declare const USyncFeaturesProtocol: any
 export declare const USyncUser: any
 export declare const USyncUsernameProtocol: any
 export declare const UsernameError: any
@@ -446,6 +494,9 @@ export declare const WA_CERT_DETAILS: any
 export declare const WA_DEFAULT_EPHEMERAL: any
 export declare const WEB_EVENTS: any
 export declare const WEB_GLOBALS: any
+export declare const stringifyMessageIdentity: any
+export declare const isSameMessageIdentity: any
+export declare const messageIdentityById: any
 export declare const whenEventSent: any
 export declare const XWAPaths: any
 export declare const XWAPathsMexUpdates: any
@@ -464,6 +515,7 @@ export declare const applyPrivacyExceptionChanges: any
 export declare const asciiDecode: any
 export declare const asciiEncode: any
 export declare const assertChatThemeEligible: any
+export declare const assertCompleteBundle: any
 export declare const assertMeId: any
 export declare const assertMediaContent: any
 export declare const assertNodeErrorFree: any
@@ -690,7 +742,61 @@ export declare const getFirstSync: any
 export declare const getHistoryMsg: any
 export declare const getHttpStream: any
 export declare const getInteractiveOptions: any
-export declare const getInteractiveResponse: any
+export interface FlowResponseField {
+    /** ID of the screen holding this field. */
+    screenId: string
+    /** Component type reported by WhatsApp. */
+    type: string
+    /** Field name. */
+    name: string
+    /** Field label as text or localized object. */
+    label: string | Record<string, unknown>
+    /** Value submitted by the user, if any. */
+    value?: unknown
+    /** Whether the client marked this field as sensitive (`sensitive` or `isSensitive`). */
+    isSensitive: boolean
+}
+
+export interface FlowResponse {
+    /** Flow ID (`wa_flow_response_params.flow_id`). */
+    flowId: string
+    /** Flow name (`wa_flow_response_params.flow_name`). */
+    flowName: string
+    /** Flow response bubble title (`wa_flow_response_params.title`). */
+    title: string
+    /** Every answered component across screens, in order. */
+    fields: FlowResponseField[]
+    /** Flattened answers keyed by field `name` (duplicate names keep the last value). */
+    answers: Record<string, unknown>
+}
+
+/** Media upload accepted inside a raw proto message: Buffer, { url }, { path } or { stream }. */
+export type RawMediaUpload = Buffer | Uint8Array | { url: string | URL } | { path: string } | { stream: any }
+
+/**
+ * Raw protobuf content for sendMessage (original #3579): any proto.IMessage,
+ * with `upload: RawMediaUpload` allowed on image/video/ptv/audio/document/
+ * sticker messages at any depth and `jpegThumbnail: { upload }` for a
+ * thumbnail made from an image. The older { raw: true, ...proto } form works too.
+ */
+export type RawMessageContent = { raw: Record<string, any> } | ({ raw: true } & Record<string, any>)
+
+export declare function getInteractiveResponse(message: any): {
+    type: string
+    id?: string
+    text?: string
+    name?: string
+    version?: number
+    paramsJson?: string
+    params?: any
+    /** The answers, if this is the reply to a form. */
+    answers?: Record<string, any>
+    /** Flattened Flow response, if this is a `galaxy_message` reply with `wa_flow_response_params`. */
+    flowResponse?: FlowResponse
+    quotedId?: string
+    quotedParticipant?: string
+    [key: string]: any
+} | undefined
 export declare const getIosBrowserInfo: any
 export declare const getJidVariants: any
 export declare const getKeyAuthor: any
@@ -998,3 +1104,6 @@ export declare const wrapToBotForwardedMessage: any
 export declare const writeRandomPadMax16: any
 export declare const xmppPreKey: any
 export declare const xmppSignedPreKey: any
+export declare const diagnoseProtocol: any
+export declare const makeSendQueue: any
+export declare const anonymizeReplayFixture: any

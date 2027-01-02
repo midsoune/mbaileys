@@ -138,9 +138,14 @@ test('#3493: offline processor clear forgets all but the kept nodes and counts t
     await turn()
     const removed = processor.clear(n => n.attrs.id === 'keep')
     assert.equal(removed, 1)
-    release()
+    // #3618: the queue ends with its connection, so what was kept goes on
+    // without the handler still running for the ended one (that message is
+    // left to the server to send again)
     await drained(processor, () => empties === 1)
-    assert.deepEqual(seen, ['first', 'keep'])
+    assert.deepEqual(seen, ['keep'])
+    release()
+    await turn()
+    assert.deepEqual(seen, ['keep', 'first'])
 })
 
 test('#3493: offline processor waits while the socket is closed and start() resumes it', async () => {

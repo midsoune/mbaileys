@@ -112,6 +112,7 @@ start()
 - **هوية أندرويد**: العادي (`Browsers.android(false)`) و Business أي SMBA (`Browsers.android(true)`)، وقنوات بـ MEX/Argo. الوسيط ديال `Browsers.android(...)` هو `isBusiness` (boolean)، ماشي نسخة أندرويد؛ `'14'`/`14` و`'13'`/`13` باقيين خدامين غير للتوافق مع إعدادات قديمة.
 - **أزرار تفاعلية**: نسخ، رابط، اتصال، رد سريع، قوائم — بصيغة bare-biz بلا شارة معلومات.
 - **كاش إعادة الإرسال**: رسائل المجموعات كتبقى لطلبات أجهزة أخرى وكتسترجع بعد إعادة الاتصال (خاص scope).
+- **هوية الرسالة الكاملة** (الأصلي #3684–#3686، #3688، #3691): حالة الـretry وplaceholder resend والـevent buffer مفاتيحها هي المحادثة + الرقم + `fromMe` + المشارك، ماشي الرقم بوحدو؛ نفس الرقم من مشارك آخر ولا فمحادثة أخرى رسالة أخرى بعدّادها وطلبها. النسخة المقروءة من عنوان المرسل الآخر (LID مقابل PN) كتلغي طلب الهاتف المعلّق، وجواب الهاتف كيتطابق مع الطلب بالعنوان البديل ولا برقم الطلب (`stanzaId`) حتى إلا تسجل الطلب بـLID والجواب جا بـPN. `stringifyMessageIdentity(key)` و`isSameMessageIdentity(a, b)` مصدّرين.
 - **فك Argo/MEX**: ردود القنوات الثنائية فهوية أندرويد (بيانات، مشتركين، اشتراكات).
 - **إصلاحات أبستريم مهمة** مدمجة ومجرّبة: placeholder resend، إيصالات المرسل، تفاعلات الستوري والقنوات، تثبيت app-state، About بـ MEX، username من stanza.
 - **أنواع إضافية**: ألبوم، حدث Event، استطلاع بصور، ملصق صوتي، جدولة إرسال.
@@ -151,6 +152,19 @@ const sock = makeWASocket({ auth: state })
 
 </div>
 
+إلا برنامج آخر حابس الملف بـlock، العمليات (`keys.get` / `keys.set` / `saveCreds`) ما كيبلوكيوش الـevent loop: كيستناو غير ‏10ms فالـdriver، ومن بعد كيعاودو المحاولة async حتى لـ`busyWaitMs` (افتراضياً 5000؛ `0` كيطفي الانتظار وكيطيح الخطأ مباشرة). العملية المحبوسة كترجع Promise (دير ليها `await`)، والعمليات لي جاو من بعدها على نفس الملف كيستناوها بالترتيب باش ما يتسبقوش. `saveCreds` كيعاود حتى 4 مرات (كل مرة بـ`busyWaitMs`)، وهو أصلاً statement وحدة (upsert ديال سطر `creds`، بحال PostgreSQL). فتح المخزن (`useSqliteAuthState` / `store.account(id)`) باقي synchronous ويقدر يستنى فالفتح. إلا عطيتي connection ديالك بدل path، الـ`busy_timeout` ديالها كيبقى كما هو (ما كنبدلوهش ليك)، والانتظار الـasync كيبدا غير من بعد ما يسالي هو.
+
+**مثال خيار الانتظار:**
+
+<div dir="ltr">
+
+```js
+const { state, saveCreds } = useSqliteAuthState('auth.db', { busyWaitMs: 5000 }) // default; 0 = fail fast
+await saveCreds() // a Promise only while another process holds the lock
+```
+
+</div>
+
 **الجلسة فـ PostgreSQL (بديل المجلد/SQLite)**
 
 `openPostgresAuthStore` كيرجع نفس الشكل ديال SQLite (`state` / `saveCreds` / `saveState` / `close`) ولكن async بحال Mongo. كيخلق جدول `auth_state` إلا ما كانش (`key TEXT PRIMARY KEY, value TEXT`) وكيخزن فيه `creds` والمفاتيح بنفس صيغة SQLite. عندك جوج طرق:
@@ -163,6 +177,8 @@ const sock = makeWASocket({ auth: state })
 <div dir="ltr">
 
 ```js
+`openSqliteAuthStore(path)` كيخلي بزاف ديال الحسابات فملف SQLite واحد، كل حساب معزول بـnamespace: `store.account(id)` كيرجع `{ state, saveCreds, close }` ديال داك الحساب، و`store.listAccounts()` / `store.deleteAccount(id)` / `store.close()`. و`openPostgresAuthStore` عندو `queryTimeoutMs` (افتراضي 60000، `0` كيطفيه) باش اتصال ميت ما يعلّقش المخزن.
+
 const { openPostgresAuthStore } = require('mbaileys')
 
 // your own pool (pg not needed by mbaileys itself):
@@ -866,6 +882,41 @@ console.log(quizMsg.key.server_id)
 await sock.sendMessage(channelJid, {
     poll: { name: 'Capital of Morocco?', values: ['Rabat', 'Casablanca'], pollType: 1, correctAnswer: 'Rabat' }
 })
+// كويز بالصور: صورة لكل خيار (Buffer ولا { url } ولا { stream })
+await sock.newsletterSendQuiz(channelJid, {
+    name: 'Which city is the capital?',
+    values: [
+        { name: 'Rabat', image: fs.readFileSync('rabat.jpg') },
+        { name: 'Casablanca', image: { url: 'https://example.com/casa.jpg' } }
+    ],
+    correctAnswer: 'Rabat'
+})
+// نفس الشي بلا helper:
+await sock.sendMessage(channelJid, {
+    photoPoll: {
+        name: 'Which city is the capital?',
+        values: [
+            { name: 'Rabat', image: fs.readFileSync('rabat.jpg') },
+            { name: 'Casablanca', image: fs.readFileSync('casa.jpg') }
+        ],
+        pollType: 1,
+        correctAnswer: 'Rabat'
+    }
+})
+```
+
+</div>
+
+**سؤال فقناة (Newsletter question)**
+
+سؤال مفتوح كيجاوبو عليه المتابعين: الرسالة كتمشي مع `<meta questiontype="question"/>` (بلا underscore، بحال `polltype`)، ورد المشرف مع `questiontype="reply"`. فالاستقبال كيبان فـ`newsletterMeta.questionType` (`question` ولا `reply`)، مع `pollType`/`contentType`/`messageAssociationType`/`isWamoSub` إلا جاو فـmeta.
+
+<div dir="ltr">
+
+```js
+const qMsg = await sock.sendMessage(channelJid, { question: { text: 'What do you think?' } })
+// media question: { question: { message: { videoMessage: { /* gif */ } } } }
+console.log(qMsg.key.server_id)
 ```
 
 </div>
@@ -889,6 +940,8 @@ await sock.sendMessage(jid, {
 ```
 
 </div>
+
+`photoPoll` مع `pollType: 1` و`correctAnswer` كيولي كويز بالصور (اختيار واحد مفروض)؛ فقناة كيمشي `pollCreationMessageV5` بـ`pollContentType: IMAGE` و`contenttype="image"`، والصور كيتبعوه كـ`MEDIA_POLL` children.
 
 **التصويت على استطلاع**
 
@@ -1289,6 +1342,31 @@ await sock.sendMessage(jid, {
 
 </div>
 
+**زر رابط كيتحل داخل واتساب webview**
+
+<div dir="ltr">
+
+```js
+// webview: true (original #3470) is an alias of useWebview; it sets
+// webview_interaction so the page opens inside WhatsApp instead of the
+// browser. WhatsApp Web always opens the browser either way.
+await sock.sendMessage(jid, {
+    interactive: {
+        body: 'Your table for two is ready to book',
+        nativeFlow: {
+            buttons: [{ type: 'cta_url', text: 'Book a table', url: 'https://example.com/book', webview: true }]
+        }
+    }
+})
+// shorthand form, same flag:
+await sock.sendMessage(jid, {
+    text: 'Choose:',
+    nativeFlow: [{ text: 'Website', url: 'https://example.com', webview: true }]
+})
+```
+
+</div>
+
 **قائمة خيارات**
 
 <div dir="ltr">
@@ -1381,6 +1459,26 @@ const answers = getInteractiveResponse(msg)?.answers
 
 </div>
 
+**أجوبة WhatsApp Flow مسطحة flowResponse**
+
+<div dir="ltr">
+
+```js
+// A galaxy_message (WhatsApp Flow) reply also gets a flattened flowResponse
+// (original #3638): every answered component across screens (v2 `screens`
+// and v1 `response`), plus answers keyed by field name. All the older
+// fields (params, paramsJson, id, text) stay as they were.
+const res = getInteractiveResponse(msg)
+res.flowResponse
+// {
+//   flowId: '123', flowName: 'booking', title: 'Booking',
+//   fields: [{ screenId, type, name, label, value, isSensitive }],
+//   answers: { name: 'Mid', choice: 'a' } // duplicate names keep the last value
+// }
+```
+
+</div>
+
 **التفاعل بستيكر stickerReaction**
 
 <div dir="ltr">
@@ -1417,6 +1515,50 @@ await sock.sendMessage(jid, {
     }
 })
 const code = makePixCode({ name: 'Shop', key: 'a@b.com', total: 4990 })
+```
+
+</div>
+
+### رسالة proto خام raw
+
+**إرسال protobuf ديالك مع upload داخل proto**
+
+<div dir="ltr">
+
+```js
+// { raw: { ...proto } } (original #3579) sends any proto.IMessage through
+// sendMessage; the older { raw: true, ...proto } form keeps working.
+// An `upload` on an image/video/ptv/audio/document/sticker message at any
+// depth is uploaded for you and fills url, directPath, mediaKey, hashes,
+// size, thumbnail and length; media without `upload` is sent as it is.
+// upload values: Buffer, { url: 'https://...' }, { path: './photo.jpg' }
+// (local files need { path }, a local { url } needs allowLocalFiles) or
+// { stream }. Your object is not changed.
+await sock.sendMessage(jid, {
+    raw: {
+        interactiveMessage: {
+            header: { imageMessage: { upload: { path: './photo.jpg' } } },
+            body: { text: 'Hi' },
+            nativeFlowMessage: {
+                buttons: [{ name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Site', url: 'https://example.com', webview_interaction: true }) }],
+                messageVersion: 1
+            }
+        }
+    }
+}, { quoted })
+
+// jpegThumbnail: { upload } makes the thumbnail from an image; a document
+// also gets its larger preview (except in channels). If the image cannot be
+// read, the message is sent without a thumbnail and a warning is logged.
+// View-once media is uploaded without a thumbnail, and media inside a
+// view-once wrapper is always view-once. A header (or carousel card) with
+// media gets hasMediaAttachment when you leave it out; two kinds of media
+// in one header throw a 400 error, as does `upload` on a non-media message.
+// Helper fields (text, buttons, ...) do not mix with raw: quotes, timers,
+// scheduling and the other sendMessage options work as for other content.
+await sock.sendMessage(jid, {
+    raw: { documentMessage: { upload: { path: './a.pdf' }, fileName: 'a.pdf', mimetype: 'application/pdf' } }
+})
 ```
 
 </div>
@@ -1461,6 +1603,13 @@ const pic = await sock.profilePictureUrl(jid, 'image')
 const picViaGroup = await sock.profilePictureUrl(jid, 'preview', { commonGid: groupJid })
 const verified = await sock.fetchVerifiedName(jid) // [{ id, verifiedName, verifiedLevel, serial, issuer }]
 await sock.reportSpam(jid) // flow: "overflow_menu_report" (default)
+const { reportId } = await sock.reportChat(jid, { messages: [message] }) // person or group, up to 210 messages; group subject fetched when omitted
+const disclosures = await sock.fetchAccountDisclosures() // [{ id, type?, stage?, version?, timestamp? }]
+const threadCap = await sock.fetchNewChatThreadCap() // new-chat quota fields, nulls removed
+await sock.reorderLabels([3, 1, 2]) // full display order, distinct label IDs (-1004 Meta AI list is dropped)
+const noteId = await sock.upsertChatNote(jid, { content: 'Prefers morning deliveries' }) // { content, id?, createdAt? }, max 5000 chars
+const users = await sock.resolveUsers([jid]) // Set with known PN+LID forms
+const own = sock.getOwnJids() // [own PN?, own LID?] normalized
 const [user] = await sock.fetchStatus(jid)
 console.log(user?.status) // { status, setAt, emoji?, duration? }
 ```
@@ -2501,6 +2650,10 @@ sock.ev.on('connection.update', ({ connection, qr, lastDisconnect }) => {})
 <div dir="ltr">
 
 ```js
+sock.ev.on('connection.update', ({ passkeyRequired }) => {
+    // true ملي WhatsApp كيطلب passkey باش يكمل الربط (passkey_prologue_request)
+    // mbaileys ما كيكملش passkey handshake بعد، غير كيعلمك مرة وحدة فكل اتصال
+})
 sock.ev.on('connection.update', ({ loginFailure }) => {
     // kind: "server-error" - "logged-out" - "temporarily-banned" - "locked" - "client-outdated" - "banned" - "bad-client" - "unknown"
     // loginFailure: { kind, reason, code, expiresAt, message, url, noticeTitle, noticeText }
@@ -2839,6 +2992,12 @@ sock.ev.on('labels.edit', (label) => {})
 
 ```js
 sock.ev.on('labels.association', (association) => {})
+sock.ev.on('labels.reorder', ({ sortedLabelIds }) => {})
+sock.ev.on('labels.sublist', (change) => {}) // { type: 'set'|'remove', predefinedId, chatId, subListId? }
+sock.ev.on('chat-notes.update', (note) => {}) // { id, deleted, chatJid?, type?, content?, createdAt?, modifiedAt? }
+sock.ev.on('stickers.favorite', ({ fileSha256, isFavorite, sticker }) => {})
+sock.ev.on('stickers.remove-recent', ({ fileSha256, lastStickerSentTs }) => {})
+sock.ev.on('call-log.sync', ({ record }) => {})
 ```
 
 </div>
@@ -3331,6 +3490,7 @@ const adminCount = await sock.newsletterAdminCount(newsletterJid)
 await sock.newsletterChangeOwner(newsletterJid, jid)
 await sock.newsletterDemote(newsletterJid, jid)
 const capabilities = await sock.newsletterAdminCapabilities(newsletterJid)
+const allCapabilities = await sock.newsletterAdminCapabilities() // every managed channel: { [channelJid]: string[] }
 const canPostStatus = await sock.newsletterCanPostStatus(newsletterJid)
 const adminInfo = await sock.newsletterAdminInfo(newsletterJid)
 ```
@@ -3678,13 +3838,24 @@ await sock.sendList(jid, [{ title: 'One' }], null, { title: 'Menu' })
 await sock.sendCode(jid, 'console.log(1)')
 await sock.sendEquation(jid, 'x^2 + y^2 = z^2')
 await sock.sendHtml(jid, '<b>Hello</b>')
-await sock.sendRichMessage(jid, submessages)
+// Table submessage (messageType 4); text = 2, code = 5
+await sock.sendRichMessage(jid, [
+    { messageType: 2, messageText: 'Results' },
+    { messageType: 4, tableMetadata: { title: 'Scores', rows: [
+        { items: ['Name', 'Score'], isHeading: true },
+        { items: ['Ahmed', '30'] }
+    ] } }
+])
+// Same table via sendMessage content:
+await sock.sendMessage(jid, { title: 'Scores', table: [['Name', 'Score'], ['Ahmed', '30']] })
 await sock.sendRichAIResponse(jid, { text: 'Hello' })
 await sock.sendRichMediaMessage(jid, { text: 'Hello' })
 await sock.sendMenuButtonCard(jid, { title: 'Menu' })
 ```
 
 </div>
+
+كل دوال rich (`sendRichMessage`/`sendTable`/`sendList`/`sendCode`/`sendMarkdown`/`sendRichAIResponse`/`sendHtml` و`sendMessage({ table })`) كتصيفط `botForwardedMessage → richResponseMessage` مع `messageContextInfo` (`deviceListMetadataVersion: 2`). الـwrapper ضروري للوصول: `richResponseMessage` بوحدو فالأعلى كيقبلو السرفر ولكن ما كيوصلش للمستقبلين (تجربة حية 2027-01-01: بلا receipts، وبالـwrapper وصلو delivery/read receipts). الشكل اللي كيبان فالهاتف: `botMetadata.botResponseId` برا + علامات forwarded لداخل (`isForwarded`/`forwardingScore: 1`/`forwardOrigin: 4`) بلا `forwardedAiBotMessageInfo`/botJid؛ بلا العلامات كيبان unsupported. **الجدول خاصو variant P: submessages بوحدهم بلا `unifiedResponse`** — بيه كيبقى الجدول ورا تحذير «can't verify the security of this media / Download»، وبلا بيه كيبان مباشرة (تجربة حية P مقابل I/N/O/Q/R/S). داكشي علاش أي رسالة فيها table submessage كيتحيد منها unifiedResponse تلقائياً، حتى إلا عطيتيه بـ`options.unifiedResponse`. النص والكود وHTML كيبقى عندهم `unifiedResponse` مبني تلقائياً من submessages، و`options.useMarkdown: false` كيلغي بناءه ليهم، و`options.unifiedResponse` كيخليك تعطي payload ديالك. الـbotJid بوحدو هو انتحال Meta AI وكيبقى غير بـ`{ allowBotAttribution: true }` صريح.
 
 **ردود Meta AI**
 
@@ -3954,12 +4125,14 @@ There is no `release`/`changelog` npm script.
 هادو عقود API مقصودة ومختبرة في `test/`، ماشي أخطاء:
 
 - `DisconnectReason`: ‏`connectionClosed: 428` (انقطاع مؤقت، عاود بنفس الجلسة)، `connectionLost`/`timedOut: 408`، `unavailableService: 503`، `restartRequired: 515`، `loggedOut: 401` (مسح auth وعاود الربط).
+- سبب إغلاق WebSocket (الأصلي #3679): ملي كيتسد الاتصال، `lastDisconnect.error.data` كيحفظ `wsCloseCode` و`wsCloseReason` و`wsCloseKind` (وزيد عليهم `wsCode`/`wsReason` بنفس القيم، أسماء الأصلي #3694) (`normal`/`going-away`/`service-restart`/`server-error`/`try-again-later`/`application`/`abnormal`) و`wsError` إلا سبق خطأ ws الإغلاق. كود الحالة كيتبع الإغلاق الحقيقي: `1012` كيولي `515 restartRequired`، و`1001`/`1011`/`1013`/`1014` كيوليو `503`، و`1000` كيبقى `428`، والقطع غير العادي `1006` كيولي `408` — إلا كان خطأ handshake محدد (بحال `403`) كيبقى هو كود الحالة مع حفظ `wsCloseCode: 1006`.
 - WebSocket: ‏`waWebSocketUrl` خاصو يكون `wss://`؛ `ws://` مرفوض إلا بـ `allowInsecureWebSocket: true` (خادم تجريبي محلي فقط). خيارات ws غير عبر `webSocketOptions` بقائمة مسموحة (`headers`, `agent`, `origin`, `perMessageDeflate`, `maxPayload`, `handshakeTimeout`, `protocol`)؛ أي مفتاح آخر كيرمي خطأ، و`rejectUnauthorized` ما كيتقبلش أبداً.
 - JID صارم: `isPnUser`/`isLidUser`/`isHostedPnUser`/`isHostedLidUser` كيقبلو غير مستخدم رقمي على الخادم الصحيح؛ الصيغ الفاسدة (`abc@s.whatsapp.net`) مرفوضة. `isValidJid`/`isUserJid` جداد، والمشاركون في المجموعات كيقبلو hosted/hosted.lid.
 - `Browsers.android(isBusiness)`: boolean، ماشي نسخة أندرويد.
 - أزرار تفاعلية: اختيار native-flow كيتبع شكل WA Web الحالي (mixed v9 للنسخ/العروض)، ويقدر يختلف على الأصلي؛ `getBizNodeForMessage` كيعطي عقدة `<biz>` الصحيحة لهاد الشكل.
 - أحداث محمية (الأصلي #3561–#3563، #3567): listener كيرمي خطأ ما كيحبسش باقي listeners فنفس الحدث، ونسخة رسالة فاشلة ففك التشفير ما كتبدلش النسخة المقروءة، ورسالة مجموعة تقرات ما كتضيعش بسبب أجزاء مكررة. `jidAddressKind(jid)` كيرجع `pn` لرقم الهاتف (حتى hosted)، و`lid` لـLID (حتى hosted.lid)، وإلا اسم الخادم (`g.us`/`newsletter`/`broadcast`...)، و`flushEvents(ev, logger)` كيفرغ الأحداث المحتجزة بلا ما خطأ listener يوقف الخدمة.
 - سرعة وموثوقية (الأصلي #3444–#3497، #3572، #3575–#3577، #3582–#3586، #3591–#3595، #3608، #3610–#3611): ترحيل الجلسة ما كيمسحش النسخة، إيقاف ترحيل الجلسة إلا تدمر الـsocket، منشور القناة كيوصل حتى إلا فشل ack، `receivedPendingNotifications` بعد آخر رسالة معلقة (سقف 20 ثانية)، والـsocket الجديد بنفس الاعتماد كيتسنى حتى دقيقة تسليم الرسائل اللي كتتسجل قبل ما يتصل باش يبقى الترتيب. أول retry كيعاود إنشاء جلسة التشفير بدل الإرسال بنفس الجلسة الخاسرة (مرة في الساعة لكل جهاز)، `newsletterMetadata('invite', code)` كيقرا الرد المدفون تحت `xwa2_newsletter`، وأول دخول بعد الربط كيرفع pre-keys بلا ما يسول على العدد والـLID كيتحفظ غير إلا تبدل. ترميز وفك النودات الثنائية أسرع بنفس البايتات والنتيجة، وHKDF على Bun كيستعمل `hkdfSync` المدمج (Node كيبقى كما هو). حدود أمان سخية: فحص روابط بلا ReDoS، وسقوف للـretry/الرسائل المجدولة/الميديا ما كتكسرش المجموعات الكبيرة.
+- مفاتيح الأجهزة وترتيب الرسائل وLID (الأصلي #3578، #3618، #3692، #3693): مفاتيح جهاز ناقصة أو JID فاسد (بحال device 99 ماشي hosted) كتفشل غير لداك الجهاز بخطأ `INVALID_BUNDLE` وباقي الأجهزة كتاخد جلساتها، و`assertCompleteBundle(bundle)` كيدير نفس الفحص قبل إنشاء الجلسة. جواب مفاتيح قديم ما كيبدلش جلسة بداتها تسجيلة جديدة من بعد الطلب (رسالة offline ما كتحسبش جديدة). رسائل نفس المحادثة كيبقاو بترتيب الوصول، وhandler عالق من اتصال سالا ما كيحبسش الاتصال اللي بعدو. بحث LID داخل transaction ما كيعمرش الـcache المشترك، وزوج LID/PN تسجل داخل transaction كيتنشر ويتعلن بـ`lid-mapping.update` غير من بعد commit ديال transaction الخارجية (rollback: والو)؛ `keys.afterTransaction(onCommit, onRollback)` كيسجل خدمة بحال هادي وكيرد `false` برا transaction.
 - `libsignal` مثبت بـ `~6.0.1` حيت المكتبة كتستعمل deep imports (`libsignal/src/...`)؛ ترقية minor خاصها مراجعة. `protobufjs` في الجذر `^8.8.0` للتشغيل، وفي `scripts/` مثبت `7.6.6` لتوليد WAProto فقط (الكود المولّد خدام مع 7 و8).
 
 ## أنواع JID وكيفاش تفرق بيناتهم
@@ -4090,3 +4263,43 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 </div>
 
 - `newsletterFetchPinnedMessages(jid)`, `newsletterQuizVoters(jid, serverId)`, `fetchContactPrivacyFeatures(jid,{queryId})`; privacy categories channelcreation/groupcreation/channelview/dependentaccountmessages/linked_profiles/statusview.
+
+### MEX features: events, communities, channels, business, discovery
+
+```js
+await sock.sharableEventCreate({ name: 'Meetup', start_ts_sec: '1893456000' })
+await sock.sharableEventList()
+await sock.sharableEventRsvp(eventId, 'GOING') // GOING | MAYBE | NOT_GOING
+await sock.sharableEventInviteLink(eventId)
+await sock.communityFetchSubgroups(communityJid)
+await sock.communityFetchSubgroupSuggestions(communityJid)
+await sock.communityTransferOwnership(communityJid, newOwnerJid)
+await sock.fetchUserFeatures([jid]) // USync features protocol
+await sock.newsletterDomainPreviewability(['example.com'])
+await sock.newsletterStarIncrement(channelJid, serverId)
+await sock.newsletterLabelAiContent(channelJid, serverId)
+await sock.newsletterLabelPaidPartnership(channelJid, serverId) // paid-partnership label, owner/admin
+await sock.businessProfileShimlinks(bizJid)
+await sock.businessPriceTiers(bizJid)
+await sock.businessAddressAutocomplete('Casablanca')
+await sock.businessCreateOrder({ /* raw checkout input */ })
+await sock.contactDiscovery(['212600000000', 'username'])
+await sock.fetchContactPrivacyFeatures(jid) // features: LAST ONLINE PROFILE ABOUT READRECEIPTS GROUPADD CALLADD STICKERS MESSAGES DEFENSE
+```
+
+All sharable-event helpers exist: create/get/update/delete/list, RSVP,
+add/remove invitations, join/leave, invite-link get/rotate/invalidate/preview,
+reconcile, place search and preset covers. Raw variables can be sent with
+via `sock.mexFeaturesQuery(name, variables)`; IDs are in
+`sock.MEX_FEATURE_IDS`.
+
+### Protocol doctor, send queue, replay fixtures
+
+```js
+const { diagnoseProtocol, makeSendQueue, anonymizeReplayFixture } = require('mbaileys')
+
+diagnoseProtocol({ creds, version, browser }) // shape-only health checks, no secret values
+const queue = makeSendQueue({ concurrency: 2, retries: 2, retryDelayMs: 500 })
+await queue.enqueue(() => sock.sendMessage(jid, { text: 'hi' }), { key: jid }) // per-chat order kept
+anonymizeReplayFixture(stanza) // JIDs hashed, keys redacted, buffers -> { __bytes: n }
+```
